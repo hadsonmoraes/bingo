@@ -21,6 +21,8 @@ class CardCheckTest extends TestCase
     {
         parent::setUp();
 
+        $this->signIn();
+
         $this->game = Game::create([
             'name' => 'Teste Conferência',
             'organization_name' => 'Paróquia Teste',

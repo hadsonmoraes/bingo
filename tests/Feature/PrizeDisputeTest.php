@@ -21,6 +21,8 @@ class PrizeDisputeTest extends TestCase
     {
         parent::setUp();
 
+        $this->signIn();
+
         $this->game = Game::create([
             'name' => 'Disputa de prêmios',
             'number_min' => 1,

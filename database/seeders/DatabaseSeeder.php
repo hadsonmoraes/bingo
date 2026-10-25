@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Game;
 use App\Models\Prize;
+use App\Models\User;
 use App\Services\CardGenerator;
 use Illuminate\Database\Seeder;
 
@@ -11,6 +12,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Usuário padrão para acesso ao painel (local/desenvolvimento)
+        User::factory()->create([
+            'name' => 'Operador',
+            'email' => 'admin@bingo.test',
+        ]);
         $game = Game::create([
             'name' => 'Bingo Beneficente da Igreja São José',
             'organization_name' => 'Paróquia São José',

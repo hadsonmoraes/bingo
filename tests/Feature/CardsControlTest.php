@@ -21,6 +21,8 @@ class CardsControlTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->signIn();
         Storage::fake('public');
 
         $this->game = Game::create([

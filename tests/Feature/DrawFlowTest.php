@@ -22,6 +22,8 @@ class DrawFlowTest extends TestCase
     {
         parent::setUp();
 
+        $this->signIn();
+
         $this->game = Game::create([
             'name' => 'Teste',
             'number_min' => 1,

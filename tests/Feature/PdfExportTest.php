@@ -26,6 +26,8 @@ class PdfExportTest extends TestCase
     {
         parent::setUp();
 
+        $this->signIn();
+
         $this->game = Game::create([
             'name' => 'Teste Fila PDF',
             'number_min' => 1,

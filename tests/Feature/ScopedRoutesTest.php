@@ -27,6 +27,8 @@ class ScopedRoutesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->signIn();
         Storage::fake('public');
 
         $makeGame = function (string $name): Game {

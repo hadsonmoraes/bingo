@@ -4,9 +4,9 @@ Sistema de bingo presencial para operar com um **globo físico girado manualment
 
 ## Stack
 
-- Laravel (PHP 8.4) + Blade + SQLite (funciona 100% offline)
+- Laravel (PHP 8.4) + Blade + MySQL 8 (container Docker) — autenticação no painel
 - Tailwind CSS + JavaScript (Vite)
-- Docker Compose (Apache + PHP 8.4)
+- Docker Compose (Apache + PHP 8.4, MySQL, phpMyAdmin, worker de fila)
 
 ## Como rodar (Docker)
 
@@ -19,8 +19,13 @@ docker compose up -d
 docker compose exec app php artisan migrate:fresh --seed
 
 # usar
-open http://localhost:8000
+open http://localhost:8000        # painel (login: admin@bingo.test / password)
+open http://localhost:8080        # phpMyAdmin (root/root ou bingo/secret)
 ```
+
+> O MySQL fica exposto no host na porta **3307** (a 3306 costuma estar
+> ocupada pelo XAMPP). Acessos: banco `bingo`, usuário `bingo` / senha
+> `secret` (root / `root`).
 
 ## Por que `composer` e `php` falham na sua máquina?
 
@@ -134,7 +139,7 @@ Página pública mobile, destino do **QR Code impresso na cartela**. O comprador
 
 ## Histórico
 
-Todas as partidas ficam guardadas no SQLite. Em **Partidas** você vê todas; dentro de cada uma há a página **Histórico da partida** com as pedras em ordem, todos os eventos (início, pausas, retomadas, correções com motivo, ganhadores validados) e os dados de cada cartela.
+Todas as partidas ficam guardadas no MySQL. Em **Partidas** você vê todas; dentro de cada uma há a página **Histórico da partida** com as pedras em ordem, todos os eventos (início, pausas, retomadas, correções com motivo, ganhadores validados) e os dados de cada cartela.
 
 ## Regras de segurança implementadas
 

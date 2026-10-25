@@ -23,6 +23,8 @@ class PublicCardTest extends TestCase
     {
         parent::setUp();
 
+        $this->signIn();
+
         $this->game = Game::create([
             'name' => 'Teste QR',
             'number_min' => 1,

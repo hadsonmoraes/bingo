@@ -4,10 +4,11 @@ FROM php:8.4-apache
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 # Extensões: zip (composer), gd (geração de PDF com imagens embutidas —
-# dompdf exige GD para processar artes PNG/JPEG importadas)
+# dompdf exige GD para processar artes PNG/JPEG importadas),
+# pdo_mysql (banco MySQL no container `db`)
 RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libpng-dev libjpeg-dev libfreetype-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install zip gd \
+    && docker-php-ext-install zip gd pdo_mysql \
     && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite headers

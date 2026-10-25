@@ -18,6 +18,13 @@
             <div class="flex items-center gap-4 text-sm font-medium">
                 <a href="{{ route('games.index') }}" class="hover:text-amber-300">Partidas</a>
                 <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a>
+                @auth
+                    <a href="{{ route('profile.edit') }}" class="hidden max-w-48 truncate text-slate-300 hover:text-amber-300 sm:inline" title="{{ auth()->user()->email }}">{{ auth()->user()->name }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-slate-600 px-3 py-1.5 text-slate-200 hover:border-amber-400 hover:text-amber-300">{{ __('Sair') }}</button>
+                    </form>
+                @endauth
             </div>
         </div>
     </nav>

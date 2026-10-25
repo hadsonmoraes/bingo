@@ -16,6 +16,13 @@ class CardBlocksTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signIn();
+    }
+
     private function createGame(int $prizesCount, string $format = '75'): Game
     {
         $game = Game::create([
