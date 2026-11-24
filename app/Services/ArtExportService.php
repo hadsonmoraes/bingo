@@ -15,6 +15,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ArtExportService
 {
+    public function __construct(
+        protected QrCodeService $qrCode,
+        protected BarcodeService $barcode,
+    ) {}
+
     public const A4_WIDTH_MM = 210;
 
     public const A4_HEIGHT_MM = 297;
@@ -64,11 +69,11 @@ class ArtExportService
         $barcodeRuns = [];
         $stubQrMatrix = [];
         if ($stubCodeType === 'qrcode') {
-            $stubQrMatrix = app(QrCodeService::class)->matrix(
-                app(QrCodeService::class)->cardUrl($game, $card ?? new Card(['code' => $code])),
+            $stubQrMatrix = $this->qrCode->matrix(
+                $this->qrCode->cardUrl($game, $card ?? new Card(['code' => $code])),
             );
         } elseif ($stubCodeType === 'barcode') {
-            $barcodeRuns = app(BarcodeService::class)->runs($code);
+            $barcodeRuns = $this->barcode->runs($code);
         }
 
         $blocks = $card

@@ -19,6 +19,10 @@ use Illuminate\Support\Carbon;
 
 class CardController extends Controller
 {
+    public function __construct(
+        protected CardPrintService $prints,
+    ) {}
+
     public function index(Request $request, Game $game)
     {
         $query = $game->cards();
@@ -166,7 +170,7 @@ class CardController extends Controller
      */
     public function print(Request $request, Game $game)
     {
-        $prints = app(CardPrintService::class);
+        $prints = $this->prints;
         $cards = $prints->cardsForFilters($game, $request->query());
 
         if ($cards->isEmpty()) {
@@ -184,7 +188,7 @@ class CardController extends Controller
      */
     public function pdf(Request $request, Game $game, PdfService $pdf)
     {
-        $prints = app(CardPrintService::class);
+        $prints = $this->prints;
         $cards = $prints->cardsForFilters($game, $request->query());
 
         if ($cards->isEmpty()) {

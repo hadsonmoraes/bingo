@@ -9,10 +9,15 @@ use App\Models\GameEvent;
 use App\Models\Prize;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class PrizeController extends Controller
 {
+    public function __construct(
+        protected GameStateService $state,
+    ) {}
+
     public function index(Game $game)
     {
         $prizes = $game->prizes()->with('winner.card')->orderBy('sort_order')->orderBy('id')->get();
@@ -71,6 +76,8 @@ class PrizeController extends Controller
             ],
         ]);
 
+        Cache::forget("game.state.{$game->id}");
+
         $message = sprintf(
             'Prêmio em disputa avançado: "%s" → "%s".',
             $current?->name ?? '—',
@@ -94,7 +101,7 @@ class PrizeController extends Controller
             return response()->json([
                 'message' => $message,
                 'type' => 'error',
-                'state' => app(GameStateService::class)->all($game),
+                'state' => $this->state->all($game),
             ], 422);
         }
 

@@ -7,9 +7,14 @@ use App\Models\CardBlock;
 use App\Models\Game;
 use App\Models\Prize;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class GameStateService
 {
+    public function __construct(
+        protected WinRuleValidator $validator,
+    ) {}
+
     /**
      * Prêmios na ordem de disputa: do último (prêmios menores) para o
      * primeiro (prêmio principal). É a ordem usada pela disputa da rodada.
@@ -106,8 +111,23 @@ class GameStateService
     /**
      * Monta o estado completo da partida — usado pela tela pública,
      * pela tela do operador e pelo endpoint de polling.
+     *
+     * O resultado é cacheado por 5 segundos para reduzir a carga
+     * de polling frequente (telão, página pública).
      */
     public function all(Game $game): array
+    {
+        return Cache::remember(
+            "game.state.{$game->id}",
+            now()->addSeconds(5),
+            fn () => $this->computeState($game)
+        );
+    }
+
+    /**
+     * Calcula o estado completo sem cache (método interno).
+     */
+    private function computeState(Game $game): array
     {
         $draws = $game->draws()->orderBy('sequence')->get();
         $drawnNumbers = $draws->pluck('number')->all();
@@ -243,7 +263,7 @@ class GameStateService
         }
 
         $wonPrizeIds = $game->winners()->pluck('prize_id')->all();
-        $validator = app(WinRuleValidator::class);
+        $validator = $this->validator;
 
         $inPlay = $game->cards()
             ->with('blocks')

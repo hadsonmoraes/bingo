@@ -5,25 +5,26 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RevertActionRequest;
 use App\Http\Requests\ValidateWinnerRequest;
 use App\Models\Card;
-use App\Models\CardBlock;
 use App\Models\Game;
-use App\Models\GameEvent;
 use App\Models\Prize;
 use App\Models\Winner;
 use App\Services\GameStateService;
-use App\Services\WinRuleValidator;
+use App\Services\WinnerService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class WinnerController extends Controller
 {
+    public function __construct(
+        protected GameStateService $state,
+        protected WinnerService $winnerService,
+    ) {}
+
     /**
      * Valida um ganhador usando exclusivamente os números registrados
-     * na rodada atual e a regra configurada para o prêmio. A validação
-     * é feita sobre o BLOCO numérico correspondente ao prêmio — nunca
-     * sobre a cartela inteira.
+     * na rodada atual e a regra configurada para o prêmio.
      */
-    public function validate(ValidateWinnerRequest $request, Game $game, WinRuleValidator $validator)
+    public function validate(ValidateWinnerRequest $request, Game $game)
     {
         $validated = $request->validated();
 
@@ -32,112 +33,36 @@ class WinnerController extends Controller
             return $this->error($request, $game, 'Cartela não encontrada nesta partida.');
         }
 
-        if ($card->status === Card::STATUS_CANCELLED) {
-            return $this->error($request, $game, 'Esta cartela está cancelada e não pode receber prêmios.');
-        }
-
         $prize = Prize::where('game_id', $game->id)->findOrFail($validated['prize_id']);
 
-        // Bloco numérico correspondente ao prêmio nesta cartela.
-        // O comprador é preenchido automaticamente quando cadastrado, mas o
-        // nome do ganhador real pode ser diferente e informado manualmente.
-        $blocks = $card->effectiveBlocks();
-        $block = $card->blocks()->where('prize_id', $prize->id)->first();
-
-        if ($block === null && $blocks->count() > 1) {
-            return $this->error($request, $game, 'Este prêmio não possui bloco numérico nesta cartela. Gere um novo lote com os prêmios atualizados.');
+        try {
+            $result = $this->winnerService->validate($game, $card, $prize, $validated['winner_name'] ?? '');
+        } catch (\DomainException $e) {
+            return $this->error($request, $game, $e->getMessage());
         }
 
-        // Empate é permitido: o prêmio pode ter vários ganhadores
-        // (cartelas diferentes validadas pelo operador). Apenas a mesma
-        // cartela/bloco não pode ser validada duas vezes no mesmo prêmio.
-        $duplicate = $game->winners()
-            ->where('prize_id', $prize->id)
-            ->where('card_id', $card->id)
-            ->when($block?->id, fn ($query) => $query->where('card_block_id', $block?->id), fn ($query) => $query->whereNull('card_block_id'))
-            ->exists();
-
-        if ($duplicate) {
-            return $this->error($request, $game, 'Esta cartela já foi validada para este prêmio.');
-        }
-
-        $hadWinner = $prize->winner()->exists();
-
-        $grid = $block?->grid ?? $card->grid;
-
-        $drawnNumbers = $game->draws()->pluck('number')->all();
-
-        $valid = $validator->validate($grid, $drawnNumbers, $prize->rule, $prize->pattern);
-
-        if (! $valid) {
-            return $this->error($request, $game, 'O bloco não cumpre a regra do prêmio com as pedras registradas até agora.');
-        }
-
-        // Comprador cadastrado preenche o nome automaticamente; o operador
-        // pode informar outro nome para o ganhador real.
-        $winnerName = trim($validated['winner_name'] ?? '') ?: $card->buyer_name;
-
-        $winner = DB::transaction(function () use ($game, $card, $block, $prize, $winnerName) {
-            $winner = $game->winners()->create([
-                'prize_id' => $prize->id,
-                'card_id' => $card->id,
-                'card_block_id' => $block?->id,
-                'winner_name' => $winnerName,
-                'validated_at' => now(),
-            ]);
-
-            if ($block && $block->status !== CardBlock::STATUS_WINNER) {
-                $block->update(['status' => CardBlock::STATUS_WINNER]);
-            }
-            $card->update(['status' => Card::STATUS_WINNER]);
-
-            $game->events()->create([
-                'type' => GameEvent::TYPE_WINNER_VALIDATED,
-                'data' => [
-                    'prize' => $prize->name,
-                    'card_code' => $card->code,
-                    'block' => $block?->label(),
-                    'winner_name' => $winner->winner_name,
-                ],
-            ]);
-
-            return $winner;
-        });
-
-        $message = sprintf(
-            '%s! %s — cartela %s%s — prêmio "%s" (%s) — %s',
-            $hadWinner ? 'EMPATE REGISTRADO' : 'TEMOS UM GANHADOR',
-            $winnerName ?: 'Ganhador',
-            $card->code,
-            $block ? '/'.$block->label() : '',
-            $prize->name,
-            $prize->ruleLabel(),
-            now()->format('d/m/Y H:i'),
-        );
-
-        // Aviso: a cartela pode ter sido vendida com o nome preenchido à mão
-        // na via impressa, mas sem cadastro digital isso impede a conferência.
-        if (! $card->buyer_name && ! $card->buyer_phone) {
-            $message .= ' — Atenção: cartela sem comprador cadastrado.';
-        }
+        $winner = $result['winner'];
+        $block = $winner->block;
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => $message,
+                'message' => $result['message'],
                 'type' => 'success',
                 'winner' => [
-                    'name' => $winnerName,
+                    'name' => $winner->winner_name,
                     'card_code' => $card->code,
                     'block' => $block?->label(),
                     'prize' => $prize->name,
                     'rule_label' => $prize->ruleLabel(),
                     'validated_at' => $winner->validated_at->format('d/m/Y H:i:s'),
                 ],
-                'state' => app(GameStateService::class)->all($game->refresh()),
+                'state' => $this->state->all($game->refresh()),
             ]);
         }
 
-        return back()->with('success', $message);
+        Cache::forget("game.state.{$game->id}");
+
+        return back()->with('success', $result['message']);
     }
 
     /**
@@ -150,50 +75,20 @@ class WinnerController extends Controller
     {
         $validated = $request->validated();
 
-        $card = $winner->card;
-        $block = $winner->block;
-        $prize = $winner->prize;
+        $this->winnerService->undo($game, $winner, $validated['reason']);
 
-        DB::transaction(function () use ($game, $winner, $card, $block, $prize, $validated) {
-            $winner->delete();
-
-            if ($block && $block->status === CardBlock::STATUS_WINNER) {
-                $block->update(['status' => CardBlock::STATUS_ACTIVE]);
-            }
-
-            if ($card && $card->status === Card::STATUS_WINNER) {
-                $card->update([
-                    'status' => $game->isPlaying()
-                        ? Card::STATUS_IN_PLAY
-                        : ($card->buyer_name || $card->buyer_phone ? Card::STATUS_SOLD : Card::STATUS_AVAILABLE),
-                ]);
-            }
-
-            $game->events()->create([
-                'type' => GameEvent::TYPE_WINNER_REVERTED,
-                'data' => [
-                    'prize' => $prize?->name,
-                    'card_code' => $card?->code,
-                    'block' => $block?->label(),
-                    'reason' => $validated['reason'],
-                ],
-            ]);
-
-            // A correção devolve o prêmio à disputa: ele volta a ser
-            // o prêmio em disputa, mesmo que o ponteiro já tivesse avançado.
-            $game->update(['current_prize_id' => $prize?->id]);
-        });
+        Cache::forget("game.state.{$game->id}");
 
         $message = sprintf(
             'Validação desfeita: prêmio "%s" volta à disputa. Correção registrada no histórico.',
-            $prize?->name ?? 'prêmio',
+            $winner->prize?->name ?? 'prêmio',
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => $message,
                 'type' => 'success',
-                'state' => app(GameStateService::class)->all($game->refresh()),
+                'state' => $this->state->all($game->refresh()),
             ]);
         }
 

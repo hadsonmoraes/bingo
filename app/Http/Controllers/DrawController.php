@@ -8,10 +8,15 @@ use App\Models\Game;
 use App\Models\GameEvent;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DrawController extends Controller
 {
+    public function __construct(
+        protected GameStateService $state,
+    ) {}
+
     public function store(StoreDrawRequest $request, Game $game)
     {
         $validated = $request->validated();
@@ -33,6 +38,10 @@ class DrawController extends Controller
         }
 
         DB::transaction(function () use ($game, $number) {
+            // Bloqueia os draws existentes do jogo para evitar race condition
+            // no cálculo do próximo número de sequência.
+            $game->draws()->lockForUpdate()->get();
+
             $sequence = ((int) $game->draws()->max('sequence')) + 1;
 
             $game->draws()->create([
@@ -47,11 +56,13 @@ class DrawController extends Controller
             ]);
         });
 
+        Cache::forget("game.state.{$game->id}");
+
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => "Pedra {$number} registrada.",
                 'type' => 'success',
-                'state' => app(GameStateService::class)->all($game->refresh()),
+                'state' => $this->state->all($game->refresh()),
             ]);
         }
 
@@ -92,11 +103,13 @@ class DrawController extends Controller
             ]);
         });
 
+        Cache::forget("game.state.{$game->id}");
+
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => "Registro da pedra {$last->number} desfeito.",
                 'type' => 'success',
-                'state' => app(GameStateService::class)->all($game->refresh()),
+                'state' => $this->state->all($game->refresh()),
             ]);
         }
 
@@ -110,10 +123,12 @@ class DrawController extends Controller
                 'message' => $message,
                 'type' => 'error',
                 'code' => $code,
-                'state' => app(GameStateService::class)->all($game),
+                'state' => $this->state->all($game),
             ], 422);
         }
 
         return back()->with('error', $message);
     }
+
+    // state() removido — agora usa $this->state via injeção de dependência
 }

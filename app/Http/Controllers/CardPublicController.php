@@ -16,6 +16,10 @@ use Illuminate\View\View;
  */
 class CardPublicController extends Controller
 {
+    public function __construct(
+        protected GameStateService $state,
+    ) {}
+
     public function show(Game $game, string $code): View
     {
         $card = $game->cards()->where('code', $code)->firstOrFail();
@@ -66,7 +70,7 @@ class CardPublicController extends Controller
             ->values()
             ->all();
 
-        $currentPrize = app(GameStateService::class)->currentPrize($game);
+        $currentPrize = $this->state->currentPrize($game);
 
         $winners = $game->winners()
             ->with(['prize', 'card', 'block'])

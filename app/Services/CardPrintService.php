@@ -14,6 +14,12 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class CardPrintService
 {
+    public function __construct(
+        protected CardLayoutService $layout,
+        protected QrCodeService $qrCode,
+        protected BarcodeService $barcode,
+    ) {}
+
     /**
      * Acima desta quantidade de cartelas o PDF sai da requisição HTTP e
      * passa para a fila: gerar centenas de páginas dompdf num request
@@ -70,7 +76,7 @@ class CardPrintService
     public function data(Game $game, array $query, Collection $cards, ?string $baseUrl = null): array
     {
         $blocksCount = $cards->first()?->effectiveBlocks()->count() ?? 1;
-        $layout = app(CardLayoutService::class)->layout($game, $blocksCount);
+        $layout = $this->layout->layout($game, $blocksCount);
 
         // Modelo de arte personalizada aplicado à geração (padrão do
         // evento quando nenhum for informado). A arte nunca altera os
@@ -121,11 +127,11 @@ class CardPrintService
             'showQr' => $showQr,
             // O QR também alimenta o canhoto quando é o tipo escolhido.
             'qrCodes' => ($showQr || $stubCodeType === 'qrcode')
-                ? app(QrCodeService::class)->cardsDataUri($game, $cards, $baseUrl)
+                ? $this->qrCode->cardsDataUri($game, $cards, $baseUrl)
                 : [],
             'stubCodeType' => $stubCodeType,
             'barcodes' => $stubCodeType === 'barcode'
-                ? app(BarcodeService::class)->cardsDataUri($cards)
+                ? $this->barcode->cardsDataUri($cards)
                 : [],
             'perPage' => $blocksCount > 1
                 ? 1

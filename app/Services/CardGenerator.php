@@ -26,9 +26,13 @@ class CardGenerator
     {
         $existingSignatures = $this->existingSignatures($game);
 
+        // Busca o último ID uma vez para gerar códigos em memória,
+        // evitando uma consulta por cartela no banco (N+1).
+        $nextId = (int) ($game->cards()->orderByDesc('id')->value('id') ?? 0);
+
         $cards = [];
         for ($i = 0; $i < $quantity; $i++) {
-            $cards[] = $this->createCard($game, $batch, $existingSignatures);
+            $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++);
         }
 
         return new Collection($cards);
@@ -40,13 +44,15 @@ class CardGenerator
      * independente, válido e identificado — 1 prêmio = 1 bloco.
      * Os números são gerados aleatoriamente apenas no momento da criação
      * da cartela — nunca durante o sorteio das pedras.
+     *
+     * @param  int|null  $nextId  próximo ID sequencial para gerar o código (evita N+1 no banco)
      */
-    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null): Card
+    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null, ?int $nextId = null): Card
     {
         // Sem lote prévio, carrega as combinações existentes do evento.
         $existingSignatures ??= $this->existingSignatures($game);
 
-        return DB::transaction(function () use ($game, $batch, $existingSignatures) {
+        return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextId) {
             $prizes = $game->prizes()->orderBy('sort_order')->orderBy('id')->get();
 
             $blocks = [];
@@ -63,7 +69,9 @@ class CardGenerator
                 ];
             }
 
-            $code = $this->nextCode($game);
+            $code = $nextId !== null
+                ? 'C-'.str_pad((string) $nextId, 4, '0', STR_PAD_LEFT)
+                : $this->nextCode($game);
 
             $card = $game->cards()->create([
                 'code' => $code,

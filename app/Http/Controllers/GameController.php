@@ -10,10 +10,15 @@ use App\Models\Game;
 use App\Models\GameEvent;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class GameController extends Controller
 {
+    public function __construct(
+        protected GameStateService $state,
+    ) {}
+
     public function index()
     {
         $games = Game::withCount(['draws', 'cards', 'winners'])
@@ -92,11 +97,13 @@ class GameController extends Controller
 
         $game->update(['na_boa_threshold' => $validated['threshold']]);
 
+        Cache::forget("game.state.{$game->id}");
+
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => 'Limite de proximidade atualizado.',
                 'type' => 'success',
-                'state' => app(GameStateService::class)->all($game),
+                'state' => $this->state->all($game),
             ]);
         }
 
@@ -134,6 +141,8 @@ class GameController extends Controller
 
         $game->events()->create(['type' => GameEvent::TYPE_GAME_STARTED, 'data' => ['at' => now()->toDateTimeString()]]);
 
+        Cache::forget("game.state.{$game->id}");
+
         return redirect()->route('games.draw', $game)->with('success', 'Partida iniciada.');
     }
 
@@ -146,6 +155,8 @@ class GameController extends Controller
         $game->update(['status' => Game::STATUS_PAUSED]);
         $game->events()->create(['type' => GameEvent::TYPE_GAME_PAUSED, 'data' => ['at' => now()->toDateTimeString()]]);
 
+        Cache::forget("game.state.{$game->id}");
+
         return $this->jsonOrBack($request, $game, 'Partida pausada.');
     }
 
@@ -157,6 +168,8 @@ class GameController extends Controller
 
         $game->update(['status' => Game::STATUS_IN_PROGRESS]);
         $game->events()->create(['type' => GameEvent::TYPE_GAME_RESUMED, 'data' => ['at' => now()->toDateTimeString()]]);
+
+        Cache::forget("game.state.{$game->id}");
 
         return $this->jsonOrBack($request, $game, 'Partida retomada.');
     }
@@ -173,19 +186,21 @@ class GameController extends Controller
         ]);
         $game->events()->create(['type' => GameEvent::TYPE_GAME_FINISHED, 'data' => ['at' => now()->toDateTimeString()]]);
 
+        Cache::forget("game.state.{$game->id}");
+
         return $this->jsonOrBack($request, $game, 'Partida encerrada.');
     }
 
     public function state(Request $request, Game $game)
     {
-        return response()->json(app(GameStateService::class)->all($game));
+        return response()->json($this->state->all($game));
     }
 
     public function draw(Game $game)
     {
         return view('games.draw', [
             'game' => $game,
-            'state' => app(GameStateService::class)->all($game),
+            'state' => $this->state->all($game),
         ]);
     }
 
@@ -193,7 +208,7 @@ class GameController extends Controller
     {
         return view('games.screen', [
             'game' => $game,
-            'state' => app(GameStateService::class)->all($game),
+            'state' => $this->state->all($game),
         ]);
     }
 
@@ -210,7 +225,7 @@ class GameController extends Controller
             return response()->json([
                 'message' => $message,
                 'type' => $type,
-                'state' => app(GameStateService::class)->all($game),
+                'state' => $this->state->all($game),
             ]);
         }
 
