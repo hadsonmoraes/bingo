@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CardBlock extends Model
@@ -55,5 +56,56 @@ class CardBlock extends Model
     public function winner(): HasOne
     {
         return $this->hasOne(Winner::class);
+    }
+
+    public function marks(): HasMany
+    {
+        return $this->hasMany(CardMark::class);
+    }
+
+    /**
+     * Números marcados digitalmente neste bloco.
+     *
+     * @return array<int, int>
+     */
+    public function markedNumbers(): array
+    {
+        return $this->marks()->pluck('number')->all();
+    }
+
+    /**
+     * Marca ou desmarca um número digitalmente.
+     * Retorna true se o número agora está marcado.
+     */
+    public function toggleMark(int $number): bool
+    {
+        // Verifica se o número pertence à grade do bloco
+        $gridNumbers = [];
+        foreach ($this->grid as $row) {
+            foreach ($row as $cell) {
+                if ($cell !== null) {
+                    $gridNumbers[] = (int) $cell;
+                }
+            }
+        }
+
+        if (! in_array($number, $gridNumbers, true)) {
+            return false;
+        }
+
+        $mark = $this->marks()->where('number', $number)->first();
+
+        if ($mark) {
+            $mark->delete();
+
+            return false;
+        }
+
+        $this->marks()->create([
+            'card_id' => $this->card_id,
+            'number' => $number,
+        ]);
+
+        return true;
     }
 }

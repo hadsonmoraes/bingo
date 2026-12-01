@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Services\GameStateService;
 use App\Services\WinRuleValidator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -43,13 +44,54 @@ class CardPublicController extends Controller
     }
 
     /**
+     * Marca ou desmarca um número digitalmente na cartela.
+     * Requer autenticação e verifica se o número pertence ao bloco.
+     */
+    public function toggleMark(Request $request, Game $game, string $code): JsonResponse
+    {
+        $validated = $request->validate([
+            'block_position' => ['required', 'integer', 'min:1'],
+            'number' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $card = $game->cards()->where('code', $code)->firstOrFail();
+
+        // Encontra o bloco pela posição
+        $block = $card->effectiveBlocks()
+            ->firstWhere('position', $validated['block_position']);
+
+        if (! $block) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Bloco não encontrado.',
+            ], 404);
+        }
+
+        // Verifica se a partida está em andamento ou aguardando
+        if ($game->status === Game::STATUS_FINISHED) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Não é possível marcar números em partidas encerradas.',
+            ], 403);
+        }
+
+        $marked = $block->toggleMark($validated['number']);
+
+        return response()->json([
+            'success' => true,
+            'marked' => $marked,
+            'marked_numbers' => $block->markedNumbers(),
+        ]);
+    }
+
+    /**
      * @return array{
      *     status: string,
      *     drawn: array<int, int>,
      *     drawn_count: int,
      *     remaining_count: int,
      *     last: array{number: int, letter: ?string, at: ?string}|null,
-     *     blocks: array<int, array{label: string, missing: int}>,
+     *     blocks: array<int, array{label: string, missing: int, marked: array<int>}>,
      *     current_prize: array{name: string, rule_label: string}|null,
      *     winners: array<int, array{prize_name: ?string, card_code: ?string, block: ?string, winner_name: ?string, at: ?string}>,
      * }
@@ -66,6 +108,7 @@ class CardPublicController extends Controller
             ->map(fn ($block) => [
                 'label' => $block->label(),
                 'missing' => $validator->missingCount($block->grid, $drawn, $block->rule, $block->pattern),
+                'marked' => $block->markedNumbers(),
             ])
             ->values()
             ->all();

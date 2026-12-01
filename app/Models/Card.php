@@ -109,6 +109,11 @@ class Card extends Model
         return $this->hasMany(Winner::class);
     }
 
+    public function marks(): HasMany
+    {
+        return $this->hasMany(CardMark::class);
+    }
+
     /**
      * Blocos numéricos da cartela: um bloco por prêmio registrado no
      * evento. Cartelas legadas (emitidas antes dos blocos) usam a grade

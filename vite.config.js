@@ -12,6 +12,8 @@ export default defineConfig({
                 'resources/js/draw.js',
                 'resources/js/check.js',
                 'resources/js/card.js',
+                'resources/js/card-digital.js',
+                'resources/js/card-digital-v3.js',
                 'resources/js/screen.js',
                 'resources/js/prizes.js',
             ],

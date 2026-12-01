@@ -16,6 +16,7 @@ Route::scopeBindings()->group(function () {
     Route::get('/games/{game}/screen', [GameController::class, 'screen'])->name('games.screen');
     Route::get('/games/{game}/card/{code}', [CardPublicController::class, 'show'])->name('games.cards.public');
     Route::get('/games/{game}/card/{code}/state', [CardPublicController::class, 'state'])->name('games.cards.public.state');
+    Route::post('/games/{game}/card/{code}/mark', [CardPublicController::class, 'toggleMark'])->name('games.cards.toggleMark');
 
     // Painel — exige autenticação
     Route::middleware('auth')->group(function () {

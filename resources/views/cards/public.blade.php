@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#020617">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Cartela {{ $card->code }} — {{ $game->name }}</title>
-    @vite(['resources/css/app.css', 'resources/js/card.js'])
+    @vite(['resources/css/app.css', 'resources/js/card-digital-v3.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-white">
     <div id="state-data" hidden>{{ json_encode($state) }}</div>
@@ -29,7 +30,7 @@
         ][$game->theme_color] ?? '#fbbf24';
     @endphp
 
-    <div class="mx-auto max-w-lg px-4 pb-10 pt-5">
+    <div class="mx-auto max-w-lg px-4 pb-10 pt-5" data-card-code="{{ $card->code }}">
         {{-- Cabeçalho --}}
         <header class="flex items-start justify-between gap-3">
             <div class="min-w-0">
@@ -64,7 +65,7 @@
 
         {{-- Blocos numéricos: um por prêmio --}}
         @foreach ($blocks as $index => $block)
-            <section data-block="{{ $index }}" class="mt-4 overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
+            <section data-block="{{ $index }}" data-block-position="{{ $block->position }}" class="mt-4 overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
                 <div class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2">
                     <p class="min-w-0 truncate text-xs font-bold">
                         <strong>{{ $block->label() }}</strong>
@@ -89,12 +90,18 @@
                                     <td class="border border-slate-800 bg-slate-800/60 py-2.5 text-center text-base font-black text-slate-500">★</td>
                                 @else
                                     <td data-number="{{ $value }}"
-                                        class="cell border border-slate-800 bg-slate-950 py-2.5 text-center text-xl font-black text-slate-300 transition-colors">{{ $value }}</td>
+                                        class="cell border border-slate-800 bg-slate-950 py-2.5 text-center text-xl font-black text-slate-300 transition-colors cursor-pointer hover:bg-slate-800 active:scale-95">{{ $value }}</td>
                                 @endif
                             @endfor
                         </tr>
                     @endfor
                 </table>
+                <div class="border-t border-slate-800 px-3 py-2 text-center">
+                    <button type="button" data-clear-marks="{{ $block->position }}"
+                        class="text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-300 transition-colors">
+                        Limpar marcações
+                    </button>
+                </div>
             </section>
         @endforeach
 
