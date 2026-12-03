@@ -130,6 +130,7 @@ class CardsControlTest extends TestCase
     {
         $this->post('/games', [
             'name' => 'Tema inválido',
+            'mode' => Game::MODE_IN_PERSON,
             'card_format' => '75',
             'number_min' => 1,
             'number_max' => 75,
@@ -138,6 +139,7 @@ class CardsControlTest extends TestCase
 
         $this->post('/games', [
             'name' => 'Tema válido',
+            'mode' => Game::MODE_IN_PERSON,
             'card_format' => '75',
             'number_min' => 1,
             'number_max' => 75,

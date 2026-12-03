@@ -18,8 +18,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@bingo.test',
         ]);
         $game = Game::create([
-            'name' => 'Bingo Beneficente da Igreja São José',
-            'organization_name' => 'Paróquia São José',
+            'name' => 'Bingo Beneficente',
+            'organization_name' => 'beneficiente teste',
             'event_date' => now()->nextWeekday()->setTime(19, 0),
             'card_price' => 10.00,
             'theme_color' => 'amber',

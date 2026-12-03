@@ -19,7 +19,7 @@ class UpdateGameRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'mode' => ['nullable', 'in:'.implode(',', array_keys(Game::MODES))],
+            'mode' => ['required', 'in:'.implode(',', array_keys(Game::MODES))],
             'organization_name' => ['nullable', 'string', 'max:150'],
             'event_date' => ['nullable', 'date'],
             'card_price' => ['nullable', 'numeric', 'min:0'],
@@ -36,6 +36,7 @@ class UpdateGameRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'mode.required' => 'Selecione o tipo de operação: Bingo Presencial ou Bingo Online.',
             'letters_word.regex' => 'A palavra do tema deve ter exatamente 5 letras (sem números ou símbolos).',
         ];
     }

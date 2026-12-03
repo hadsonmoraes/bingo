@@ -128,8 +128,11 @@ class PublicCardTest extends TestCase
 
     public function test_event_data_update_persists_stub_code_type(): void
     {
-        $this->put("/games/{$this->game->id}", ['name' => 'Teste QR', 'stub_code_type' => 'qrcode'])
-            ->assertRedirect();
+        $this->put("/games/{$this->game->id}", [
+            'name' => 'Teste QR',
+            'mode' => Game::MODE_IN_PERSON,
+            'stub_code_type' => 'qrcode',
+        ])->assertRedirect();
 
         $this->assertSame('qrcode', $this->game->refresh()->stub_code_type);
     }
