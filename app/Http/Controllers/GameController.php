@@ -36,6 +36,7 @@ class GameController extends Controller
     public function store(StoreGameRequest $request)
     {
         $validated = $request->validated();
+        $validated['mode'] ??= Game::MODE_IN_PERSON;
         $format = $validated['card_format'];
 
         if ($format === '75') {
@@ -69,6 +70,12 @@ class GameController extends Controller
     public function update(UpdateGameRequest $request, Game $game)
     {
         $validated = $request->validated();
+
+        if (isset($validated['mode'])
+            && $validated['mode'] !== $game->mode
+            && $game->status !== Game::STATUS_SETUP) {
+            return back()->withErrors(['mode' => 'O tipo de bingo só pode ser alterado antes do início da partida.'])->withInput();
+        }
 
         if ($request->boolean('remove_logo')) {
             if ($game->logo_path) {
@@ -198,7 +205,23 @@ class GameController extends Controller
 
     public function draw(Game $game)
     {
+        if ($game->isOnline()) {
+            return redirect()->route('games.online', $game);
+        }
+
         return view('games.draw', [
+            'game' => $game,
+            'state' => $this->state->all($game),
+        ]);
+    }
+
+    public function online(Game $game)
+    {
+        if (! $game->isOnline()) {
+            return redirect()->route('games.draw', $game);
+        }
+
+        return view('games.online', [
             'game' => $game,
             'state' => $this->state->all($game),
         ]);

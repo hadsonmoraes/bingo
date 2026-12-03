@@ -29,10 +29,11 @@ class GenerateCardsJob implements ShouldQueue
         public Game $game,
         public int $quantity,
         public int $batch,
+        public ?int $blocksCount = null,
     ) {}
 
     public function handle(CardGenerator $generator): void
     {
-        $generator->generateBatch($this->game, $this->quantity, $this->batch);
+        $generator->generateBatch($this->game, $this->quantity, $this->batch, $this->blocksCount);
     }
 }

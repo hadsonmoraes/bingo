@@ -68,10 +68,11 @@ class CardController extends Controller
         $validated = $request->validated();
 
         $quantity = (int) $validated['quantity'];
+        $blocksCount = isset($validated['blocks_count']) ? (int) $validated['blocks_count'] : null;
         $batch = ((int) $game->cards()->max('batch')) + 1;
 
         if ($quantity > CardGenerator::INLINE_MAX_GENERATE) {
-            GenerateCardsJob::dispatch($game, $quantity, $batch);
+            GenerateCardsJob::dispatch($game, $quantity, $batch, $blocksCount);
 
             return back()
                 ->with('success', "Lote {$batch} com {$quantity} cartelas está sendo gerado em segundo plano (fila). Acompanhe o andamento abaixo — as cartelas aparecem na lista assim que ficam prontas.")
@@ -79,7 +80,7 @@ class CardController extends Controller
                 ->with('generating_quantity', $quantity);
         }
 
-        $generator->generateBatch($game, $quantity, $batch);
+        $generator->generateBatch($game, $quantity, $batch, $blocksCount);
 
         return back()->with('success', $quantity.' cartela(s) gerada(s) no lote '.$batch.'.');
     }

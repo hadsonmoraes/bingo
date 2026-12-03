@@ -65,6 +65,11 @@
                 <input id="quantity" type="number" name="quantity" value="10" min="1" max="500"
                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                 @error('quantity')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                <label for="blocks_count" class="mt-4 block text-sm font-semibold text-slate-700">Blocos por cartela</label>
+                <input id="blocks_count" type="number" name="blocks_count" value="{{ old('blocks_count', 1) }}" min="1" max="20" required
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                <p class="mt-1 text-xs text-slate-500">Use 1 para uma única grade disputando todos os prêmios. Se houver mais blocos, cada um também poderá disputar todos os prêmios.</p>
+                @error('blocks_count')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 <button type="submit" class="mt-4 w-full rounded-xl bg-amber-500 py-3 font-bold text-slate-900 hover:bg-amber-400">Gerar cartelas</button>
             </form>
 

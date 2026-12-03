@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Draw;
+use App\Models\Game;
+use App\Models\GameEvent;
+use App\Models\Winner;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+class DrawService
+{
+    public function __construct(
+        protected GameStateService $state,
+        protected WinnerService $winnerService,
+    ) {}
+
+    /**
+     * @return array{draw: Draw, winners: Collection<int, Winner>}
+     */
+    public function registerManual(Game $game, int $number): array
+    {
+        return $this->register($game, $number, false);
+    }
+
+    /**
+     * @return array{draw: Draw, winners: Collection<int, Winner>}
+     */
+    public function drawNext(Game $game): array
+    {
+        return $this->register($game, null, true);
+    }
+
+    /**
+     * @return array{draw: Draw, winners: Collection<int, Winner>}
+     */
+    private function register(Game $game, ?int $number, bool $automatic): array
+    {
+        $result = DB::transaction(function () use ($game, $number, $automatic): array {
+            $lockedGame = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
+
+            if ($automatic !== $lockedGame->isOnline()) {
+                throw new DrawException(
+                    $automatic
+                        ? 'Esta partida é presencial e utiliza o registro manual das pedras.'
+                        : 'O bingo online utiliza somente o sorteio automático das pedras.',
+                    'invalid_mode',
+                );
+            }
+
+            if ($lockedGame->status !== Game::STATUS_IN_PROGRESS) {
+                throw new DrawException('A partida precisa estar em andamento para registrar pedras.');
+            }
+
+            if ($automatic && $this->state->currentPrize($lockedGame) === null) {
+                throw new DrawException('Não há um prêmio em disputa para continuar o sorteio.', 'no_prize');
+            }
+
+            if ($automatic) {
+                $drawnNumbers = $lockedGame->draws()->pluck('number')->all();
+                $remainingNumbers = array_values(array_diff(
+                    range($lockedGame->number_min, $lockedGame->number_max),
+                    $drawnNumbers,
+                ));
+
+                if ($remainingNumbers === []) {
+                    throw new DrawException('Todas as pedras desta rodada já foram sorteadas.', 'no_numbers_left');
+                }
+
+                $number = $remainingNumbers[random_int(0, count($remainingNumbers) - 1)];
+            }
+
+            if ($number < $lockedGame->number_min || $number > $lockedGame->number_max) {
+                throw new DrawException("Número fora do intervalo válido ({$lockedGame->number_min} a {$lockedGame->number_max}).");
+            }
+
+            if ($lockedGame->draws()->where('number', $number)->exists()) {
+                throw new DrawException("O número {$number} já foi sorteado nesta rodada.", 'duplicate');
+            }
+
+            $sequence = ((int) $lockedGame->draws()->max('sequence')) + 1;
+            $draw = $lockedGame->draws()->create([
+                'number' => $number,
+                'letter' => $lockedGame->letterFor($number),
+                'sequence' => $sequence,
+            ]);
+
+            $lockedGame->events()->create([
+                'type' => GameEvent::TYPE_DRAW_REGISTERED,
+                'data' => ['number' => $number, 'letter' => $draw->letter, 'sequence' => $sequence],
+            ]);
+
+            return [
+                'draw' => $draw,
+                'winners' => $automatic
+                    ? $this->winnerService->detectCurrentPrizeWinners($lockedGame)
+                    : new Collection,
+            ];
+        });
+
+        Cache::forget("game.state.{$game->id}");
+
+        return $result;
+    }
+}

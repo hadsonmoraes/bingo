@@ -30,6 +30,7 @@
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 font-semibold">
                             <a href="{{ route('games.show', $game) }}" class="text-slate-900 hover:text-amber-600">{{ $game->name }}</a>
+                            <span class="ml-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{{ $game->modeLabel() }}</span>
                         </td>
                         <td class="px-4 py-3">
                             @if ($game->card_format === '75')

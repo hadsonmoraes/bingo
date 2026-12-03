@@ -13,6 +13,8 @@
         'slate' => ['#334155', '#e2e8f0'],
     ][$game->theme_color] ?? ['#b45309', '#fef3c7'];
     $blocksPerRow = $layout['blocks_per_row'] ?? min(3, max(1, $blocks->count()));
+    $blocksSharePrizes = $blocks->contains(fn ($block) => $block->sharesPrizes());
+    $sharedPrizeBlockLabel = $blocks->count() === 1 ? 'Bloco '.$blocks->first()->label() : 'Todos os blocos';
 @endphp
 <div class="bingo-card bingo-card--{{ $perPage }}{{ $blocks->count() > 1 ? ' has-multi-blocks' : '' }}">
     {{-- Cabeçalho personalizado --}}
@@ -59,21 +61,21 @@
                         @if ($prize['estimated_value'] ?? null)
                             — <strong>{{ $prize['estimated_value'] }}</strong>
                         @endif
-                        — <span class="card-prizes__block">Bloco {{ $prize['sort_order'] ?? $index + 1 }}</span>
+                        — <span class="card-prizes__block">{{ $blocksSharePrizes ? $sharedPrizeBlockLabel : 'Bloco '.($prize['sort_order'] ?? $index + 1) }}</span>
                     </li>
                 @endforeach
             </ul>
         </div>
     @endif
 
-    {{-- Blocos numéricos: um bloco por prêmio, legenda fora da grade --}}
+    {{-- Blocos numéricos dedicados ou compartilhados, com legenda fora da grade --}}
     <div class="card-blocks card-blocks--{{ $blocksPerRow === 1 ? '1' : 'multi' }}" style="--blocks-per-row: {{ $blocksPerRow }};">
         @foreach ($blocks as $block)
             <div class="card-block">
                 <p class="card-block__caption" style="background: {{ $theme[1] }}; color: {{ $theme[0] }}; border-color: {{ $theme[0] }};">
                     <strong>{{ $block->label() }}</strong>
-                    <span>{{ $block->prize_name }}</span>
-                    <em>{{ $block->prize_rule_label }}</em>
+                    <span>{{ $block->displayPrizeName() }}</span>
+                    <em>{{ $block->displayRuleLabel() }}</em>
                 </p>
                 <table class="card-grid">
                     @if ($useLetters)

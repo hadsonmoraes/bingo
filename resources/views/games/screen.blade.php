@@ -44,6 +44,11 @@
                 <p id="prize-name" class="text-lg font-black text-amber-400 sm:text-2xl">—</p>
                 <p id="prize-rule" class="text-sm font-semibold text-slate-300 sm:text-base">—</p>
                 <p id="prize-position" class="text-xs font-semibold text-slate-400 sm:text-sm">—</p>
+                <div id="screen-block-in-dispute" class="mt-2 hidden">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 sm:text-sm">Bloco em disputa</p>
+                    <p id="screen-block-label" class="text-lg font-black text-amber-400 sm:text-2xl">—</p>
+                    <p id="screen-block-meta" class="text-xs font-semibold text-slate-400 sm:text-sm">—</p>
+                </div>
             </div>
         </div>
 

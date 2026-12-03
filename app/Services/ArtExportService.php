@@ -79,8 +79,8 @@ class ArtExportService
         $blocks = $card
             ? $card->effectiveBlocks()->map(fn ($block) => [
                 'label' => $block->label(),
-                'prize_name' => $block->prize_name,
-                'prize_rule_label' => $block->prize_rule_label,
+                'prize_name' => $block->displayPrizeName(),
+                'prize_rule_label' => $block->displayRuleLabel(),
                 'grid' => $block->grid,
             ])->values()
             : $game->prizes()->orderBy('sort_order')->orderBy('id')->get()

@@ -37,6 +37,51 @@ class GameStateService
     }
 
     /**
+     * Bloco(s) em disputa para o prêmio atual.
+     * Retorna uma amostra representativa baseada na primeira cartela em jogo.
+     *
+     * @return array{label: string, position: int, shares_prizes: bool, prize_count: int}|null
+     */
+    public function currentBlockInDispute(Game $game): ?array
+    {
+        $currentPrize = $this->currentPrize($game);
+        if (! $currentPrize) {
+            return null;
+        }
+
+        // Busca uma cartela em jogo para determinar a estrutura de blocos
+        $card = $game->cards()
+            ->with('blocks.prizes')
+            ->where('status', Card::STATUS_IN_PLAY)
+            ->first();
+
+        if (! $card) {
+            // Fallback: usa qualquer cartela do evento
+            $card = $game->cards()->with('blocks.prizes')->first();
+        }
+
+        if (! $card) {
+            return null;
+        }
+
+        // Encontra o bloco que compete pelo prêmio atual
+        $block = $card->effectiveBlocks()->first(
+            fn (CardBlock $b): bool => $b->competesForPrize($currentPrize)
+        );
+
+        if (! $block) {
+            return null;
+        }
+
+        return [
+            'label' => $block->label(),
+            'position' => $block->position,
+            'shares_prizes' => $block->sharesPrizes(),
+            'prize_count' => $block->sharesPrizes() ? $card->game->prizes()->count() : 1,
+        ];
+    }
+
+    /**
      * Próximo prêmio sem ganhador na sequência de disputa após o atual.
      */
     public function nextPrize(Game $game): ?Prize
@@ -131,6 +176,10 @@ class GameStateService
     {
         $draws = $game->draws()->orderBy('sequence')->get();
         $drawnNumbers = $draws->pluck('number')->all();
+        $remainingNumbers = array_values(array_diff(
+            range($game->number_min, $game->number_max),
+            $drawnNumbers,
+        ));
         $last = $draws->last();
 
         // Prêmios com os ganhadores carregados de uma vez (evita uma
@@ -182,6 +231,8 @@ class GameStateService
             'game' => [
                 'id' => $game->id,
                 'name' => $game->name,
+                'mode' => $game->mode ?? Game::MODE_IN_PERSON,
+                'mode_label' => $game->modeLabel(),
                 'organization_name' => $game->organization_name,
                 'status' => $game->status,
                 'number_min' => $game->number_min,
@@ -197,7 +248,8 @@ class GameStateService
             'drawn' => $drawnNumbers,
             'total_numbers' => $game->totalNumbers(),
             'drawn_count' => count($drawnNumbers),
-            'remaining_count' => $game->totalNumbers() - count($drawnNumbers),
+            'remaining' => $remainingNumbers,
+            'remaining_count' => count($remainingNumbers),
             'last' => $last ? [
                 'number' => $last->number,
                 'letter' => $last->letter,
@@ -218,6 +270,7 @@ class GameStateService
                 'rule_label' => $nextPrize['rule_label'],
             ] : null,
             'winners' => $winners,
+            'current_block_in_dispute' => $this->currentBlockInDispute($game),
             'cards_summary' => $this->cardsSummary($game, $drawnNumbers, $currentPrize),
         ];
     }
@@ -266,7 +319,7 @@ class GameStateService
         $validator = $this->validator;
 
         $inPlay = $game->cards()
-            ->with('blocks')
+            ->with('blocks.prizes')
             ->where('status', Card::STATUS_IN_PLAY)
             ->orderBy('id')
             ->get();
@@ -283,22 +336,31 @@ class GameStateService
             foreach ($card->effectiveBlocks() as $block) {
                 $summary['blocks_in_play']++;
 
-                if ($block->status === CardBlock::STATUS_WINNER) {
+                $sharesPrizes = $block->sharesPrizes();
+
+                if ($block->status === CardBlock::STATUS_WINNER && ! $sharesPrizes) {
                     $winningBlocks++;
 
                     continue;
                 }
 
-                // Blocos de prêmios já ganhos não são mais oportunidades
-                if ($block->prize_id !== null && in_array($block->prize_id, $wonPrizeIds)) {
+                // Blocos dedicados a prêmios já ganhos não são mais oportunidades.
+                if (! $sharesPrizes && $block->prize_id !== null && in_array($block->prize_id, $wonPrizeIds)) {
                     continue;
                 }
 
+                if ($sharesPrizes && $currentPrize === null) {
+                    continue;
+                }
+
+                $rule = $sharesPrizes ? $currentPrize['rule'] : $block->rule;
+                $pattern = $sharesPrizes ? $currentPrize['pattern'] : $block->pattern;
+                $prizeName = $sharesPrizes ? $currentPrize['name'] : $block->prize_name;
                 $missing = $validator->bestMissing(
                     $block->grid,
                     $drawnNumbers,
-                    $block->rule,
-                    $block->pattern,
+                    $rule,
+                    $pattern,
                 );
 
                 if (count($missing) <= $game->na_boa_threshold) {
@@ -309,7 +371,7 @@ class GameStateService
                         'code' => $card->code,
                         'block' => $block->label(),
                         'position' => $block->position,
-                        'prize' => $block->prize_name,
+                        'prize' => $prizeName,
                         'missing' => count($missing),
                         'numbers' => array_values($missing),
                     ];

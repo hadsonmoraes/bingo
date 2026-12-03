@@ -6,6 +6,7 @@
         <div>
             <h1 class="text-2xl font-bold">{{ $game->name }}</h1>
             <p class="mt-1 text-sm text-slate-500">
+                <span class="font-semibold text-violet-700">{{ $game->modeLabel() }}</span> ·
                 @if ($game->organization_name)<strong>{{ $game->organization_name }}</strong> · @endif
                 @if ($game->event_date){{ $game->event_date->format('d/m/Y') }} · @endif
                 @if ($game->card_price)Cartela R$ {{ number_format((float) $game->card_price, 2, ',', '.') }} · @endif

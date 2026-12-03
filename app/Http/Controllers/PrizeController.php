@@ -41,7 +41,7 @@ class PrizeController extends Controller
             'estimated_value' => $validated['estimated_value'] ?? null,
             'rule' => $validated['rule'],
             'pattern' => $pattern,
-            'sort_order' => ((int) $game->prizes()->max('sort_order')) + 1,
+            'sort_order' => $validated['sort_order'] ?? ((int) $game->prizes()->max('sort_order')) + 1,
             'image_path' => $request->hasFile('image') ? $request->file('image')->store('prizes', 'public') : null,
         ]);
 
@@ -130,6 +130,10 @@ class PrizeController extends Controller
             'rule' => $validated['rule'],
             'pattern' => $pattern,
         ];
+
+        if (isset($validated['sort_order'])) {
+            $data['sort_order'] = (int) $validated['sort_order'];
+        }
 
         if ($request->hasFile('image')) {
             if ($prize->image_path) {

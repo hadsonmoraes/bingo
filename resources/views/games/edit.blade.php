@@ -59,6 +59,17 @@
             </div>
         </div>
 
+        <div class="border-b border-slate-200 pb-5">
+            <label for="mode" class="block text-sm font-bold uppercase tracking-wide text-slate-400">Tipo de bingo</label>
+            <select id="mode" name="mode" class="mt-3 w-full rounded-xl border-slate-300 focus:border-violet-500 focus:ring-violet-500" @disabled($game->status !== \App\Models\Game::STATUS_SETUP)>
+                @foreach (\App\Models\Game::MODES as $value => $label)
+                    <option value="{{ $value }}" @selected(old('mode', $game->mode) === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-slate-500">O tipo só pode ser alterado antes do início da partida.</p>
+            @error('mode')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+
         {{-- ── Aparência ─────────────────────────────────────────── --}}
         <div class="border-b border-slate-200 pb-5">
             <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Aparência</p>

@@ -16,6 +16,15 @@ class Game extends Model
 
     public const STATUS_FINISHED = 'finished';
 
+    public const MODE_IN_PERSON = 'in_person';
+
+    public const MODE_ONLINE = 'online';
+
+    public const MODES = [
+        self::MODE_IN_PERSON => 'Bingo Presencial',
+        self::MODE_ONLINE => 'Bingo Online',
+    ];
+
     public const LETTERS = ['B', 'I', 'N', 'G', 'O'];
 
     /** Código impresso no canhoto destacável das cartelas. */
@@ -25,8 +34,13 @@ class Game extends Model
         'none' => 'Somente o número da cartela',
     ];
 
+    protected $attributes = [
+        'mode' => self::MODE_IN_PERSON,
+    ];
+
     protected $fillable = [
         'name',
+        'mode',
         'number_min',
         'number_max',
         'use_letters',
@@ -165,5 +179,15 @@ class Game extends Model
     public function isPlaying(): bool
     {
         return $this->status === self::STATUS_IN_PROGRESS;
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->mode === self::MODE_ONLINE;
+    }
+
+    public function modeLabel(): string
+    {
+        return self::MODES[$this->mode] ?? self::MODES[self::MODE_IN_PERSON];
     }
 }

@@ -103,17 +103,25 @@ class CardPublicController extends Controller
         $last = $draws->last();
 
         $validator = app(WinRuleValidator::class);
+        $currentPrize = $this->state->currentPrize($game);
 
         $blocks = $card->effectiveBlocks()
-            ->map(fn ($block) => [
-                'label' => $block->label(),
-                'missing' => $validator->missingCount($block->grid, $drawn, $block->rule, $block->pattern),
-                'marked' => $block->markedNumbers(),
-            ])
+            ->map(function ($block) use ($validator, $drawn, $currentPrize) {
+                $usesCurrentPrize = $block->sharesPrizes() && $currentPrize !== null;
+
+                return [
+                    'label' => $block->label(),
+                    'missing' => $validator->missingCount(
+                        $block->grid,
+                        $drawn,
+                        $usesCurrentPrize ? $currentPrize->rule : $block->rule,
+                        $usesCurrentPrize ? $currentPrize->pattern : $block->pattern,
+                    ),
+                    'marked' => $block->markedNumbers(),
+                ];
+            })
             ->values()
             ->all();
-
-        $currentPrize = $this->state->currentPrize($game);
 
         $winners = $game->winners()
             ->with(['prize', 'card', 'block'])

@@ -1,0 +1,94 @@
+@extends('layouts.app')
+@section('title', 'Bingo Online — ' . $game->name)
+
+@section('content')
+    <script id="state-data" type="application/json">{{ Js::from($state) }}</script>
+    <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl font-black sm:text-2xl">{{ $game->name }}</h1>
+                <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-800">Bingo Online</span>
+            </div>
+            <p class="mt-1 text-sm text-slate-500">Sorteio automático, seguro e registrado pelo servidor</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span id="status-badge" class="rounded-full bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">Preparação</span>
+            <a href="{{ route('games.screen', $game) }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white">Tela pública ↗</a>
+            <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voltar</a>
+        </div>
+    </header>
+    <div id="alert-box" class="mt-3 hidden" role="alert" aria-live="polite"></div>
+    <div id="paused-banner" class="mt-3 hidden rounded-xl bg-amber-100 px-4 py-3 text-center font-bold text-amber-900">Sorteio pausado. Continue a partida para sortear a próxima pedra.</div>
+
+    <div class="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <div class="space-y-4">
+            <section class="overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
+                <div class="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(210px,1fr)_minmax(240px,1.2fr)] lg:items-center">
+                    <div class="text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Última pedra sorteada</p>
+                        <div class="mx-auto mt-3 flex aspect-square max-w-56 items-center justify-center rounded-full border-8 border-amber-400 bg-white text-slate-950 shadow-2xl" aria-live="polite">
+                            <div><span id="last-letter" class="block text-3xl font-black text-amber-600 sm:text-4xl">—</span><span id="last-number" class="block text-7xl font-black leading-none sm:text-8xl">--</span></div>
+                        </div>
+                        <p id="last-time" class="mt-3 min-h-5 text-xs text-slate-400"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest text-amber-300">Prêmio em disputa</p>
+                        <h2 id="current-prize-name" class="mt-2 text-2xl font-black sm:text-3xl">—</h2>
+                        <p id="current-prize-meta" class="mt-1 text-sm text-slate-300"></p>
+                        <p id="current-prize-description" class="mt-2 text-sm text-slate-400"></p>
+                        <p id="current-prize-value" class="mt-2 text-lg font-bold text-emerald-300"></p>
+                        <div id="current-block-in-dispute" class="mt-3 hidden">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Bloco em disputa</p>
+                            <p id="block-in-dispute-label" class="mt-1 text-lg font-black text-amber-300"></p>
+                            <p id="block-in-dispute-meta" class="mt-0.5 text-xs text-slate-400"></p>
+                        </div>
+                        <div class="mt-5 grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Sorteadas</p><p id="drawn-count" class="mt-1 text-2xl font-black">0</p></div>
+                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Restantes</p><p id="remaining-count" class="mt-1 text-2xl font-black">0</p></div>
+                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Total</p><p class="mt-1 text-2xl font-black">{{ $state['total_numbers'] }}</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-white/10 p-4 sm:p-5">
+                    <button id="next-btn" type="button" class="w-full rounded-2xl bg-amber-400 px-5 py-4 text-lg font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40">Sortear próxima pedra</button>
+                    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <button id="start-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white">Iniciar sorteio</button>
+                        <button id="pause-btn" type="button" class="rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-slate-950">Pausar</button>
+                        <button id="resume-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white">Continuar</button>
+                        <button id="finish-btn" type="button" class="rounded-xl bg-red-600 px-3 py-2.5 text-sm font-bold text-white">Finalizar rodada</button>
+                    </div>
+                </div>
+            </section>
+            <section class="rounded-2xl bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-2"><h2 class="font-bold">Histórico de pedras</h2><span class="text-xs text-slate-500">Mais recentes primeiro</span></div>
+                <div id="history" class="mt-3 flex max-h-40 flex-wrap gap-2 overflow-y-auto"></div>
+            </section>
+            <section class="rounded-2xl bg-white p-4 shadow-sm">
+                <h2 class="font-bold">Pedras restantes</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Somente estas pedras ainda podem ser selecionadas pelo servidor.</p>
+                <div id="remaining-list" class="mt-3 flex max-h-56 flex-wrap gap-1.5 overflow-y-auto"></div>
+            </section>
+        </div>
+        <aside class="space-y-4">
+            <section class="rounded-2xl bg-white p-4 shadow-sm">
+                <h2 class="font-bold">Ganhadores e resultados</h2>
+                <p class="mt-1 text-xs text-slate-500">Cada prêmio mantém seu próprio resultado, cartela e bloco.</p>
+                <ul id="winners-list" class="mt-3 space-y-2"></ul>
+            </section>
+            <section class="rounded-2xl bg-white p-4 shadow-sm">
+                <h2 class="font-bold">Ordem dos prêmios</h2>
+                <ul id="prizes-list" class="mt-3 space-y-2"></ul>
+            </section>
+        </aside>
+    </div>
+    <div id="winner-overlay" class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-emerald-950/90 p-5">
+        <div class="w-full max-w-xl rounded-3xl bg-white p-8 text-center shadow-2xl">
+            <p class="text-3xl font-black text-emerald-600">TEMOS UM GANHADOR!</p>
+            <div id="winner-overlay-details" class="mt-4 space-y-2 text-lg text-slate-800"></div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+    @vite('resources/js/online.js')
+@endpush

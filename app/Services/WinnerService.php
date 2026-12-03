@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Models\GameEvent;
 use App\Models\Prize;
 use App\Models\Winner;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,7 @@ class WinnerService
 {
     public function __construct(
         protected WinRuleValidator $validator,
+        protected GameStateService $state,
     ) {}
 
     /**
@@ -28,78 +30,161 @@ class WinnerService
      */
     public function validate(Game $game, Card $card, Prize $prize, string $winnerName): array
     {
-        if ($card->status === Card::STATUS_CANCELLED) {
-            throw new \DomainException('Esta cartela está cancelada e não pode receber prêmios.');
-        }
+        $hadWinner = false;
 
-        $block = $card->blocks()->where('prize_id', $prize->id)->first();
+        $winner = DB::transaction(function () use ($game, $card, $prize, $winnerName, &$hadWinner) {
+            $lockedGame = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
+            $lockedCard = $lockedGame->cards()->whereKey($card->id)->lockForUpdate()->firstOrFail();
+            $lockedPrize = $lockedGame->prizes()->whereKey($prize->id)->firstOrFail();
 
-        $blocks = $card->effectiveBlocks();
-        if ($block === null && $blocks->count() > 1) {
-            throw new \DomainException(
-                'Este prêmio não possui bloco numérico nesta cartela. Gere um novo lote com os prêmios atualizados.'
-            );
-        }
-
-        $duplicate = $game->winners()
-            ->where('prize_id', $prize->id)
-            ->where('card_id', $card->id)
-            ->when($block?->id, fn ($query) => $query->where('card_block_id', $block?->id), fn ($query) => $query->whereNull('card_block_id'))
-            ->exists();
-
-        if ($duplicate) {
-            throw new \DomainException('Esta cartela já foi validada para este prêmio.');
-        }
-
-        $hadWinner = $prize->winner()->exists();
-
-        $grid = $block?->grid ?? $card->grid;
-        $drawnNumbers = $game->draws()->pluck('number')->all();
-
-        if (! $this->validator->validate($grid, $drawnNumbers, $prize->rule, $prize->pattern)) {
-            throw new \DomainException(
-                'O bloco não cumpre a regra do prêmio com as pedras registradas até agora.'
-            );
-        }
-
-        $winnerName = trim($winnerName) ?: $card->buyer_name ?? '';
-
-        $winner = DB::transaction(function () use ($game, $card, $block, $prize, $winnerName) {
-            $winner = $game->winners()->create([
-                'prize_id' => $prize->id,
-                'card_id' => $card->id,
-                'card_block_id' => $block?->id,
-                'winner_name' => $winnerName,
-                'validated_at' => now(),
-            ]);
-
-            if ($block && $block->status !== CardBlock::STATUS_WINNER) {
-                $block->update(['status' => CardBlock::STATUS_WINNER]);
+            if ($lockedCard->status === Card::STATUS_CANCELLED) {
+                throw new \DomainException('Esta cartela está cancelada e não pode receber prêmios.');
             }
-            $card->update(['status' => Card::STATUS_WINNER]);
 
-            $game->events()->create([
-                'type' => GameEvent::TYPE_WINNER_VALIDATED,
-                'data' => [
-                    'prize' => $prize->name,
-                    'card_code' => $card->code,
-                    'block' => $block?->label(),
-                    'winner_name' => $winner->winner_name,
-                ],
-            ]);
+            $eligibleBlocks = $lockedCard->effectiveBlocks()
+                ->filter(fn (CardBlock $block): bool => $block->competesForPrize($lockedPrize));
 
-            return $winner;
+            if ($eligibleBlocks->isEmpty()) {
+                throw new \DomainException(
+                    'Este prêmio não possui bloco numérico nesta cartela. Gere um novo lote com os prêmios atualizados.'
+                );
+            }
+
+            $duplicate = $lockedGame->winners()
+                ->where('prize_id', $lockedPrize->id)
+                ->where('card_id', $lockedCard->id)
+                ->exists();
+
+            if ($duplicate) {
+                throw new \DomainException('Esta cartela já foi validada para este prêmio.');
+            }
+
+            $hadWinner = $lockedPrize->winner()->exists();
+            $drawnNumbers = $lockedGame->draws()->pluck('number')->all();
+            $block = $this->winningBlock($lockedCard, $lockedPrize, $drawnNumbers);
+
+            if ($block === null) {
+                throw new \DomainException(
+                    'O bloco não cumpre a regra do prêmio com as pedras registradas até agora.'
+                );
+            }
+
+            return $this->createWinner(
+                $lockedGame,
+                $lockedCard,
+                $block,
+                $lockedPrize,
+                trim($winnerName) ?: ($lockedCard->buyer_name ?? ''),
+            );
         });
 
-        $message = $this->formatWinnerMessage($hadWinner, $winnerName, $card, $block, $prize);
+        $winnerName = $winner->winner_name ?? '';
+        $message = $this->formatWinnerMessage($hadWinner, $winnerName, $winner->card, $winner->block, $winner->prize);
 
-        if (! $card->buyer_name && ! $card->buyer_phone) {
+        if (! $winner->card->buyer_name && ! $winner->card->buyer_phone) {
             $message .= ' — Atenção: cartela sem comprador cadastrado.';
         }
 
         Cache::forget("game.state.{$game->id}");
 
         return ['winner' => $winner, 'message' => $message];
+    }
+
+    /**
+     * Registra todos os ganhadores simultâneos do prêmio em disputa.
+     * O chamador do sorteio mantém a partida bloqueada na mesma transação.
+     *
+     * @return Collection<int, Winner>
+     */
+    public function detectCurrentPrizeWinners(Game $game): Collection
+    {
+        $winners = DB::transaction(function () use ($game): Collection {
+            $lockedGame = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
+            $prize = $this->state->currentPrize($lockedGame);
+
+            if ($prize === null) {
+                return new Collection;
+            }
+
+            $drawnNumbers = $lockedGame->draws()->pluck('number')->all();
+            $validatedCardIds = $lockedGame->winners()
+                ->where('prize_id', $prize->id)
+                ->pluck('card_id')
+                ->all();
+            $cards = $lockedGame->cards()
+                ->with('blocks.prizes')
+                ->whereIn('status', [Card::STATUS_IN_PLAY, Card::STATUS_WINNER])
+                ->orderBy('id')
+                ->get();
+
+            $winners = [];
+            foreach ($cards as $card) {
+                if (in_array($card->id, $validatedCardIds, true)) {
+                    continue;
+                }
+
+                $block = $this->winningBlock($card, $prize, $drawnNumbers);
+                if ($block !== null) {
+                    $winners[] = $this->createWinner(
+                        $lockedGame,
+                        $card,
+                        $block,
+                        $prize,
+                        $card->buyer_name ?? '',
+                    );
+                }
+            }
+
+            return new Collection($winners);
+        });
+
+        Cache::forget("game.state.{$game->id}");
+
+        return $winners;
+    }
+
+    /**
+     * @param  array<int, int>  $drawnNumbers
+     */
+    private function winningBlock(Card $card, Prize $prize, array $drawnNumbers): ?CardBlock
+    {
+        return $card->effectiveBlocks()->first(
+            fn (CardBlock $block): bool => $block->competesForPrize($prize)
+                && $this->validator->validate($block->grid, $drawnNumbers, $prize->rule, $prize->pattern),
+        );
+    }
+
+    private function createWinner(Game $game, Card $card, ?CardBlock $block, Prize $prize, string $winnerName): Winner
+    {
+        $winner = $game->winners()->create([
+            'prize_id' => $prize->id,
+            'card_id' => $card->id,
+            'card_block_id' => $block?->id,
+            'winner_name' => $winnerName,
+            'validated_at' => now(),
+        ]);
+
+        if ($block?->exists && $block->status !== CardBlock::STATUS_WINNER) {
+            $block->update(['status' => CardBlock::STATUS_WINNER]);
+        }
+        $card->update(['status' => Card::STATUS_WINNER]);
+
+        $game->events()->create([
+            'type' => GameEvent::TYPE_WINNER_VALIDATED,
+            'data' => [
+                'prize' => $prize->name,
+                'card_code' => $card->code,
+                'block' => $block?->label(),
+                'winner_name' => $winner->winner_name,
+            ],
+        ]);
+
+        $winner->setRelation('game', $game);
+        $winner->setRelation('card', $card);
+        $winner->setRelation('block', $block);
+        $winner->setRelation('prize', $prize);
+
+        return $winner;
     }
 
     /**
@@ -114,11 +199,13 @@ class WinnerService
         DB::transaction(function () use ($game, $winner, $card, $block, $prize, $reason) {
             $winner->delete();
 
-            if ($block && $block->status === CardBlock::STATUS_WINNER) {
+            if ($block && $block->status === CardBlock::STATUS_WINNER
+                && ! $game->winners()->where('card_block_id', $block->id)->exists()) {
                 $block->update(['status' => CardBlock::STATUS_ACTIVE]);
             }
 
-            if ($card && $card->status === Card::STATUS_WINNER) {
+            if ($card && $card->status === Card::STATUS_WINNER
+                && ! $game->winners()->where('card_id', $card->id)->exists()) {
                 $card->update([
                     'status' => $game->isPlaying()
                         ? Card::STATUS_IN_PLAY

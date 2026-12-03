@@ -22,7 +22,7 @@ class CardGenerator
      *
      * @return Collection<int, Card>
      */
-    public function generateBatch(Game $game, int $quantity, int $batch = 1): Collection
+    public function generateBatch(Game $game, int $quantity, int $batch = 1, ?int $blocksCount = null): Collection
     {
         $existingSignatures = $this->existingSignatures($game);
 
@@ -32,7 +32,7 @@ class CardGenerator
 
         $cards = [];
         for ($i = 0; $i < $quantity; $i++) {
-            $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++);
+            $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++, $blocksCount);
         }
 
         return new Collection($cards);
@@ -40,33 +40,45 @@ class CardGenerator
 
     /**
      * Gera uma nova cartela para a partida e retorna o model persistido.
-     * Para cada prêmio cadastrado no evento é criado um bloco numérico
-     * independente, válido e identificado — 1 prêmio = 1 bloco.
+     * Sem blocksCount, preserva o formato legado de um bloco por prêmio.
+     * Ao informar a quantidade, cada bloco criado compartilha todos os
+     * prêmios do evento, inclusive quando houver apenas um bloco.
      * Os números são gerados aleatoriamente apenas no momento da criação
      * da cartela — nunca durante o sorteio das pedras.
      *
      * @param  int|null  $nextId  próximo ID sequencial para gerar o código (evita N+1 no banco)
+     * @param  int|null  $blocksCount  quantidade de blocos compartilhados por cartela
      */
-    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null, ?int $nextId = null): Card
+    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null, ?int $nextId = null, ?int $blocksCount = null): Card
     {
         // Sem lote prévio, carrega as combinações existentes do evento.
         $existingSignatures ??= $this->existingSignatures($game);
 
-        return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextId) {
+        return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextId, $blocksCount) {
             $prizes = $game->prizes()->orderBy('sort_order')->orderBy('id')->get();
+            $sharePrizes = $blocksCount !== null;
+            $blocksCount ??= max(1, $prizes->count());
 
             $blocks = [];
-            foreach ($prizes as $index => $prize) {
-                $blocks[] = [
-                    'prize_id' => $prize->id,
-                    'prize_name' => $prize->name,
-                    'prize_rule_label' => $prize->ruleLabel(),
-                    'rule' => $prize->rule,
-                    'pattern' => $prize->pattern,
-                    'position' => $index + 1,
-                    'grid' => $this->generateUniqueGrid($game, $existingSignatures),
-                    'status' => CardBlock::STATUS_ACTIVE,
-                ];
+            if ($prizes->isNotEmpty()) {
+                for ($index = 0; $index < $blocksCount; $index++) {
+                    $associatedPrizes = $sharePrizes
+                        ? $prizes
+                        : $prizes->slice($index, 1)->values();
+                    $primaryPrize = $associatedPrizes->first() ?? $prizes->first();
+
+                    $blocks[] = [
+                        'prize_id' => $primaryPrize->id,
+                        'prize_name' => $primaryPrize->name,
+                        'prize_rule_label' => $primaryPrize->ruleLabel(),
+                        'rule' => $primaryPrize->rule,
+                        'pattern' => $primaryPrize->pattern,
+                        'position' => $index + 1,
+                        'grid' => $this->generateUniqueGrid($game, $existingSignatures),
+                        'status' => CardBlock::STATUS_ACTIVE,
+                        'prize_ids' => $associatedPrizes->modelKeys(),
+                    ];
+                }
             }
 
             $code = $nextId !== null
@@ -82,7 +94,9 @@ class CardGenerator
             ]);
 
             foreach ($blocks as $block) {
-                $card->blocks()->create($block);
+                $prizeIds = $block['prize_ids'];
+                $blockModel = $card->blocks()->create(collect($block)->except('prize_ids')->all());
+                $blockModel->prizes()->sync($prizeIds);
             }
 
             return $card;

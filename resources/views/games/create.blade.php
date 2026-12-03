@@ -51,6 +51,20 @@
         </div>
 
         <div class="border-b border-slate-200 pb-5">
+            <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Tipo de operação</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                @foreach (\App\Models\Game::MODES as $value => $label)
+                    <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-violet-400 has-checked:border-violet-500 has-checked:bg-violet-50">
+                        <input type="radio" name="mode" value="{{ $value }}" class="sr-only" {{ old('mode', \App\Models\Game::MODE_IN_PERSON) === $value ? 'checked' : '' }}>
+                        <span class="block font-bold">{{ $label }}</span>
+                        <span class="text-sm text-slate-500">{{ $value === \App\Models\Game::MODE_ONLINE ? 'O servidor sorteia e registra as pedras automaticamente.' : 'O operador informa as pedras retiradas do globo físico.' }}</span>
+                    </label>
+                @endforeach
+            </div>
+            @error('mode')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="border-b border-slate-200 pb-5">
             <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Aparência</p>
 
             <div class="mt-3 grid gap-4 sm:grid-cols-2">

@@ -115,9 +115,9 @@ class Card extends Model
     }
 
     /**
-     * Blocos numéricos da cartela: um bloco por prêmio registrado no
-     * evento. Cartelas legadas (emitidas antes dos blocos) usam a grade
-     * original como bloco único, preservando os números já emitidos.
+     * Blocos numéricos da cartela, dedicados ou compartilhados pelos
+     * prêmios do evento. Cartelas legadas usam a grade original como
+     * bloco único, preservando os números já emitidos.
      *
      * @return Collection<int, CardBlock>
      */
@@ -146,6 +146,7 @@ class Card extends Model
             'grid' => $this->grid,
             'status' => CardBlock::STATUS_ACTIVE,
         ]);
+        $block->setRelation('card', $this);
 
         return new Collection([$block]);
     }

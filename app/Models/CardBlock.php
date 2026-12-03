@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -51,6 +52,57 @@ class CardBlock extends Model
     public function prize(): BelongsTo
     {
         return $this->belongsTo(Prize::class);
+    }
+
+    public function prizes(): BelongsToMany
+    {
+        return $this->belongsToMany(Prize::class)->withTimestamps();
+    }
+
+    public function competesForPrize(Prize $prize): bool
+    {
+        if ($this->prize_id === $prize->id) {
+            return true;
+        }
+
+        $isShared = $this->relationLoaded('prizes')
+            ? $this->prizes->contains($prize->id)
+            : $this->prizes()->where('prizes.id', $prize->id)->exists();
+
+        if ($isShared) {
+            return true;
+        }
+
+        $card = $this->relationLoaded('card') ? $this->card : $this->card()->first();
+
+        return $card !== null && $card->blocks()->count() <= 1;
+    }
+
+    public function sharesPrizes(): bool
+    {
+        $sharedCount = $this->relationLoaded('prizes')
+            ? $this->prizes->count()
+            : $this->prizes()->count();
+
+        if ($sharedCount > 1) {
+            return true;
+        }
+
+        $card = $this->relationLoaded('card') ? $this->card : $this->card()->first();
+
+        return $card !== null
+            && $card->blocks()->count() <= 1
+            && $card->game->prizes()->count() > 1;
+    }
+
+    public function displayPrizeName(): string
+    {
+        return $this->sharesPrizes() ? 'Todos os prêmios' : $this->prize_name;
+    }
+
+    public function displayRuleLabel(): string
+    {
+        return $this->sharesPrizes() ? 'Regras por prêmio' : $this->prize_rule_label;
     }
 
     public function winner(): HasOne

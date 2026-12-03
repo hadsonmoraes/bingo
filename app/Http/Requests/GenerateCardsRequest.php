@@ -19,6 +19,7 @@ class GenerateCardsRequest extends FormRequest
     {
         return [
             'quantity' => ['required', 'integer', 'min:1', 'max:500'],
+            'blocks_count' => ['nullable', 'integer', 'min:1', 'max:20'],
         ];
     }
 

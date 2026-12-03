@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AutomaticDrawRequest;
 use App\Http\Requests\RevertActionRequest;
 use App\Http\Requests\StoreDrawRequest;
 use App\Models\Game;
 use App\Models\GameEvent;
+use App\Services\DrawException;
+use App\Services\DrawService;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -15,58 +18,52 @@ class DrawController extends Controller
 {
     public function __construct(
         protected GameStateService $state,
+        protected DrawService $drawService,
     ) {}
 
     public function store(StoreDrawRequest $request, Game $game)
     {
-        $validated = $request->validated();
-
-        if ($game->status !== Game::STATUS_IN_PROGRESS) {
-            return $this->error($request, $game, 'A partida precisa estar em andamento para registrar pedras.');
+        try {
+            $result = $this->drawService->registerManual($game, (int) $request->validated('number'));
+        } catch (DrawException $e) {
+            return $this->error($request, $game, $e->getMessage(), $e->errorCode);
         }
 
-        $number = (int) $validated['number'];
+        return $this->drawResponse($request, $game, $result, false);
+    }
 
-        // Somente números válidos para o formato selecionado
-        if ($number < $game->number_min || $number > $game->number_max) {
-            return $this->error($request, $game, "Número fora do intervalo válido ({$game->number_min} a {$game->number_max}).");
+    public function automatic(AutomaticDrawRequest $request, Game $game)
+    {
+        try {
+            $result = $this->drawService->drawNext($game);
+        } catch (DrawException $e) {
+            return $this->error($request, $game->refresh(), $e->getMessage(), $e->errorCode);
         }
 
-        // Impede registro duplicado na mesma rodada
-        if ($game->draws()->where('number', $number)->exists()) {
-            return $this->error($request, $game, "O número {$number} já foi sorteado nesta rodada.", 'duplicate');
-        }
+        return $this->drawResponse($request, $game, $result, true);
+    }
 
-        DB::transaction(function () use ($game, $number) {
-            // Bloqueia os draws existentes do jogo para evitar race condition
-            // no cálculo do próximo número de sequência.
-            $game->draws()->lockForUpdate()->get();
-
-            $sequence = ((int) $game->draws()->max('sequence')) + 1;
-
-            $game->draws()->create([
-                'number' => $number,
-                'letter' => $game->letterFor($number),
-                'sequence' => $sequence,
-            ]);
-
-            $game->events()->create([
-                'type' => GameEvent::TYPE_DRAW_REGISTERED,
-                'data' => ['number' => $number, 'letter' => $game->letterFor($number), 'sequence' => $sequence],
-            ]);
-        });
-
-        Cache::forget("game.state.{$game->id}");
+    private function drawResponse(Request $request, Game $game, array $result, bool $automatic)
+    {
+        $draw = $result['draw'];
+        $message = $automatic ? "Pedra {$draw->number} sorteada." : "Pedra {$draw->number} registrada.";
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => "Pedra {$number} registrada.",
+                'message' => $message,
                 'type' => 'success',
+                'winners' => $result['winners']->map(fn ($winner) => [
+                    'winner_name' => $winner->winner_name,
+                    'card_code' => $winner->card?->code,
+                    'block' => $winner->block?->label(),
+                    'prize_name' => $winner->prize?->name,
+                    'validated_at' => $winner->validated_at?->format('d/m/Y H:i:s'),
+                ])->values()->all(),
                 'state' => $this->state->all($game->refresh()),
             ]);
         }
 
-        return back()->with('success', "Pedra {$number} registrada.");
+        return back()->with('success', $message);
     }
 
     /**
@@ -75,6 +72,10 @@ class DrawController extends Controller
      */
     public function undo(RevertActionRequest $request, Game $game)
     {
+        if ($game->isOnline()) {
+            return $this->error($request, $game, 'O histórico do sorteio online não permite desfazer pedras.', 'invalid_mode');
+        }
+
         if (! in_array($game->status, [Game::STATUS_IN_PROGRESS, Game::STATUS_PAUSED])) {
             return $this->error($request, $game, 'Não é possível desfazer registros com a partida neste estado.');
         }
@@ -129,6 +130,4 @@ class DrawController extends Controller
 
         return back()->with('error', $message);
     }
-
-    // state() removido — agora usa $this->state via injeção de dependência
 }

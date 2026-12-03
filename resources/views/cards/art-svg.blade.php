@@ -71,7 +71,7 @@
 @php $y += $prizesH + 4; @endphp
     @endif
 
-    {{-- Blocos numéricos: um bloco por prêmio, legenda fora da grade --}}
+    {{-- Blocos numéricos dedicados ou compartilhados, com legenda fora da grade --}}
     <g id="area-blocos">
         @foreach ($blocks as $i => $block)
             @php

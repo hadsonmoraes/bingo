@@ -5,6 +5,8 @@
     $useLetters = $game->card_format === '75';
     $prizes = $card->prizesForPrint();
     $blocksPerRow = $layout['blocks_per_row'] ?? min(3, max(1, $blocks->count()));
+    $blocksSharePrizes = $blocks->contains(fn ($block) => $block->sharesPrizes());
+    $sharedPrizeBlockLabel = $blocks->count() === 1 ? 'Bloco '.$blocks->first()->label() : 'Todos os blocos';
 @endphp
 <div class="card scale-{{ $scale }}{{ ($multiBlocks ?? false) ? ' card--multi' : '' }}">
     <table class="head" style="background-color: {{ $theme[1] }};">
@@ -51,18 +53,18 @@
                     @if ($prize['estimated_value'] ?? null)
                         — <strong>{{ $prize['estimated_value'] }}</strong>
                     @endif
-                    — Bloco {{ $prize['sort_order'] ?? $index + 1 }}
+                    — {{ $blocksSharePrizes ? $sharedPrizeBlockLabel : 'Bloco '.($prize['sort_order'] ?? $index + 1) }}
                 </p>
             @endforeach
         </div>
     @endif
 
-    {{-- Blocos numéricos: um por prêmio, legenda fora da grade --}}
+    {{-- Blocos numéricos dedicados ou compartilhados, com legenda fora da grade --}}
     <table class="blocks"><tr>
         @foreach ($blocks as $block)
             <td class="block-cell" style="width: {{ round(100 / $blocksPerRow, 2) }}%;">
                 <p class="block-caption" style="border-color: {{ $theme[0] }}; background-color: {{ $theme[1] }}; color: {{ $theme[0] }};">
-                    <strong>{{ $block->label() }}</strong> · {{ $block->prize_name }} · {{ $block->prize_rule_label }}
+                    <strong>{{ $block->label() }}</strong> · {{ $block->displayPrizeName() }} · {{ $block->displayRuleLabel() }}
                 </p>
                 <table class="grid">
                     @if ($useLetters)

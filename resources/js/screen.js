@@ -17,6 +17,9 @@ const waitingBanner = document.getElementById('waiting-banner');
 const pausedBanner = document.getElementById('paused-banner');
 const gameName = document.getElementById('game-name');
 const fullscreenBtn = document.getElementById('fullscreen-btn');
+const screenBlockInDispute = document.getElementById('screen-block-in-dispute');
+const screenBlockLabel = document.getElementById('screen-block-label');
+const screenBlockMeta = document.getElementById('screen-block-meta');
 
 let lastSeenWinnerCount = state.winners.length;
 let lastSeenDrawn = state.drawn.length;
@@ -38,6 +41,22 @@ function render(st) {
     prizePosition.textContent = state.current_prize
         ? `Prêmio ${state.current_prize.position} de ${state.current_prize.total}`
         : '';
+
+    // Bloco em disputa
+    const block = state.current_block_in_dispute;
+    if (block) {
+        screenBlockInDispute.classList.remove('hidden');
+        screenBlockLabel.textContent = block.label;
+        const metaParts = [];
+        if (block.shares_prizes) {
+            metaParts.push(`Disputa ${block.prize_count} prêmio(s)`);
+        } else {
+            metaParts.push('Bloco dedicado a este prêmio');
+        }
+        screenBlockMeta.textContent = metaParts.join(' · ');
+    } else {
+        screenBlockInDispute.classList.add('hidden');
+    }
 
     const naBoaCount = document.getElementById('na-boa-count');
     if (naBoaCount) naBoaCount.textContent = state.cards_summary?.na_boa ?? 0;

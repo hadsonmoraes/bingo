@@ -93,6 +93,14 @@
             </div>
 
             <div>
+                <label for="sort_order" class="block text-sm font-semibold text-slate-700">Colocação</label>
+                <input id="sort_order" type="number" name="sort_order" value="{{ old('sort_order', ((int) $prizes->max('sort_order')) + 1) }}" min="1" max="255" required
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                <p class="mt-1 text-xs text-slate-500">1º é o prêmio principal. A disputa segue da maior para a menor colocação.</p>
+                @error('sort_order')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
                 <label for="rule" class="block text-sm font-semibold text-slate-700">Regra de vitória</label>
                 <select id="rule" name="rule" data-rule-select class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                     @foreach (\App\Models\Prize::RULES as $value => $label)

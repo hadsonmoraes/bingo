@@ -41,7 +41,9 @@ Route::scopeBindings()->group(function () {
 
         // Tela do operador (registro manual das pedras do globo físico)
         Route::get('/games/{game}/draw', [GameController::class, 'draw'])->name('games.draw');
+        Route::get('/games/{game}/online', [GameController::class, 'online'])->name('games.online');
         Route::post('/games/{game}/draws', [DrawController::class, 'store'])->name('draws.store');
+        Route::post('/games/{game}/online/draw', [DrawController::class, 'automatic'])->name('draws.online');
         Route::post('/games/{game}/draws/undo', [DrawController::class, 'undo'])->name('draws.undo');
 
         // Prêmios
