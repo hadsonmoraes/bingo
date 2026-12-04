@@ -22,10 +22,10 @@ export function createBoard(container, state) {
             section.appendChild(label);
 
             // Pedras quebram em várias linhas em telas estreitas (mobile),
-            // mantendo tamanho mínimo de 3rem — dedo consegue tocar melhor.
+            // mantendo tamanho mínimo de 2.5rem — dedo consegue tocar melhor.
             const nums = document.createElement('div');
             nums.className = 'grid gap-1';
-            nums.style.gridTemplateColumns = 'repeat(auto-fit, minmax(3rem, 1fr))';
+            nums.style.gridTemplateColumns = 'repeat(auto-fit, minmax(2.5rem, 1fr))';
 
             for (let n = start; n <= end; n++) {
                 nums.appendChild(boardCell(n));
