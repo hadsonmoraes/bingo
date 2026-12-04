@@ -73,6 +73,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         $first = $this->postJson("/games/{$game->id}/online/draw")
@@ -98,6 +99,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         $this->postJson("/games/{$game->id}/pause")->assertOk();
@@ -116,6 +118,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
         $drawnNumber = $this->postJson("/games/{$game->id}/online/draw")->json('state.last.number');
 
@@ -137,6 +140,7 @@ class OnlineBingoTest extends TestCase
         $game = $this->createGame();
         $game->update(['number_max' => 2]);
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         $this->postJson("/games/{$game->id}/online/draw")->assertOk();
@@ -199,7 +203,7 @@ class OnlineBingoTest extends TestCase
             ->assertOk()
             ->assertSee('Bingo Online')
             ->assertSee('Sortear próxima pedra')
-            ->assertSee('Pedras restantes')
+            ->assertSee('Painel de números')
             ->assertSee('Prêmio em disputa');
     }
 
@@ -243,6 +247,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         // Simula dois cliques rápidos enviando duas requisições sequenciais
@@ -268,6 +273,7 @@ class OnlineBingoTest extends TestCase
         $game = $this->createGame();
         $game->update(['number_max' => 10]); // Limita para facilitar teste
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         // Simula concorrência executando múltiplas requisições
@@ -297,6 +303,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
 
         // Primeira requisição bem-sucedida
@@ -330,6 +337,7 @@ class OnlineBingoTest extends TestCase
         // Jogo 1
         $game1 = $this->createGame();
         $this->createPrize($game1);
+        $this->post("/games/{$game1->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game1->id}/start");
         $this->postJson("/games/{$game1->id}/online/draw")->assertOk();
         $this->postJson("/games/{$game1->id}/online/draw")->assertOk();
@@ -340,6 +348,7 @@ class OnlineBingoTest extends TestCase
         // Jogo 2 (nova partida)
         $game2 = $this->createGame();
         $this->createPrize($game2);
+        $this->post("/games/{$game2->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game2->id}/start");
         $this->postJson("/games/{$game2->id}/online/draw")->assertOk();
         $this->postJson("/games/{$game2->id}/online/draw")->assertOk();
@@ -366,6 +375,7 @@ class OnlineBingoTest extends TestCase
         $this->signIn();
         $game = $this->createGame();
         $this->createPrize($game);
+        $this->post("/games/{$game->id}/cards/generate", ['quantity' => 5]);
         $this->post("/games/{$game->id}/start");
         $this->post("/games/{$game->id}/finish");
 

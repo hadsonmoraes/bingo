@@ -133,7 +133,19 @@ class GameController extends Controller
     public function start(Request $request, Game $game)
     {
         if ($game->status !== Game::STATUS_SETUP) {
-            return back()->with('error', 'A partida já foi iniciada.');
+            return $this->jsonOrBack($request, $game, 'A partida já foi iniciada.', 'error');
+        }
+
+        // Validações: precisa ter prêmios e cartelas geradas
+        $prizesCount = $game->prizes()->count();
+        $cardsCount = $game->cards()->count();
+
+        if ($prizesCount === 0) {
+            return $this->jsonOrBack($request, $game, 'Não é possível iniciar a partida sem prêmios cadastrados. Cadastre pelo menos um prêmio antes de iniciar.', 'error');
+        }
+
+        if ($cardsCount === 0) {
+            return $this->jsonOrBack($request, $game, 'Não é possível iniciar a partida sem cartelas geradas. Gere as cartelas antes de iniciar.', 'error');
         }
 
         $game->update([
@@ -149,6 +161,14 @@ class GameController extends Controller
         $game->events()->create(['type' => GameEvent::TYPE_GAME_STARTED, 'data' => ['at' => now()->toDateTimeString()]]);
 
         Cache::forget("game.state.{$game->id}");
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Partida iniciada.',
+                'type' => 'success',
+                'state' => $this->state->all($game),
+            ]);
+        }
 
         return redirect()->route('games.draw', $game)->with('success', 'Partida iniciada.');
     }
