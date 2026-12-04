@@ -71,12 +71,6 @@ class GameController extends Controller
     {
         $validated = $request->validated();
 
-        if (isset($validated['mode'])
-            && $validated['mode'] !== $game->mode
-            && $game->status !== Game::STATUS_SETUP) {
-            return back()->withErrors(['mode' => 'O tipo de bingo só pode ser alterado antes do início da partida.'])->withInput();
-        }
-
         if ($request->boolean('remove_logo')) {
             if ($game->logo_path) {
                 Storage::disk('public')->delete($game->logo_path);
