@@ -2,7 +2,7 @@
 @section('title', 'Bingo Online — ' . $game->name)
 
 @section('content')
-    <script id="state-data" type="application/json">{{ Js::from($state) }}</script>
+    <div id="state-data" hidden>{{ json_encode($state) }}</div>
     <header class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <div class="flex flex-wrap items-center gap-2">
