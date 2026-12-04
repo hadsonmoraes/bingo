@@ -6,27 +6,42 @@ export function setupPatternEditor(select, block, input, grid, rows, cols) {
     const FREE_SPACE_R = Math.floor(rows / 2);
     const FREE_SPACE_C = Math.floor(cols / 2);
 
+    function renderCell(cell, selected, isFreeSpace = false) {
+        cell.dataset.selected = String(selected);
+        cell.setAttribute('aria-pressed', String(selected));
+
+        if (isFreeSpace) {
+            cell.className = 'h-10 w-10 rounded-lg border-2 border-amber-400 bg-amber-100 text-amber-700 cursor-default flex items-center justify-center';
+            cell.innerHTML = '<span aria-hidden="true" class="text-lg">★</span>';
+            return;
+        }
+
+        cell.className = selected
+            ? 'h-10 w-10 rounded-lg border-2 border-amber-500 bg-amber-400 text-slate-950 cursor-pointer flex items-center justify-center transition'
+            : 'h-10 w-10 rounded-lg border border-slate-300 bg-white text-slate-300 cursor-pointer flex items-center justify-center transition hover:border-amber-400 hover:bg-amber-50';
+        cell.innerHTML = selected
+            ? '<span aria-hidden="true" class="text-lg font-black">✓</span>'
+            : '<span aria-hidden="true"></span>';
+    }
+
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
             const isFreeSpace = r === FREE_SPACE_R && c === FREE_SPACE_C;
             const cell = document.createElement('button');
             cell.type = 'button';
-            cell.dataset.selected = isFreeSpace ? 'true' : 'false';
+            cell.dataset.row = String(r);
+            cell.dataset.column = String(c);
+            cell.title = isFreeSpace
+                ? 'Casa livre - conta automaticamente'
+                : `Casa ${r + 1}, coluna ${c + 1}`;
+            renderCell(cell, isFreeSpace, isFreeSpace);
 
             if (isFreeSpace) {
-                // Casa livre (estrela) — sempre preenchida, não clicável
-                cell.className = 'h-10 w-10 rounded-lg bg-amber-100 ring-2 ring-amber-400 cursor-default flex items-center justify-center';
-                cell.innerHTML = '<span class="text-amber-600 text-lg">★</span>';
-                cell.title = 'Casa livre — sempre conta como marcada (não precisa ser clicada)';
                 cell.disabled = true;
             } else {
-                // Casa normal — clicável para marcar/desmarcar
-                cell.className = 'h-10 w-10 rounded-lg bg-white ring-1 ring-slate-300 transition hover:bg-amber-50';
                 cell.addEventListener('click', () => {
                     const selected = cell.dataset.selected !== 'true';
-                    cell.dataset.selected = String(selected);
-                    cell.classList.toggle('bg-amber-400', selected);
-                    cell.classList.toggle('ring-amber-500', selected);
+                    renderCell(cell, selected);
                     sync();
                 });
             }
@@ -58,12 +73,14 @@ export function setupPatternEditor(select, block, input, grid, rows, cols) {
                 for (let c = 0; c < cols; c++) {
                     const isFreeSpace = r === FREE_SPACE_R && c === FREE_SPACE_C;
                     if (!isFreeSpace && pattern?.[r]?.[c]) {
-                        cells[r * cols + c].click();
+                        renderCell(cells[r * cols + c], true);
                     }
                 }
             }
         } catch (e) { /* padrão inválido — começa em branco */ }
     }
+
+    sync();
 
     function toggle() {
         block.hidden = select.value !== 'custom_pattern';

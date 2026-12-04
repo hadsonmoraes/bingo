@@ -84,6 +84,50 @@ class PublicCardTest extends TestCase
         $this->assertStringNotContainsString('Fulano da Silva', $response->getContent());
     }
 
+    public function test_card_number_can_be_marked_and_cleared_through_public_access_token(): void
+    {
+        $block = $this->card->effectiveBlocks()->first();
+        $number = collect($block->grid)->flatten()->filter()->first();
+        $token = $this->card->getAccessToken();
+
+        $this->postJson("/games/{$this->game->id}/card/{$token}/mark", [
+            'block_position' => $block->position,
+            'number' => $number,
+        ])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'marked' => true,
+            ]);
+
+        $this->getJson("/games/{$this->game->id}/card/{$token}/state")
+            ->assertOk()
+            ->assertJsonFragment(['marked' => [(int) $number]]);
+
+        $this->postJson("/games/{$this->game->id}/card/{$token}/mark", [
+            'block_position' => $block->position,
+            'number' => $number,
+        ])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'marked' => false,
+            ]);
+    }
+
+    public function test_card_rejects_number_outside_selected_block(): void
+    {
+        $block = $this->card->effectiveBlocks()->first();
+        $token = $this->card->getAccessToken();
+
+        $this->postJson("/games/{$this->game->id}/card/{$token}/mark", [
+            'block_position' => $block->position,
+            'number' => 999,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Este número não pertence ao bloco selecionado.');
+    }
+
     public function test_winner_validation_accepts_the_full_qr_url_as_card_code(): void
     {
         $grid = $this->card->effectiveBlocks()->first()->grid;

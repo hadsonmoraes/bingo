@@ -60,6 +60,7 @@
         <div data-pattern-block hidden>
             <p class="text-sm font-semibold text-slate-700">Desenhe o padrão de vitória</p>
             <p class="mb-2 text-xs text-slate-500">Marque as casas que precisam estar marcadas na cartela (casa livre conta automaticamente).</p>
+            <p class="mb-2 text-xs text-slate-500"><span class="inline-block h-3 w-3 rounded-sm border-2 border-amber-500 bg-amber-400 align-middle"></span> casas selecionadas ficam com marca ✓</p>
             <div data-pattern-grid class="inline-grid gap-1 rounded-xl bg-slate-100 p-2"></div>
             <input type="hidden" name="pattern" data-pattern-input
                    value=""

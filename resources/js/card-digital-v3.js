@@ -71,7 +71,11 @@ function render(st) {
         const isMarked = block?.marked?.includes(parseInt(cell.dataset.number, 10));
 
         // Reset classes
-        cell.classList.remove('bg-emerald-500', 'bg-amber-500', 'text-slate-950', 'text-slate-300');
+        cell.classList.remove('bg-emerald-500', 'bg-amber-500', 'text-slate-950', 'text-slate-300', 'ring-2', 'ring-amber-300');
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-pressed', String(Boolean(isMarked)));
+        cell.setAttribute('aria-label', `${cell.dataset.number}${isMarked ? ', marcada manualmente' : ', não marcada'}`);
 
         if (isDrawn) {
             cell.classList.add('bg-emerald-500', 'text-slate-950');
@@ -196,6 +200,14 @@ document.addEventListener('click', function(e) {
         const blockPosition = parseInt(clearBtn.dataset.clearMarks, 10);
         clearMarks(blockPosition);
     }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (! ['Enter', ' '].includes(e.key)) return;
+    const cell = e.target.closest('td[data-number]');
+    if (! cell) return;
+    e.preventDefault();
+    toggleMark(cell);
 });
 
 async function poll() {

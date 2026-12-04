@@ -50,13 +50,18 @@ class CardPublicController extends Controller
     private function findCardOrFail(Game $game, string $code): Card
     {
         $normalized = Card::normalizeCodeInput($code);
+        $raw = trim(rawurldecode($code));
 
         // Tenta primeiro pelo código normalizado
-        $card = $game->cards()->where('code', $normalized)->first();
+        $card = $game->cards()
+            ->whereIn('code', array_unique([$normalized, $raw]))
+            ->first();
 
         // Se não encontrou, tenta pelo access_token (para links diretos do QR)
         if (! $card) {
-            $card = $game->cards()->where('access_token', $normalized)->first();
+            $card = $game->cards()
+                ->whereIn('access_token', array_unique([$normalized, $raw, $code]))
+                ->first();
         }
 
         if (! $card) {
@@ -77,7 +82,14 @@ class CardPublicController extends Controller
             'number' => ['required', 'integer', 'min:1'],
         ]);
 
-        $card = $game->cards()->where('code', $code)->firstOrFail();
+        $normalized = Card::normalizeCodeInput($code);
+        $card = $game->cards()
+            ->where(function ($query) use ($normalized, $code) {
+                $query->where('code', $normalized)
+                    ->orWhere('access_token', $normalized)
+                    ->orWhere('access_token', $code);
+            })
+            ->firstOrFail();
 
         // Encontra o bloco pela posição
         $block = $card->effectiveBlocks()
@@ -98,6 +110,19 @@ class CardPublicController extends Controller
             ], 403);
         }
 
+        $gridNumbers = collect($block->grid)
+            ->flatten()
+            ->filter(fn ($number) => $number !== null)
+            ->map(fn ($number) => (int) $number)
+            ->all();
+
+        if (! in_array($validated['number'], $gridNumbers, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Este número não pertence ao bloco selecionado.',
+            ], 422);
+        }
+
         $marked = $block->toggleMark($validated['number']);
 
         return response()->json([
@@ -114,7 +139,7 @@ class CardPublicController extends Controller
      *     drawn_count: int,
      *     remaining_count: int,
      *     last: array{number: int, letter: ?string, at: ?string}|null,
-     *     blocks: array<int, array{label: string, missing: int, marked: array<int>}>,
+     *     blocks: array<int, array{label: string, position: int, missing: int, marked: array<int>}>,
      *     current_prize: array{name: string, rule_label: string}|null,
      *     winners: array<int, array{prize_name: ?string, card_code: ?string, block: ?string, winner_name: ?string, at: ?string}>,
      * }
@@ -134,6 +159,7 @@ class CardPublicController extends Controller
 
                 return [
                     'label' => $block->label(),
+                    'position' => $block->position,
                     'missing' => $validator->missingCount(
                         $block->grid,
                         $drawn,
