@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('games', function (Blueprint $table) {
             // Verificar duplicidade de cartelas globalmente (entre todas as partidas)
-            $table->boolean('check_global_card_uniqueness')->default(false)->after('require_auth_for_public_card');
+            $table->boolean('check_global_card_uniqueness')->default(false)->after('na_boa_threshold');
         });
     }
 

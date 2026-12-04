@@ -15,11 +15,6 @@ return new class extends Migration
             // Token único para acesso público à cartela (QR Code)
             $table->string('access_token', 64)->unique()->nullable()->after('prize_snapshot');
         });
-
-        Schema::table('games', function (Blueprint $table) {
-            // Exigir autenticação para acessar cartela pública via QR Code
-            $table->boolean('require_auth_for_public_card')->default(false)->after('na_boa_threshold');
-        });
     }
 
     /**
@@ -29,10 +24,6 @@ return new class extends Migration
     {
         Schema::table('cards', function (Blueprint $table) {
             $table->dropColumn('access_token');
-        });
-
-        Schema::table('games', function (Blueprint $table) {
-            $table->dropColumn('require_auth_for_public_card');
         });
     }
 };

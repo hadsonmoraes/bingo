@@ -63,7 +63,6 @@ class Game extends Model
         'na_boa_threshold',
         'prize_order_direction',
         'current_prize_id',
-        'require_auth_for_public_card',
         'check_global_card_uniqueness',
     ];
 
@@ -79,7 +78,6 @@ class Game extends Model
             'card_price' => 'decimal:2',
             'na_boa_threshold' => 'integer',
             'current_prize_id' => 'integer',
-            'require_auth_for_public_card' => 'boolean',
             'check_global_card_uniqueness' => 'boolean',
         ];
     }
