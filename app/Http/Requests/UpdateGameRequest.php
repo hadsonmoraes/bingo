@@ -27,6 +27,7 @@ class UpdateGameRequest extends FormRequest
             'stub_code_type' => ['nullable', 'in:'.implode(',', array_keys(Game::STUB_CODE_TYPES))],
             'logo' => ['nullable', 'image', 'max:2048'],
             'letters_word' => ['nullable', 'string', 'max:10', 'regex:/^[\pL]{5}$/u'],
+            'prize_order_direction' => ['nullable', 'in:'.implode(',', array_keys(Game::PRIZE_ORDER_DIRECTIONS))],
         ];
     }
 

@@ -31,6 +31,7 @@ class StoreGameRequest extends FormRequest
             'number_max' => ['required', 'integer', 'gt:number_min', 'max:200'],
             'use_letters' => ['nullable', 'boolean'],
             'letters_word' => ['nullable', 'string', 'max:10', 'regex:/^[\pL]{5}$/u'],
+            'prize_order_direction' => ['nullable', 'in:'.implode(',', array_keys(Game::PRIZE_ORDER_DIRECTIONS))],
         ];
     }
 

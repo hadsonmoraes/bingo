@@ -16,15 +16,18 @@ class GameStateService
     ) {}
 
     /**
-     * Prêmios na ordem de disputa: do último (prêmios menores) para o
-     * primeiro (prêmio principal). É a ordem usada pela disputa da rodada.
+     * Prêmios na ordem de disputa: respeita a configuração do jogo
+     * (asc = menor para maior, desc = maior para menor).
      *
      * @return Collection<int, Prize>
      */
     public function prizeSequence(Game $game): Collection
     {
+        $direction = $game->prizeOrderDirection();
+        $order = $direction === 'asc' ? 'asc' : 'desc';
+
         // reorder() limpa o orderBy padrão da relação (sort_order ASC)
-        return $game->prizes()->reorder()->orderByDesc('sort_order')->orderByDesc('id')->get();
+        return $game->prizes()->reorder()->orderBy('sort_order', $order)->orderBy('id', $order)->get();
     }
 
     /**

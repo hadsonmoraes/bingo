@@ -127,6 +127,23 @@
                 </label>
                 <p class="mt-1 text-xs text-slate-500">Quando ativado, impede que cartelas com a mesma combinação de números sejam geradas em QUALQUER partida do sistema (não apenas nesta). Útil se você usa o mesmo intervalo de números (ex.: 1-75) em várias partidas.</p>
             </div>
+
+            <div class="mt-4">
+                <label for="prize_order_direction" class="block text-sm font-semibold text-slate-700">Ordem dos prêmios na
+                    disputa</label>
+                <select id="prize_order_direction" name="prize_order_direction"
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 sm:max-w-md">
+                    @foreach (\App\Models\Game::PRIZE_ORDER_DIRECTIONS as $value => $label)
+                        <option value="{{ $value }}"
+                            {{ old('prize_order_direction', $game->prize_order_direction ?? 'desc') === $value ? 'selected' : '' }}>{{ $label }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-slate-500">Define a sequência em que os prêmios entram em disputa. "Maior para menor" começa pelo prêmio principal (sort_order maior). "Menor para maior" começa pelos prêmios menores (sort_order menor).</p>
+                @error('prize_order_direction')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
         </div>
 
         <div class="flex justify-end gap-3 pt-2">

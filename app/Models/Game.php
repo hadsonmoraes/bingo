@@ -38,6 +38,11 @@ class Game extends Model
         'mode' => self::MODE_IN_PERSON,
     ];
 
+    public const PRIZE_ORDER_DIRECTIONS = [
+        'asc' => 'Menor para maior (prêmios menores primeiro)',
+        'desc' => 'Maior para menor (prêmio principal primeiro)',
+    ];
+
     protected $fillable = [
         'name',
         'mode',
@@ -56,6 +61,7 @@ class Game extends Model
         'theme_color',
         'stub_code_type',
         'na_boa_threshold',
+        'prize_order_direction',
         'current_prize_id',
         'require_auth_for_public_card',
         'check_global_card_uniqueness',
@@ -76,6 +82,13 @@ class Game extends Model
             'require_auth_for_public_card' => 'boolean',
             'check_global_card_uniqueness' => 'boolean',
         ];
+    }
+
+    public function prizeOrderDirection(): string
+    {
+        return array_key_exists($this->prize_order_direction, self::PRIZE_ORDER_DIRECTIONS)
+            ? $this->prize_order_direction
+            : 'desc';
     }
 
     public const THEME_COLORS = [
