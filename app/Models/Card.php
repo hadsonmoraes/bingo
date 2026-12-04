@@ -94,6 +94,31 @@ class Card extends Model
             ])->all();
     }
 
+    /**
+     * Verifica se o snapshot de prêmios da cartela difere dos prêmios atuais do evento.
+     * Útil para alertar o operador que a cartela impressa tem prêmios desatualizados.
+     */
+    public function hasOutdatedPrizeSnapshot(): bool
+    {
+        if (empty($this->prize_snapshot) || ! $this->printed_at) {
+            return false;
+        }
+
+        $currentPrizes = $this->game->prizes()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($prize) => [
+                'name' => $prize->name,
+                'description' => $prize->description,
+                'estimated_value' => $prize->estimated_value,
+                'rule_label' => $prize->ruleLabel(),
+                'sort_order' => $prize->sort_order,
+            ])->all();
+
+        return $this->prize_snapshot !== $currentPrizes;
+    }
+
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);

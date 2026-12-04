@@ -62,7 +62,7 @@
                     Códigos únicos automáticos, combinações válidas e sem cartelas integralmente duplicadas.
                 </p>
                 <label for="quantity" class="mt-4 block text-sm font-semibold text-slate-700">Quantidade</label>
-                <input id="quantity" type="number" name="quantity" value="10" min="1" max="500"
+                <input id="quantity" type="number" name="quantity" value="10" min="1" max="10000"
                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                 @error('quantity')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 <label for="blocks_count" class="mt-4 block text-sm font-semibold text-slate-700">Blocos por cartela</label>
@@ -130,6 +130,10 @@
                             </td>
                             <td class="px-3 py-3 text-slate-500">{{ $card->batch }}</td>
                             <td class="px-3 py-3 whitespace-nowrap text-right">
+                                @if ($card->printed_at && $card->hasOutdatedPrizeSnapshot())
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-2 ring-amber-300 mr-1"
+                                          title="Esta cartela foi impressa com prêmios que foram alterados depois. Reimprima para atualizar.">⚠ Prêmios desatualizados</span>
+                                @endif
                                 <a href="{{ route('games.cards.print', $game) }}?card={{ $card->code }}" target="_blank" rel="noopener"
                                    class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300">Reimprimir</a>
                                 @if ($card->status === 'cancelled')

@@ -18,7 +18,7 @@ class GenerateCardsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'quantity' => ['required', 'integer', 'min:1', 'max:500'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
             'blocks_count' => ['nullable', 'integer', 'min:1', 'max:20'],
         ];
     }
@@ -30,7 +30,7 @@ class GenerateCardsRequest extends FormRequest
     {
         return [
             'quantity.required' => 'Informe a quantidade de cartelas.',
-            'quantity.max' => 'Gere no máximo 500 cartelas por vez.',
+            'quantity.max' => 'Gere no máximo 10.000 cartelas por vez.',
         ];
     }
 }

@@ -15,7 +15,7 @@ Route::scopeBindings()->group(function () {
     // Telas públicas — sem login (TV/projetor e destino do QR Code impresso)
     Route::get('/games/{game}/screen', [GameController::class, 'screen'])->name('games.screen');
     Route::get('/games/{game}/card/{code}', [CardPublicController::class, 'show'])->name('games.cards.public');
-    Route::get('/games/{game}/card/{code}/state', [CardPublicController::class, 'state'])->name('games.cards.public.state');
+    Route::get('/games/{game}/card/{code}/state', [CardPublicController::class, 'state'])->name('games.cards.public.state')->middleware('throttle:60,1');
     Route::post('/games/{game}/card/{code}/mark', [CardPublicController::class, 'toggleMark'])->name('games.cards.toggleMark');
 
     // Painel — exige autenticação
@@ -35,8 +35,8 @@ Route::scopeBindings()->group(function () {
         Route::post('/games/{game}/resume', [GameController::class, 'resume'])->name('games.resume');
         Route::post('/games/{game}/finish', [GameController::class, 'finish'])->name('games.finish');
 
-        // Estado da partida (polling)
-        Route::get('/games/{game}/state', [GameController::class, 'state'])->name('games.state');
+        // Estado da partida (polling) — rate limited para evitar abuso
+        Route::get('/games/{game}/state', [GameController::class, 'state'])->name('games.state')->middleware('throttle:60,1');
         Route::post('/games/{game}/na-boa-threshold', [GameController::class, 'threshold'])->name('games.threshold');
 
         // Tela do operador (registro manual das pedras do globo físico)

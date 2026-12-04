@@ -73,7 +73,11 @@ class DrawController extends Controller
     public function undo(RevertActionRequest $request, Game $game)
     {
         if ($game->isOnline()) {
-            return $this->error($request, $game, 'O histórico do sorteio online não permite desfazer pedras.', 'invalid_mode');
+            return $this->error($request, $game,
+                'No modo online, as pedras são sorteadas automaticamente pelo servidor e não podem ser desfeitas para garantir a integridade do sorteio. '.
+                'Se houve um erro, pause a partida e, se necessário, reinicie-a criando uma nova rodada.',
+                'invalid_mode'
+            );
         }
 
         if (! in_array($game->status, [Game::STATUS_IN_PROGRESS, Game::STATUS_PAUSED])) {
