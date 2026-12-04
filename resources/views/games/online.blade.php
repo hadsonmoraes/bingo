@@ -13,6 +13,8 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <span id="status-badge" class="rounded-full bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">Preparação</span>
+            <button id="sound-toggle" type="button" title="Ativar/desativar sons da tela"
+                class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-300">🔊</button>
             <a href="{{ route('games.screen', $game) }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white">Tela pública ↗</a>
             <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voltar</a>
         </div>
@@ -23,13 +25,13 @@
     <div class="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <div class="space-y-4">
             <section class="overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
-                <div class="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(210px,1fr)_minmax(240px,1.2fr)] lg:items-center">
+                <div class="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(180px,1fr)_minmax(240px,1.2fr)] lg:items-center">
                     <div class="text-center">
                         <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Última pedra sorteada</p>
-                        <div class="mx-auto mt-3 flex aspect-square max-w-56 items-center justify-center rounded-full border-8 border-amber-400 bg-white text-slate-950 shadow-2xl" aria-live="polite">
-                            <div><span id="last-letter" class="block text-3xl font-black text-amber-600 sm:text-4xl">—</span><span id="last-number" class="block text-7xl font-black leading-none sm:text-8xl">--</span></div>
+                        <div class="mx-auto mt-2 flex aspect-square max-w-44 items-center justify-center rounded-full border-4 border-amber-400 bg-white text-slate-950 shadow-xl" aria-live="polite">
+                            <div><span id="last-letter" class="block text-2xl font-black text-amber-600 sm:text-3xl">—</span><span id="last-number" class="block text-6xl font-black leading-none sm:text-7xl">--</span></div>
                         </div>
-                        <p id="last-time" class="mt-3 min-h-5 text-xs text-slate-400"></p>
+                        <p id="last-time" class="mt-2 min-h-5 text-xs text-slate-400"></p>
                     </div>
                     <div>
                         <p class="text-xs font-bold uppercase tracking-widest text-amber-300">Prêmio em disputa</p>
@@ -42,15 +44,15 @@
                             <p id="block-in-dispute-label" class="mt-1 text-lg font-black text-amber-300"></p>
                             <p id="block-in-dispute-meta" class="mt-0.5 text-xs text-slate-400"></p>
                         </div>
-                        <div class="mt-5 grid grid-cols-3 gap-2 text-center">
-                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Sorteadas</p><p id="drawn-count" class="mt-1 text-2xl font-black">0</p></div>
-                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Restantes</p><p id="remaining-count" class="mt-1 text-2xl font-black">0</p></div>
-                            <div class="rounded-xl bg-white/10 p-3"><p class="text-[10px] uppercase text-slate-400">Total</p><p class="mt-1 text-2xl font-black">{{ $state['total_numbers'] }}</p></div>
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-xl bg-white/10 p-2"><p class="text-[10px] uppercase text-slate-400">Sorteadas</p><p id="drawn-count" class="mt-1 text-xl font-black">0</p></div>
+                            <div class="rounded-xl bg-white/10 p-2"><p class="text-[10px] uppercase text-slate-400">Restantes</p><p id="remaining-count" class="mt-1 text-xl font-black">0</p></div>
+                            <div class="rounded-xl bg-white/10 p-2"><p class="text-[10px] uppercase text-slate-400">Total</p><p class="mt-1 text-xl font-black">{{ $state['total_numbers'] }}</p></div>
                         </div>
                     </div>
                 </div>
-                <div class="border-t border-white/10 p-4 sm:p-5">
-                    <button id="next-btn" type="button" class="w-full rounded-2xl bg-amber-400 px-5 py-4 text-lg font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40">Sortear próxima pedra</button>
+                <div class="border-t border-white/10 p-3 sm:p-4">
+                    <button id="next-btn" type="button" class="w-full rounded-2xl bg-amber-400 px-5 py-3 text-lg font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40">Sortear próxima pedra</button>
                     <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                         <button id="start-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white">Iniciar sorteio</button>
                         <button id="pause-btn" type="button" class="rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-slate-950">Pausar</button>
@@ -71,6 +73,61 @@
             </section>
         </div>
         <aside class="space-y-4">
+            <section class="rounded-2xl bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-bold">Cartelas na boa</h2>
+                    <label class="flex items-center gap-1 text-xs font-semibold text-slate-500">
+                        Faltam até
+                        <select id="threshold-select" class="rounded-lg border-slate-300 py-0.5 text-xs font-semibold">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                        números
+                    </label>
+                </div>
+                <p class="mt-0.5 text-[11px] text-slate-400">
+                    Considera o prêmio em disputa e a melhor forma de completar a condição de vitória.
+                </p>
+                <div class="mt-2 grid grid-cols-2 gap-2">
+                    <div class="rounded-xl bg-slate-100 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-slate-500">Cartelas em jogo</p>
+                        <p id="cs-in-play" class="text-xl font-black text-slate-900">0</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-100 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-slate-500">Blocos em jogo</p>
+                        <p id="cs-blocks-in-play" class="text-xl font-black text-slate-900">0</p>
+                    </div>
+                    <div class="rounded-xl bg-amber-100 p-2 text-center ring-2 ring-amber-300">
+                        <p class="text-[10px] font-bold uppercase text-amber-700">Cartelas na boa</p>
+                        <p id="cs-na-boa" class="text-xl font-black text-amber-700">0</p>
+                    </div>
+                    <div class="rounded-xl bg-amber-100 p-2 text-center ring-2 ring-amber-300">
+                        <p class="text-[10px] font-bold uppercase text-amber-700">Blocos na boa</p>
+                        <p id="cs-na-boa-blocks" class="text-xl font-black text-amber-700">0</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-100 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-slate-500">Distantes</p>
+                        <p id="cs-far" class="text-xl font-black text-slate-900">0</p>
+                    </div>
+                    <div class="rounded-xl bg-emerald-100 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-emerald-700">Cartelas vencedoras</p>
+                        <p id="cs-winners" class="text-xl font-black text-emerald-700">0</p>
+                    </div>
+                    <div class="rounded-xl bg-emerald-100 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-emerald-700">Blocos vencedores</p>
+                        <p id="cs-winning-blocks" class="text-xl font-black text-emerald-700">0</p>
+                    </div>
+                    <div class="rounded-xl bg-red-50 p-2 text-center">
+                        <p class="text-[10px] font-bold uppercase text-red-600">Canceladas</p>
+                        <p id="cs-cancelled" class="text-xl font-black text-red-600">0</p>
+                    </div>
+                </div>
+                <div class="mt-2 max-h-40 space-y-1.5 overflow-y-auto">
+                    <div id="na-boa-list"></div>
+                </div>
+            </section>
             <section class="rounded-2xl bg-white p-4 shadow-sm">
                 <h2 class="font-bold">Ganhadores e resultados</h2>
                 <p class="mt-1 text-xs text-slate-500">Cada prêmio mantém seu próprio resultado, cartela e bloco.</p>

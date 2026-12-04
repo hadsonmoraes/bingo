@@ -1,4 +1,4 @@
-import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare, createBoard, updateBoard } from './bingo.js';
+import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare, createBoard, updateBoard, isSoundEnabled, setSoundEnabled } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;
@@ -9,7 +9,9 @@ const elements = Object.fromEntries([
     'current-block-in-dispute', 'block-in-dispute-label', 'block-in-dispute-meta',
     'drawn-count', 'remaining-count', 'next-btn', 'start-btn', 'pause-btn', 'resume-btn',
     'finish-btn', 'history', 'winners-list', 'prizes-list', 'winner-overlay',
-    'winner-overlay-details', 'board',
+    'winner-overlay-details', 'board', 'sound-toggle', 'threshold-select', 'na-boa-list',
+    'cs-in-play', 'cs-blocks-in-play', 'cs-na-boa', 'cs-na-boa-blocks', 'cs-far',
+    'cs-winners', 'cs-winning-blocks', 'cs-cancelled',
     'finish-modal', 'finish-reason', 'finish-confirm', 'finish-cancel',
 ].map((id) => [id, byId(id)]));
 const statusLabels = { setup: 'Preparação', in_progress: 'Em andamento', paused: 'Pausada', finished: 'Finalizada' };
@@ -62,6 +64,37 @@ function renderPrizes() {
     });
 }
 
+function renderCardsSummary() {
+    const summary = state.cards_summary || {};
+    elements['cs-in-play'].textContent = summary.total_in_play ?? 0;
+    elements['cs-blocks-in-play'].textContent = summary.blocks_in_play ?? 0;
+    elements['cs-na-boa'].textContent = summary.na_boa ?? 0;
+    elements['cs-na-boa-blocks'].textContent = summary.na_boa_blocks ?? 0;
+    elements['cs-far'].textContent = summary.far ?? 0;
+    elements['cs-winners'].textContent = summary.winners ?? 0;
+    elements['cs-winning-blocks'].textContent = summary.winning_blocks ?? 0;
+    elements['cs-cancelled'].textContent = summary.cancelled ?? 0;
+
+    const thresholdSelect = elements['threshold-select'];
+    if (thresholdSelect && document.activeElement !== thresholdSelect) {
+        thresholdSelect.value = String(summary.threshold ?? 1);
+    }
+
+    const naBoaBlocks = summary.na_boa_blocks_list || [];
+    elements['na-boa-list'].innerHTML = naBoaBlocks.length === 0
+        ? '<p class="py-4 text-center text-sm text-slate-400">Nenhum bloco na boa no momento.</p>'
+        : naBoaBlocks.map((block) => `
+            <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm ${block.missing === 0 ? 'bg-amber-200' : 'bg-amber-50'}">
+                <span class="font-mono font-bold">${block.code}/${block.block}
+                    <span class="font-sans font-normal text-slate-500">· ${block.prize}</span>
+                </span>
+                <span class="text-xs font-semibold text-amber-800">
+                    ${block.missing === 0 ? 'COMPLETA — valide!' : 'Faltam ' + block.missing + ': ' + block.numbers.join(', ')}
+                </span>
+            </div>
+        `).join('');
+}
+
 function render(nextState = state) {
     Object.assign(state, nextState);
     const prize = state.current_prize;
@@ -102,6 +135,7 @@ function render(nextState = state) {
     renderHistory(elements.history, state, null, true);
     renderWinners();
     renderPrizes();
+    renderCardsSummary();
     updateBoard(elements.board, state);
 }
 
@@ -187,6 +221,50 @@ finishReason?.addEventListener('input', () => finishReason.classList.remove('rin
 elements['finish-btn'].addEventListener('click', () => {
     finishModal.classList.remove('hidden');
     finishReason.focus();
+});
+
+// --- Som da tela (persistido no navegador) ---
+function updateSoundToggle() {
+    const soundToggle = elements['sound-toggle'];
+    if (soundToggle) {
+        soundToggle.textContent = isSoundEnabled() ? '🔊' : '🔇';
+        soundToggle.title = isSoundEnabled() ? 'Desativar sons' : 'Ativar sons';
+        soundToggle.classList.toggle('bg-slate-200', isSoundEnabled());
+        soundToggle.classList.toggle('text-slate-700', isSoundEnabled());
+        soundToggle.classList.toggle('bg-red-100', !isSoundEnabled());
+        soundToggle.classList.toggle('text-red-700', !isSoundEnabled());
+        soundToggle.classList.toggle('ring-2', !isSoundEnabled());
+        soundToggle.classList.toggle('ring-red-300', !isSoundEnabled());
+    }
+}
+
+elements['sound-toggle']?.addEventListener('click', () => {
+    setSoundEnabled(!isSoundEnabled());
+    updateSoundToggle();
+});
+
+updateSoundToggle();
+
+// --- Limite de proximidade (cartelas na boa) — persiste no localStorage ---
+const THRESHOLD_STORAGE_KEY = `bingo.threshold.${gameId}`;
+
+// Carrega threshold salvo no localStorage (se houver)
+const savedThreshold = localStorage.getItem(THRESHOLD_STORAGE_KEY);
+if (savedThreshold && elements['threshold-select']) {
+    elements['threshold-select'].value = savedThreshold;
+    // Sincroniza com servidor ao carregar
+    postJson(`/games/${gameId}/na-boa-threshold`, { threshold: parseInt(savedThreshold, 10) });
+}
+
+elements['threshold-select']?.addEventListener('change', async () => {
+    const value = elements['threshold-select'].value;
+    localStorage.setItem(THRESHOLD_STORAGE_KEY, value);
+
+    const { ok, data } = await postJson(`/games/${gameId}/na-boa-threshold`, {
+        threshold: parseInt(value, 10),
+    });
+    if (data.state) render(data.state);
+    if (!ok) showAlert(data.message || 'Não foi possível atualizar o limite.', 'error');
 });
 
 setInterval(async () => {
