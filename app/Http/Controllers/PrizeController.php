@@ -177,6 +177,8 @@ class PrizeController extends Controller
 
         $rows = 5;
         $cols = 5;
+        $freeSpaceR = (int) floor($rows / 2);
+        $freeSpaceC = (int) floor($cols / 2);
 
         $pattern = [];
         $any = false;
@@ -186,7 +188,10 @@ class PrizeController extends Controller
             for ($c = 0; $c < $cols; $c++) {
                 $selected = (bool) ($decoded[$r][$c] ?? false);
                 $row[] = $selected;
-                $any = $any || $selected;
+                // Ignore free space (center cell) when checking if any cell is selected
+                if (! ($r === $freeSpaceR && $c === $freeSpaceC)) {
+                    $any = $any || $selected;
+                }
             }
             $pattern[] = $row;
         }

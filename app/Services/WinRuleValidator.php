@@ -23,6 +23,9 @@ class WinRuleValidator
             Prize::RULE_TWO_LINES => $this->countCompleteLines($grid, $drawn) >= 2,
             Prize::RULE_FOUR_CORNERS => $this->checkFourCorners($grid, $drawn),
             Prize::RULE_CUSTOM_PATTERN => $this->checkPattern($grid, $drawn, $pattern),
+            Prize::RULE_VERTICAL_LINE => $this->countCompleteColumns($grid, $drawn) >= 1,
+            Prize::RULE_DIAGONAL_LINE => $this->countCompleteDiagonals($grid, $drawn) >= 1,
+            Prize::RULE_ANY_LINE => $this->countCompleteAnyLine($grid, $drawn) >= 1,
             default => false,
         };
     }
@@ -43,6 +46,9 @@ class WinRuleValidator
             Prize::RULE_TWO_LINES => $this->missingBestLines($grid, $drawn, 2),
             Prize::RULE_FOUR_CORNERS => $this->missingFourCorners($grid, $drawn),
             Prize::RULE_CUSTOM_PATTERN => $this->missingPattern($grid, $drawn, $pattern),
+            Prize::RULE_VERTICAL_LINE => $this->missingBestColumns($grid, $drawn, 1),
+            Prize::RULE_DIAGONAL_LINE => $this->missingBestDiagonals($grid, $drawn, 1),
+            Prize::RULE_ANY_LINE => $this->missingBestAnyLine($grid, $drawn, 1),
             default => [],
         };
     }
@@ -175,6 +181,114 @@ class WinRuleValidator
         return $missing;
     }
 
+    // ==================== NOVAS REGRAS: missingBestColumns ====================
+
+    private function missingBestColumns(array $grid, array $drawn, int $columnsNeeded): array
+    {
+        $rows = count($grid);
+        $cols = count($grid[0] ?? []);
+        $candidates = [];
+
+        for ($col = 0; $col < $cols; $col++) {
+            $missing = [];
+            $hasNumbers = false;
+
+            for ($row = 0; $row < $rows; $row++) {
+                $cell = $grid[$row][$col] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                $number = $this->unmarkedNumber($cell, $drawn);
+                if ($number !== null) {
+                    $missing[] = $number;
+                }
+            }
+
+            if ($hasNumbers) {
+                $candidates[] = $missing;
+            }
+        }
+
+        usort($candidates, fn ($a, $b) => count($a) <=> count($b));
+        $selected = array_slice($candidates, 0, $columnsNeeded);
+        if (count($selected) < $columnsNeeded) {
+            return [];
+        }
+
+        $merged = [];
+        foreach ($selected as $missing) {
+            foreach ($missing as $number) {
+                if (! in_array($number, $merged, true)) {
+                    $merged[] = $number;
+                }
+            }
+        }
+
+        return $merged;
+    }
+
+    // ==================== NOVAS REGRAS: missingBestDiagonals ====================
+
+    private function missingBestDiagonals(array $grid, array $drawn, int $diagonalsNeeded): array
+    {
+        $rows = count($grid);
+        $cols = count($grid[0] ?? []);
+        $candidates = [];
+
+        if ($rows !== $cols) {
+            return [];
+        }
+
+        $missing = [];
+        $hasNumbers = false;
+        for ($i = 0; $i < $rows; $i++) {
+            $cell = $grid[$i][$i] ?? null;
+            if ($cell !== null) {
+                $hasNumbers = true;
+            }
+            $number = $this->unmarkedNumber($cell, $drawn);
+            if ($number !== null) {
+                $missing[] = $number;
+            }
+        }
+        if ($hasNumbers) {
+            $candidates[] = $missing;
+        }
+
+        $missing = [];
+        $hasNumbers = false;
+        for ($i = 0; $i < $rows; $i++) {
+            $cell = $grid[$i][$cols - 1 - $i] ?? null;
+            if ($cell !== null) {
+                $hasNumbers = true;
+            }
+            $number = $this->unmarkedNumber($cell, $drawn);
+            if ($number !== null) {
+                $missing[] = $number;
+            }
+        }
+        if ($hasNumbers) {
+            $candidates[] = $missing;
+        }
+
+        usort($candidates, fn ($a, $b) => count($a) <=> count($b));
+        $selected = array_slice($candidates, 0, $diagonalsNeeded);
+        if (count($selected) < $diagonalsNeeded) {
+            return [];
+        }
+
+        $merged = [];
+        foreach ($selected as $missing) {
+            foreach ($missing as $number) {
+                if (! in_array($number, $merged, true)) {
+                    $merged[] = $number;
+                }
+            }
+        }
+
+        return $merged;
+    }
+
     private function isMarked(mixed $cell, array $drawn): bool
     {
         if ($cell === null) {
@@ -182,6 +296,185 @@ class WinRuleValidator
         }
 
         return in_array((int) $cell, $drawn, true);
+    }
+
+    // ==================== NOVAS REGRAS: countCompleteColumns ====================
+
+    private function countCompleteColumns(array $grid, array $drawn): int
+    {
+        $rows = count($grid);
+        $cols = count($grid[0] ?? []);
+        $complete = 0;
+
+        for ($col = 0; $col < $cols; $col++) {
+            $allMarked = true;
+            $hasNumbers = false;
+
+            for ($row = 0; $row < $rows; $row++) {
+                $cell = $grid[$row][$col] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                if (! $this->isMarked($cell, $drawn)) {
+                    $allMarked = false;
+                }
+            }
+
+            if ($hasNumbers && $allMarked) {
+                $complete++;
+            }
+        }
+
+        return $complete;
+    }
+
+    // ==================== NOVAS REGRAS: countCompleteDiagonals ====================
+
+    private function countCompleteDiagonals(array $grid, array $drawn): int
+    {
+        $rows = count($grid);
+        $cols = count($grid[0] ?? []);
+        $complete = 0;
+
+        if ($rows === $cols) {
+            $allMarked = true;
+            $hasNumbers = false;
+            for ($i = 0; $i < $rows; $i++) {
+                $cell = $grid[$i][$i] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                if (! $this->isMarked($cell, $drawn)) {
+                    $allMarked = false;
+                }
+            }
+            if ($hasNumbers && $allMarked) {
+                $complete++;
+            }
+
+            $allMarked = true;
+            $hasNumbers = false;
+            for ($i = 0; $i < $rows; $i++) {
+                $cell = $grid[$i][$cols - 1 - $i] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                if (! $this->isMarked($cell, $drawn)) {
+                    $allMarked = false;
+                }
+            }
+            if ($hasNumbers && $allMarked) {
+                $complete++;
+            }
+        }
+
+        return $complete;
+    }
+
+    // ==================== NOVAS REGRAS: countCompleteAnyLine ====================
+
+    private function countCompleteAnyLine(array $grid, array $drawn): int
+    {
+        return $this->countCompleteLines($grid, $drawn)
+            + $this->countCompleteColumns($grid, $drawn)
+            + $this->countCompleteDiagonals($grid, $drawn);
+    }
+
+    // ==================== NOVAS REGRAS: missingBestDiagonals ====================
+
+    // ==================== NOVAS REGRAS: missingBestAnyLine ====================
+
+    private function missingBestAnyLine(array $grid, array $drawn, int $linesNeeded): array
+    {
+        $candidates = [];
+
+        foreach ($grid as $row) {
+            $missing = [];
+            $hasNumbers = false;
+            foreach ($row as $cell) {
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                $number = $this->unmarkedNumber($cell, $drawn);
+                if ($number !== null) {
+                    $missing[] = $number;
+                }
+            }
+            if ($hasNumbers) {
+                $candidates[] = $missing;
+            }
+        }
+
+        $rows = count($grid);
+        $cols = count($grid[0] ?? []);
+        for ($col = 0; $col < $cols; $col++) {
+            $missing = [];
+            $hasNumbers = false;
+            for ($row = 0; $row < $rows; $row++) {
+                $cell = $grid[$row][$col] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                $number = $this->unmarkedNumber($cell, $drawn);
+                if ($number !== null) {
+                    $missing[] = $number;
+                }
+            }
+            if ($hasNumbers) {
+                $candidates[] = $missing;
+            }
+        }
+
+        if ($rows === $cols) {
+            $missing = [];
+            $hasNumbers = false;
+            for ($i = 0; $i < $rows; $i++) {
+                $cell = $grid[$i][$i] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                $number = $this->unmarkedNumber($cell, $drawn);
+                if ($number !== null) {
+                    $missing[] = $number;
+                }
+            }
+            if ($hasNumbers) {
+                $candidates[] = $missing;
+            }
+
+            $missing = [];
+            $hasNumbers = false;
+            for ($i = 0; $i < $rows; $i++) {
+                $cell = $grid[$i][$cols - 1 - $i] ?? null;
+                if ($cell !== null) {
+                    $hasNumbers = true;
+                }
+                $number = $this->unmarkedNumber($cell, $drawn);
+                if ($number !== null) {
+                    $missing[] = $number;
+                }
+            }
+            if ($hasNumbers) {
+                $candidates[] = $missing;
+            }
+        }
+
+        usort($candidates, fn ($a, $b) => count($a) <=> count($b));
+        $selected = array_slice($candidates, 0, $linesNeeded);
+        if (count($selected) < $linesNeeded) {
+            return [];
+        }
+
+        $merged = [];
+        foreach ($selected as $missing) {
+            foreach ($missing as $number) {
+                if (! in_array($number, $merged, true)) {
+                    $merged[] = $number;
+                }
+            }
+        }
+
+        return $merged;
     }
 
     private function checkFullCard(array $grid, array $drawn): bool

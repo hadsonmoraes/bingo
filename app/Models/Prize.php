@@ -19,12 +19,22 @@ class Prize extends Model
 
     public const RULE_CUSTOM_PATTERN = 'custom_pattern';
 
+    // Novas regras de vitória
+    public const RULE_VERTICAL_LINE = 'vertical_line';
+
+    public const RULE_DIAGONAL_LINE = 'diagonal_line';
+
+    public const RULE_ANY_LINE = 'any_line';
+
     public const RULES = [
         self::RULE_FULL_CARD => 'Cartela cheia',
-        self::RULE_ONE_LINE => 'Uma linha completa',
-        self::RULE_TWO_LINES => 'Duas linhas completas',
+        self::RULE_ONE_LINE => 'Linha horizontal',
+        self::RULE_TWO_LINES => 'Duas linhas horizontais',
         self::RULE_FOUR_CORNERS => 'Quatro cantos',
         self::RULE_CUSTOM_PATTERN => 'Padrão personalizado',
+        self::RULE_VERTICAL_LINE => 'Linha vertical',
+        self::RULE_DIAGONAL_LINE => 'Linha diagonal',
+        self::RULE_ANY_LINE => 'Qualquer linha (horizontal, vertical ou diagonal)',
     ];
 
     protected $fillable = [
