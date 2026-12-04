@@ -20,6 +20,8 @@ const fullscreenBtn = document.getElementById('fullscreen-btn');
 const screenBlockInDispute = document.getElementById('screen-block-in-dispute');
 const screenBlockLabel = document.getElementById('screen-block-label');
 const screenBlockMeta = document.getElementById('screen-block-meta');
+const winnersToggle = document.getElementById('winners-toggle');
+let winnersVisible = true;
 
 let lastSeenWinnerCount = state.winners.length;
 let lastSeenDrawn = state.drawn.length;
@@ -70,7 +72,7 @@ function render(st) {
     }
     lastSeenDrawn = state.drawn.length;
 
-    // Mensagem de ganhador validado
+    // Mensagem de ganhador validado (UX-07: respeita toggle)
     if (state.winners.length > lastSeenWinnerCount) {
         const winner = state.winners[state.winners.length - 1];
         winnerMessage.innerHTML = `
@@ -78,9 +80,11 @@ function render(st) {
             <p class="mt-3 text-3xl font-black sm:text-5xl">${winner.prize_name}</p>
             <p class="mt-4 text-xl font-bold text-white sm:text-3xl">Cartela ${winner.card_code}${winner.winner_name ? ' — ' + winner.winner_name : ''}</p>
         `;
-        winnerOverlay.classList.remove('hidden');
-        playWinnerFanfare();
-        setTimeout(() => winnerOverlay.classList.add('hidden'), 12000);
+        if (winnersVisible) {
+            winnerOverlay.classList.remove('hidden');
+            playWinnerFanfare();
+            setTimeout(() => winnerOverlay.classList.add('hidden'), 12000);
+        }
     }
     lastSeenWinnerCount = state.winners.length;
 }
@@ -116,6 +120,24 @@ soundToggle?.addEventListener('click', () => {
 });
 
 updateSoundToggle();
+
+// --- UX-07: Toggle ganhadores ---
+function updateWinnersToggle() {
+    if (winnersToggle) {
+        winnersToggle.textContent = winnersVisible ? '🏆 Ocultar ganhadores' : '🏆 Mostrar ganhadores';
+        winnersToggle.classList.toggle('bg-emerald-500', !winnersVisible);
+        winnersToggle.classList.toggle('text-slate-900', !winnersVisible);
+    }
+}
+
+winnersToggle?.addEventListener('click', () => {
+    winnersVisible = !winnersVisible;
+    updateWinnersToggle();
+    // Re-render para aplicar visibilidade
+    render(state);
+});
+
+updateWinnersToggle();
 
 // Polling: o sistema é local/offline, então a latência é desprezível.
 setInterval(poll, 2000);

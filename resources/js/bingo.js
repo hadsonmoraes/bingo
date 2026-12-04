@@ -92,9 +92,10 @@ export function renderHistory(container, state, limit = null, compact = false) {
     const chipClass = compact
         ? 'flex shrink-0 items-center justify-center rounded-lg bg-slate-700 px-2.5 py-1 text-base font-black text-white'
         : 'flex shrink-0 items-center justify-center rounded-xl bg-slate-700 px-3 py-2 text-lg font-black text-white sm:text-2xl';
-    container.innerHTML = items.map((item) => `
-        <span class="${chipClass}">
+    container.innerHTML = items.map((item, index) => `
+        <span class="${chipClass} relative">
             ${item.letter ? `<span class="mr-0.5 text-sm text-amber-300">${item.letter}</span>` : ''}${item.number}
+            ${index === 0 && !compact ? '<span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-bold uppercase text-amber-400 bg-slate-900 px-1 rounded">ÚLTIMA</span>' : ''}
         </span>
     `).join('');
 }

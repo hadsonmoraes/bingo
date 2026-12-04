@@ -79,5 +79,11 @@
             class="fixed bottom-4 right-32 z-50 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">
         🔊
     </button>
+
+    {{-- UX-07: Toggle ocultar/mostrar ganhadores --}}
+    <button id="winners-toggle" type="button" title="Mostrar/ocultar ganhadores"
+            class="fixed bottom-4 left-4 z-50 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">
+        🏆 Ganhadores
+    </button>
 </body>
 </html>

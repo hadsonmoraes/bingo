@@ -88,6 +88,27 @@
             <div id="winner-overlay-details" class="mt-4 space-y-2 text-lg text-slate-800"></div>
         </div>
     </div>
+
+    {{-- Modal de confirmação: finalizar rodada online --}}
+    <div id="finish-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/70 p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 class="text-lg font-bold">Finalizar a rodada</h3>
+            <p class="mt-2 text-sm text-slate-600">
+                Tem certeza? Não será possível sortear novas pedras nem validar ganhadores.
+                O motivo do encerramento ficará registrado no histórico.
+            </p>
+            <label for="finish-reason" class="mt-4 block text-sm font-semibold text-slate-700">Motivo do encerramento</label>
+            <input id="finish-reason" type="text" placeholder="Ex.: todas as pedras sorteadas, fim do evento"
+                class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+            <div class="mt-5 flex justify-end gap-3">
+                <button id="finish-cancel" type="button"
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900">Cancelar</button>
+                <button id="finish-confirm" type="button"
+                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500">Finalizar
+                    rodada</button>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')

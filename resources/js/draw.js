@@ -77,7 +77,11 @@ if (keypad) {
         if (state.game.status !== 'in_progress') return;
         const n = parseInt(cell.dataset.number, 10);
         if (state.drawn && state.drawn.includes(n)) {
+            // UX-02: Shake animation + alerta
+            cell.classList.add('animate-shake');
+            cell.addEventListener('animationend', () => cell.classList.remove('animate-shake'), { once: true });
             showAlert('Este número já foi sorteado.', 'error');
+            playErrorBeep();
             return;
         }
         entry = String(n).padStart(2, '0');
@@ -283,10 +287,33 @@ startBtn?.addEventListener('click', async () => {
     if (ok) window.location.reload();
 });
 finishBtn?.addEventListener('click', () => {
-    if (confirm('Encerrar a partida? Não será possível registrar novas pedras.')) {
-        lifecycle(`/games/${gameId}/finish`, 'Partida encerrada.');
-    }
+    finishModal.classList.remove('hidden');
+    finishReason.focus();
 });
+
+// --- Modal confirmação encerrar partida (UX-03) ---
+const finishModal = document.getElementById('finish-modal');
+const finishReason = document.getElementById('finish-reason');
+const finishConfirm = document.getElementById('finish-confirm');
+const finishCancel = document.getElementById('finish-cancel');
+
+finishCancel?.addEventListener('click', () => finishModal.classList.add('hidden'));
+finishModal?.addEventListener('click', (e) => { if (e.target === finishModal) finishModal.classList.add('hidden'); });
+
+finishConfirm?.addEventListener('click', async () => {
+    const reason = finishReason.value.trim();
+    if (reason.length < 3) {
+        finishReason.classList.add('ring-2', 'ring-red-400');
+        finishReason.focus();
+        return;
+    }
+
+    finishModal.classList.add('hidden');
+    await lifecycle(`/games/${gameId}/finish`, 'Partida encerrada.');
+    finishReason.value = '';
+});
+
+finishReason?.addEventListener('input', () => finishReason.classList.remove('ring-2', 'ring-red-400'));
 
 // --- Validação de ganhador ---
 validateBtn?.addEventListener('click', async () => {
@@ -386,6 +413,15 @@ async function scanLoop() {
 }
 
 scanBtn?.addEventListener('click', async () => {
+    // UX-05: Aviso para HTTP (não localhost)
+    const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const isSecure = location.protocol === 'https:';
+    if (!isLocalhost && !isSecure) {
+        if (!confirm('⚠️ A câmera só funciona em HTTPS ou localhost.\n\nVocê está em HTTP — o navegador bloqueará o acesso à câmera.\n\nOpções:\n• Use HTTPS (certificado válido)\n• Acesse via localhost\n• Digite o código manualmente\n\nDeseja tentar mesmo assim?')) {
+            return;
+        }
+    }
+
     if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
         showAlert('Este navegador não suporta leitura de QR pela câmera. Digite o código ou use um leitor USB.', 'error');
 
@@ -494,10 +530,23 @@ soundToggle?.addEventListener('click', () => {
 
 updateSoundToggle();
 
-// --- Limite de proximidade (cartelas na boa) ---
+// --- Limite de proximidade (cartelas na boa) — UX-06: persiste no localStorage ---
+const THRESHOLD_STORAGE_KEY = `bingo.threshold.${gameId}`;
+
+// Carrega threshold salvo no localStorage (se houver)
+const savedThreshold = localStorage.getItem(THRESHOLD_STORAGE_KEY);
+if (savedThreshold && thresholdSelect) {
+    thresholdSelect.value = savedThreshold;
+    // Sincroniza com servidor ao carregar
+    postJson(`/games/${gameId}/na-boa-threshold`, { threshold: parseInt(savedThreshold, 10) });
+}
+
 thresholdSelect?.addEventListener('change', async () => {
+    const value = thresholdSelect.value;
+    localStorage.setItem(THRESHOLD_STORAGE_KEY, value);
+
     const { ok, data } = await postJson(`/games/${gameId}/na-boa-threshold`, {
-        threshold: parseInt(thresholdSelect.value, 10),
+        threshold: parseInt(value, 10),
     });
     if (data.state) render(data.state);
     if (!ok) showAlert(data.message || 'Não foi possível atualizar o limite.', 'error');

@@ -283,6 +283,27 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal de confirmação: encerrar partida (UX-03) --}}
+    <div id="finish-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/70 p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 class="text-lg font-bold">Encerrar a partida</h3>
+            <p class="mt-2 text-sm text-slate-600">
+                Tem certeza? Não será possível registrar novas pedras nem validar ganhadores.
+                O motivo da encerramento ficará registrado no histórico.
+            </p>
+            <label for="finish-reason" class="mt-4 block text-sm font-semibold text-slate-700">Motivo do encerramento</label>
+            <input id="finish-reason" type="text" placeholder="Ex.: todas as pedras sorteadas, fim do evento"
+                class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+            <div class="mt-5 flex justify-end gap-3">
+                <button id="finish-cancel" type="button"
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900">Cancelar</button>
+                <button id="finish-confirm" type="button"
+                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500">Encerrar
+                    partida</button>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('styles')
@@ -290,6 +311,16 @@
         main {
             padding-top: 0.5rem;
             padding-bottom: 0.75rem;
+        }
+
+        /* UX-02: Shake animation para número já sorteado */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+            20%, 40%, 60%, 80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
         }
     </style>
 @endpush

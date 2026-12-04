@@ -10,6 +10,7 @@ const elements = Object.fromEntries([
     'drawn-count', 'remaining-count', 'next-btn', 'start-btn', 'pause-btn', 'resume-btn',
     'finish-btn', 'history', 'winners-list', 'prizes-list', 'winner-overlay',
     'winner-overlay-details', 'board',
+    'finish-modal', 'finish-reason', 'finish-confirm', 'finish-cancel',
 ].map((id) => [id, byId(id)]));
 const statusLabels = { setup: 'Preparação', in_progress: 'Em andamento', paused: 'Pausada', finished: 'Finalizada' };
 let requestBusy = false;
@@ -159,10 +160,33 @@ elements['start-btn'].addEventListener('click', async () => {
 });
 elements['pause-btn'].addEventListener('click', () => perform(`/games/${gameId}/pause`, 'Sorteio pausado.'));
 elements['resume-btn'].addEventListener('click', () => perform(`/games/${gameId}/resume`, 'Sorteio retomado.'));
-elements['finish-btn'].addEventListener('click', () => {
-    if (window.confirm('Finalizar a rodada? Não será possível sortear novas pedras.')) {
-        perform(`/games/${gameId}/finish`, 'Rodada finalizada.');
+// --- Modal confirmação finalizar rodada (UX-03) ---
+const finishModal = elements['finish-modal'];
+const finishReason = elements['finish-reason'];
+const finishConfirm = elements['finish-confirm'];
+const finishCancel = elements['finish-cancel'];
+
+finishCancel?.addEventListener('click', () => finishModal.classList.add('hidden'));
+finishModal?.addEventListener('click', (e) => { if (e.target === finishModal) finishModal.classList.add('hidden'); });
+
+finishConfirm?.addEventListener('click', async () => {
+    const reason = finishReason.value.trim();
+    if (reason.length < 3) {
+        finishReason.classList.add('ring-2', 'ring-red-400');
+        finishReason.focus();
+        return;
     }
+
+    finishModal.classList.add('hidden');
+    await perform(`/games/${gameId}/finish`, 'Rodada finalizada.');
+    finishReason.value = '';
+});
+
+finishReason?.addEventListener('input', () => finishReason.classList.remove('ring-2', 'ring-red-400'));
+
+elements['finish-btn'].addEventListener('click', () => {
+    finishModal.classList.remove('hidden');
+    finishReason.focus();
 });
 
 setInterval(async () => {

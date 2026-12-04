@@ -113,6 +113,8 @@
             <div data-pattern-block hidden>
                 <p class="text-sm font-semibold text-slate-700">Desenhe o padrão de vitória</p>
                 <p class="mb-2 text-xs text-slate-500">Marque as casas que precisam estar marcadas na cartela (casa livre conta automaticamente).</p>
+                {{-- UX-09: Título dinâmico com nome do prêmio --}}
+                <p id="pattern-prize-title" class="mb-2 text-sm font-semibold text-amber-700 hidden">Padrão para: <span id="pattern-prize-name"></span></p>
                 <div data-pattern-grid class="inline-grid gap-1 rounded-xl bg-slate-100 p-2"></div>
                 <input type="hidden" name="pattern" data-pattern-input value="">
                 @error('pattern')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
