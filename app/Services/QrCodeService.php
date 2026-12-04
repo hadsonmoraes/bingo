@@ -47,14 +47,18 @@ class QrCodeService
 
     /**
      * URL pública de acompanhamento da cartela — o destino do QR
-     * impresso. Sem $baseUrl usa o endereço da requisição atual;
-     * gere/imprima as cartelas pelo mesmo endereço que o público
-     * usará no evento. O job da fila informa a URL capturada no
-     * momento do pedido, pois não há requisição ativa.
+     * impresso. Usa o access_token único da cartela (não o código
+     * sequencial) para que não seja possível adivinhar URLs de
+     * outras cartelas. Sem $baseUrl usa o endereço da requisição
+     * atual; gere/imprima as cartelas pelo mesmo endereço que o
+     * público usará no evento. O job da fila informa a URL capturada
+     * no momento do pedido, pois não há requisição ativa.
      */
     public function cardUrl(Game $game, Card $card, ?string $baseUrl = null): string
     {
-        $path = '/games/'.$game->id.'/card/'.rawurlencode($card->code);
+        // Usa o token único da cartela (gera se não existir)
+        $token = $card->access_token ?? $card->getAccessToken();
+        $path = '/games/'.$game->id.'/card/'.rawurlencode($token);
 
         return $baseUrl === null ? url($path) : rtrim($baseUrl, '/').$path;
     }

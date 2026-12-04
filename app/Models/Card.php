@@ -37,6 +37,7 @@ class Card extends Model
         'batch',
         'printed_at',
         'prize_snapshot',
+        'access_token',
     ];
 
     protected function casts(): array
@@ -117,6 +118,25 @@ class Card extends Model
             ])->all();
 
         return $this->prize_snapshot !== $currentPrizes;
+    }
+
+    /**
+     * Gera um token de acesso único para a cartela (usado no QR Code público).
+     */
+    public function generateAccessToken(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->update(['access_token' => $token]);
+
+        return $token;
+    }
+
+    /**
+     * Obtém ou gera o token de acesso da cartela.
+     */
+    public function getAccessToken(): string
+    {
+        return $this->access_token ?? $this->generateAccessToken();
     }
 
     public function game(): BelongsTo

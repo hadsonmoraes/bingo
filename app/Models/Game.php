@@ -57,6 +57,8 @@ class Game extends Model
         'stub_code_type',
         'na_boa_threshold',
         'current_prize_id',
+        'require_auth_for_public_card',
+        'check_global_card_uniqueness',
     ];
 
     protected function casts(): array
@@ -71,6 +73,8 @@ class Game extends Model
             'card_price' => 'decimal:2',
             'na_boa_threshold' => 'integer',
             'current_prize_id' => 'integer',
+            'require_auth_for_public_card' => 'boolean',
+            'check_global_card_uniqueness' => 'boolean',
         ];
     }
 

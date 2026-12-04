@@ -17,7 +17,7 @@ export function setupPatternEditor(select, block, input, grid, rows, cols) {
                 // Casa livre (estrela) — sempre preenchida, não clicável
                 cell.className = 'h-10 w-10 rounded-lg bg-amber-100 ring-2 ring-amber-400 cursor-default flex items-center justify-center';
                 cell.innerHTML = '<span class="text-amber-600 text-lg">★</span>';
-                cell.title = 'Casa livre (estrela) — preenchida automaticamente';
+                cell.title = 'Casa livre — sempre conta como marcada (não precisa ser clicada)';
                 cell.disabled = true;
             } else {
                 // Casa normal — clicável para marcar/desmarcar

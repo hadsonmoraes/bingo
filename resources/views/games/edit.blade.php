@@ -107,6 +107,26 @@
                 <p class="mt-1 text-xs text-slate-500">Código de barras: melhor para leitor de caixa. QR Code: melhor para ler com a câmera do celular. Somente o número: sem código legível por máquina — a conferência é feita digitando o código.</p>
                 @error('stub_code_type')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
+
+            <div class="mt-4">
+                <label class="flex items-center gap-3">
+                    <input type="checkbox" name="require_auth_for_public_card" value="1"
+                           class="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                           {{ old('require_auth_for_public_card', $game->require_auth_for_public_card) ? 'checked' : '' }}>
+                    <span class="text-sm font-semibold text-slate-700">Exigir autenticação para acessar cartela via QR Code</span>
+                </label>
+                <p class="mt-1 text-xs text-slate-500">Quando ativado, apenas usuários logados podem acompanhar a cartela pelo QR Code impresso. O link do QR Code passa a exigir login.</p>
+            </div>
+
+            <div class="mt-4">
+                <label class="flex items-center gap-3">
+                    <input type="checkbox" name="check_global_card_uniqueness" value="1"
+                           class="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                           {{ old('check_global_card_uniqueness', $game->check_global_card_uniqueness) ? 'checked' : '' }}>
+                    <span class="text-sm font-semibold text-slate-700">Verificar duplicidade de cartelas globalmente</span>
+                </label>
+                <p class="mt-1 text-xs text-slate-500">Quando ativado, impede que cartelas com a mesma combinação de números sejam geradas em QUALQUER partida do sistema (não apenas nesta). Útil se você usa o mesmo intervalo de números (ex.: 1-75) em várias partidas.</p>
+            </div>
         </div>
 
         <div class="flex justify-end gap-3 pt-2">

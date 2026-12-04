@@ -49,7 +49,8 @@ class CardPrintService
     }
 
     /**
-     * Primeira emissão: registra a data e congela os prêmios exibidos.
+     * Primeira emissão: registra a data, congela os prêmios exibidos
+     * e gera token de acesso para o QR Code público.
      *
      * @param  Collection<int, Card>  $cards
      */
@@ -60,6 +61,7 @@ class CardPrintService
                 $card->forceFill([
                     'printed_at' => now(),
                     'prize_snapshot' => $card->prizesForPrint(),
+                    'access_token' => $card->getAccessToken(),
                 ])->save();
             }
         }

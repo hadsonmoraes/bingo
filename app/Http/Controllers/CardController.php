@@ -16,6 +16,7 @@ use App\Services\CardPrintService;
 use App\Services\PdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class CardController extends Controller
 {
@@ -93,8 +94,31 @@ class CardController extends Controller
     {
         $batch = (int) $request->query('batch', 0);
 
+        // Tenta buscar do cache (job da fila)
+        $cacheKey = "cards.generation.{$game->id}.{$batch}";
+        $progress = Cache::get($cacheKey);
+
+        if ($progress) {
+            return response()->json([
+                'generated' => $progress['processed'],
+                'total' => $progress['total'],
+                'failed' => $progress['failed'],
+                'percentage' => $progress['percentage'],
+                'status' => $progress['status'],
+                'started_at' => $progress['started_at'] ?? null,
+                'completed_at' => $progress['completed_at'] ?? null,
+            ]);
+        }
+
+        // Fallback: conta direto no banco (para lotes síncronos ou após conclusão)
+        $generated = $game->cards()->where('batch', $batch)->count();
+
         return response()->json([
-            'generated' => $game->cards()->where('batch', $batch)->count(),
+            'generated' => $generated,
+            'total' => $generated,
+            'failed' => 0,
+            'percentage' => $generated > 0 ? 100 : 0,
+            'status' => $generated > 0 ? 'completed' : 'unknown',
         ]);
     }
 

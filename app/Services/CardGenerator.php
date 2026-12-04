@@ -24,6 +24,22 @@ class CardGenerator
      */
     public function generateBatch(Game $game, int $quantity, int $batch = 1, ?int $blocksCount = null): Collection
     {
+        return $this->generateBatchWithProgress($game, $quantity, $batch, $blocksCount, null);
+    }
+
+    /**
+     * Gera um lote com callback de progresso (usado pela fila).
+     *
+     * @param  callable(int $processed, int $failed): void|null  $progressCallback
+     * @return Collection<int, Card>
+     */
+    public function generateBatchWithProgress(
+        Game $game,
+        int $quantity,
+        int $batch = 1,
+        ?int $blocksCount = null,
+        ?callable $progressCallback = null
+    ): Collection {
         $existingSignatures = $this->existingSignatures($game);
 
         // Busca o último ID uma vez para gerar códigos em memória,
@@ -31,8 +47,28 @@ class CardGenerator
         $nextId = (int) ($game->cards()->orderByDesc('id')->value('id') ?? 0);
 
         $cards = [];
+        $processed = 0;
+        $failed = 0;
+
         for ($i = 0; $i < $quantity; $i++) {
-            $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++, $blocksCount);
+            try {
+                $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++, $blocksCount);
+                $processed++;
+            } catch (\Throwable $e) {
+                $failed++;
+                // Log do erro mas continua gerando as demais
+                logger()->error('Falha ao gerar cartela', [
+                    'game_id' => $game->id,
+                    'batch' => $batch,
+                    'index' => $i,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            // Callback de progresso a cada 10 cartelas ou na última
+            if ($progressCallback && ($processed % 10 === 0 || $processed === $quantity)) {
+                $progressCallback($processed, $failed);
+            }
         }
 
         return new Collection($cards);
@@ -151,10 +187,33 @@ class CardGenerator
     }
 
     /**
-     * Assinaturas de todas as combinações já existentes no evento.
+     * Assinaturas de todas as combinações já existentes.
+     * Se o jogo tiver check_global_card_uniqueness ativado, verifica
+     * duplicidade em TODAS as partidas (global), caso contrário apenas na partida atual.
      */
     private function existingSignatures(Game $game)
     {
+        // Verifica se deve checar globalmente
+        $checkGlobal = $game->check_global_card_uniqueness ?? false;
+
+        if ($checkGlobal) {
+            // Verificação global: todas as partidas
+            $signatures = Card::query()->get(['grid'])
+                ->map(fn ($card) => $this->signature($card->grid));
+
+            $allCardIds = Card::query()->pluck('id');
+            if ($allCardIds->isNotEmpty()) {
+                $signatures = $signatures->merge(
+                    CardBlock::whereIn('card_id', $allCardIds)
+                        ->get(['grid'])
+                        ->map(fn ($block) => $this->signature($block->grid))
+                );
+            }
+
+            return $signatures->flip();
+        }
+
+        // Verificação apenas na partida atual (padrão)
         $signatures = $game->cards()->get(['grid'])
             ->map(fn ($card) => $this->signature($card->grid));
 

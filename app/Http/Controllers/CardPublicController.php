@@ -14,6 +14,7 @@ use Illuminate\View\View;
  * Acompanhamento público de uma cartela — destino do QR Code impresso.
  * Mostra apenas os números da própria cartela e o andamento da rodada;
  * dados pessoais (comprador/telefone) nunca aparecem aqui.
+ * Acesso público sem autenticação — qualquer pessoa com o QR Code pode acompanhar.
  */
 class CardPublicController extends Controller
 {
@@ -23,7 +24,7 @@ class CardPublicController extends Controller
 
     public function show(Game $game, string $code): View
     {
-        $card = $game->cards()->where('code', $code)->firstOrFail();
+        $card = $this->findCardOrFail($game, $code);
 
         return view('cards.public', [
             'game' => $game,
@@ -38,14 +39,36 @@ class CardPublicController extends Controller
      */
     public function state(Game $game, string $code): JsonResponse
     {
-        $card = $game->cards()->where('code', $code)->firstOrFail();
+        $card = $this->findCardOrFail($game, $code);
 
         return response()->json($this->cardState($game, $card));
     }
 
     /**
+     * Encontra a cartela pelo código normalizado, suportando também access_token.
+     */
+    private function findCardOrFail(Game $game, string $code): Card
+    {
+        $normalized = Card::normalizeCodeInput($code);
+
+        // Tenta primeiro pelo código normalizado
+        $card = $game->cards()->where('code', $normalized)->first();
+
+        // Se não encontrou, tenta pelo access_token (para links diretos do QR)
+        if (! $card) {
+            $card = $game->cards()->where('access_token', $normalized)->first();
+        }
+
+        if (! $card) {
+            abort(404, 'Cartela não encontrada nesta partida.');
+        }
+
+        return $card;
+    }
+
+    /**
      * Marca ou desmarca um número digitalmente na cartela.
-     * Requer autenticação e verifica se o número pertence ao bloco.
+     * Verifica se o número pertence ao bloco.
      */
     public function toggleMark(Request $request, Game $game, string $code): JsonResponse
     {

@@ -130,8 +130,10 @@ class PdfExportTest extends TestCase
         $this->createCards(1);
         $card = Card::first();
 
+        // O QR Code agora usa o access_token único da cartela (não o código sequencial)
+        $expectedToken = $card->access_token ?? $card->getAccessToken();
         $this->assertSame(
-            'http://192.168.0.10:8000/games/'.$this->game->id.'/card/'.$card->code,
+            'http://192.168.0.10:8000/games/'.$this->game->id.'/card/'.$expectedToken,
             app(QrCodeService::class)->cardUrl($this->game, $card, 'http://192.168.0.10:8000'),
         );
     }
