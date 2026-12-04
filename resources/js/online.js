@@ -1,4 +1,4 @@
-import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare } from './bingo.js';
+import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare, createBoard, updateBoard } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;
@@ -8,8 +8,8 @@ const elements = Object.fromEntries([
     'current-prize-name', 'current-prize-meta', 'current-prize-description', 'current-prize-value',
     'current-block-in-dispute', 'block-in-dispute-label', 'block-in-dispute-meta',
     'drawn-count', 'remaining-count', 'next-btn', 'start-btn', 'pause-btn', 'resume-btn',
-    'finish-btn', 'history', 'remaining-list', 'winners-list', 'prizes-list', 'winner-overlay',
-    'winner-overlay-details',
+    'finish-btn', 'history', 'winners-list', 'prizes-list', 'winner-overlay',
+    'winner-overlay-details', 'board',
 ].map((id) => [id, byId(id)]));
 const statusLabels = { setup: 'Preparação', in_progress: 'Em andamento', paused: 'Pausada', finished: 'Finalizada' };
 let requestBusy = false;
@@ -61,18 +61,6 @@ function renderPrizes() {
     });
 }
 
-function renderRemaining() {
-    const list = elements['remaining-list'];
-    const fragment = document.createDocumentFragment();
-    state.remaining.forEach((number) => {
-        const chip = document.createElement('span');
-        chip.className = 'flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700';
-        chip.textContent = number;
-        fragment.appendChild(chip);
-    });
-    list.replaceChildren(fragment);
-}
-
 function render(nextState = state) {
     Object.assign(state, nextState);
     const prize = state.current_prize;
@@ -111,9 +99,9 @@ function render(nextState = state) {
     }
 
     renderHistory(elements.history, state, null, true);
-    renderRemaining();
     renderWinners();
     renderPrizes();
+    updateBoard(elements.board, state);
 }
 
 function showWinners(winners) {
@@ -184,5 +172,8 @@ setInterval(async () => {
         if (response.ok) render(await response.json());
     } catch (error) { /* O próximo polling tentará recuperar a sincronização. */ }
 }, 5000);
+
+// Criar painel de números (visual, não interativo)
+createBoard(elements.board, state);
 
 render();

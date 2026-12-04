@@ -63,10 +63,11 @@
                 <div class="flex items-center justify-between gap-2"><h2 class="font-bold">Histórico de pedras</h2><span class="text-xs text-slate-500">Mais recentes primeiro</span></div>
                 <div id="history" class="mt-3 flex max-h-40 flex-wrap gap-2 overflow-y-auto"></div>
             </section>
+            {{-- Painel de números estilo B-I-N-G-O (visual, não clicável) --}}
             <section class="rounded-2xl bg-white p-4 shadow-sm">
-                <h2 class="font-bold">Pedras restantes</h2>
-                <p class="mt-0.5 text-xs text-slate-500">Somente estas pedras ainda podem ser selecionadas pelo servidor.</p>
-                <div id="remaining-list" class="mt-3 flex max-h-56 flex-wrap gap-1.5 overflow-y-auto"></div>
+                <h2 class="font-bold">Painel de números</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Pedras sorteadas em amarelo. Clique não registra pedra (sorteio automático).</p>
+                <div id="board" class="mt-3"></div>
             </section>
         </div>
         <aside class="space-y-4">
