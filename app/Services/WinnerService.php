@@ -182,14 +182,11 @@ class WinnerService
         }
         $card->update(['status' => Card::STATUS_WINNER]);
 
-        $game->events()->create([
-            'type' => GameEvent::TYPE_WINNER_VALIDATED,
-            'data' => [
-                'prize' => $prize->name,
-                'card_code' => $card->code,
-                'block' => $block?->label(),
-                'winner_name' => $winner->winner_name,
-            ],
+        $game->recordEvent(GameEvent::TYPE_WINNER_VALIDATED, [
+            'prize' => $prize->name,
+            'card_code' => $card->code,
+            'block' => $block?->label(),
+            'winner_name' => $winner->winner_name,
         ]);
 
         $winner->setRelation('game', $game);
@@ -226,14 +223,11 @@ class WinnerService
                 ]);
             }
 
-            $game->events()->create([
-                'type' => GameEvent::TYPE_WINNER_REVERTED,
-                'data' => [
-                    'prize' => $prize?->name,
-                    'card_code' => $card?->code,
-                    'block' => $block?->label(),
-                    'reason' => $reason,
-                ],
+            $game->recordEvent(GameEvent::TYPE_WINNER_REVERTED, [
+                'prize' => $prize?->name,
+                'card_code' => $card?->code,
+                'block' => $block?->label(),
+                'reason' => $reason,
             ]);
 
             $game->update(['current_prize_id' => $prize?->id]);
@@ -295,14 +289,11 @@ class WinnerService
                     ]);
                 }
 
-                $lockedGame->events()->create([
-                    'type' => GameEvent::TYPE_WINNER_REVERTED,
-                    'data' => [
-                        'prize' => $prize?->name,
-                        'card_code' => $card?->code,
-                        'block' => $block?->label(),
-                        'reason' => $reason,
-                    ],
+                $lockedGame->recordEvent(GameEvent::TYPE_WINNER_REVERTED, [
+                    'prize' => $prize?->name,
+                    'card_code' => $card?->code,
+                    'block' => $block?->label(),
+                    'reason' => $reason,
                 ]);
 
                 if ($prize) {

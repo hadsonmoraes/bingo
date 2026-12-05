@@ -43,7 +43,7 @@ class GameEvent extends Model
         self::TYPE_PRIZE_ADVANCED => 'Prêmio avançado manualmente',
     ];
 
-    protected $fillable = ['game_id', 'type', 'data'];
+    protected $fillable = ['game_id', 'user_id', 'type', 'data'];
 
     protected function casts(): array
     {
@@ -55,6 +55,11 @@ class GameEvent extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function typeLabel(): string

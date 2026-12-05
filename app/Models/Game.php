@@ -142,6 +142,15 @@ class Game extends Model
         return $this->hasMany(PdfExport::class)->latest('id');
     }
 
+    public function recordEvent(string $type, array $data = []): GameEvent
+    {
+        return $this->events()->create([
+            'type' => $type,
+            'data' => $data,
+            'user_id' => auth()->id(),
+        ]);
+    }
+
     public function totalNumbers(): int
     {
         return $this->number_max - $this->number_min + 1;

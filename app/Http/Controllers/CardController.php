@@ -145,9 +145,10 @@ class CardController extends Controller
             'status' => $status,
         ]);
 
-        $game->events()->create([
-            'type' => GameEvent::TYPE_BUYER_UPDATED,
-            'data' => ['card_code' => $card->code, 'buyer_name' => $card->buyer_name, 'buyer_phone' => $card->buyer_phone],
+        $game->recordEvent(GameEvent::TYPE_BUYER_UPDATED, [
+            'card_code' => $card->code,
+            'buyer_name' => $card->buyer_name,
+            'buyer_phone' => $card->buyer_phone,
         ]);
 
         if ($request->wantsJson()) {
@@ -181,10 +182,7 @@ class CardController extends Controller
 
         $card->update(['status' => Card::STATUS_CANCELLED]);
 
-        $game->events()->create([
-            'type' => GameEvent::TYPE_CARD_CANCELLED,
-            'data' => ['card_code' => $card->code],
-        ]);
+        $game->recordEvent(GameEvent::TYPE_CARD_CANCELLED, ['card_code' => $card->code]);
 
         return back()->with('success', 'Cartela '.$card->code.' cancelada. Ela sai da contagem da rodada.');
     }

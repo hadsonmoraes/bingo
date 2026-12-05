@@ -28,6 +28,7 @@ Route::scopeBindings()->group(function () {
         Route::put('/games/{game}', [GameController::class, 'update'])->name('games.update');
         Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show');
         Route::get('/games/{game}/report', [GameController::class, 'report'])->name('games.report');
+        Route::get('/games/{game}/report/export', [GameController::class, 'export'])->name('games.report.export');
 
         // Ciclo de vida da partida
         Route::post('/games/{game}/start', [GameController::class, 'start'])->name('games.start');

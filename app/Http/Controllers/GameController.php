@@ -12,6 +12,7 @@ use App\Services\GameStateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GameController extends Controller
 {
@@ -152,7 +153,7 @@ class GameController extends Controller
             ->whereIn('status', [Card::STATUS_AVAILABLE, Card::STATUS_SOLD])
             ->update(['status' => Card::STATUS_IN_PLAY]);
 
-        $game->events()->create(['type' => GameEvent::TYPE_GAME_STARTED, 'data' => ['at' => now()->toDateTimeString()]]);
+        $game->recordEvent(GameEvent::TYPE_GAME_STARTED, ['at' => now()->toDateTimeString()]);
 
         Cache::forget("game.state.{$game->id}");
 
@@ -174,7 +175,7 @@ class GameController extends Controller
         }
 
         $game->update(['status' => Game::STATUS_PAUSED]);
-        $game->events()->create(['type' => GameEvent::TYPE_GAME_PAUSED, 'data' => ['at' => now()->toDateTimeString()]]);
+        $game->recordEvent(GameEvent::TYPE_GAME_PAUSED, ['at' => now()->toDateTimeString()]);
 
         Cache::forget("game.state.{$game->id}");
 
@@ -188,7 +189,7 @@ class GameController extends Controller
         }
 
         $game->update(['status' => Game::STATUS_IN_PROGRESS]);
-        $game->events()->create(['type' => GameEvent::TYPE_GAME_RESUMED, 'data' => ['at' => now()->toDateTimeString()]]);
+        $game->recordEvent(GameEvent::TYPE_GAME_RESUMED, ['at' => now()->toDateTimeString()]);
 
         Cache::forget("game.state.{$game->id}");
 
@@ -205,7 +206,7 @@ class GameController extends Controller
             'status' => Game::STATUS_FINISHED,
             'finished_at' => now(),
         ]);
-        $game->events()->create(['type' => GameEvent::TYPE_GAME_FINISHED, 'data' => ['at' => now()->toDateTimeString()]]);
+        $game->recordEvent(GameEvent::TYPE_GAME_FINISHED, ['at' => now()->toDateTimeString()]);
 
         Cache::forget("game.state.{$game->id}");
 
@@ -251,9 +252,108 @@ class GameController extends Controller
 
     public function report(Game $game)
     {
-        $game->load(['draws' => fn ($q) => $q->orderBy('sequence'), 'events', 'winners.prize', 'winners.card']);
+        $game->load(['draws' => fn ($q) => $q->orderBy('sequence'), 'events.user', 'winners.prize', 'winners.card']);
 
         return view('games.report', ['game' => $game]);
+    }
+
+    public function export(Game $game): StreamedResponse
+    {
+        $game->load([
+            'draws',
+            'prizes',
+            'cards.blocks',
+            'winners.prize',
+            'winners.card',
+            'winners.block',
+            'events.user',
+        ]);
+
+        $payload = [
+            'exported_at' => now()->toIso8601String(),
+            'game' => $game->only([
+                'id',
+                'name',
+                'mode',
+                'organization_name',
+                'event_date',
+                'number_min',
+                'number_max',
+                'use_letters',
+                'card_format',
+                'status',
+                'started_at',
+                'finished_at',
+                'card_price',
+            ]),
+            'draws' => $game->draws->map(fn ($draw) => [
+                'sequence' => $draw->sequence,
+                'number' => $draw->number,
+                'letter' => $draw->letter,
+                'created_at' => $draw->created_at?->toIso8601String(),
+            ])->values(),
+            'prizes' => $game->prizes->map(fn ($prize) => [
+                'id' => $prize->id,
+                'name' => $prize->name,
+                'description' => $prize->description,
+                'rule' => $prize->rule,
+                'pattern' => $prize->pattern,
+                'sort_order' => $prize->sort_order,
+                'estimated_value' => $prize->estimated_value,
+            ])->values(),
+            'cards' => $game->cards->map(fn ($card) => [
+                'id' => $card->id,
+                'code' => $card->code,
+                'status' => $card->status,
+                'buyer_name' => $card->buyer_name,
+                'buyer_phone' => $card->buyer_phone,
+                'batch' => $card->batch,
+                'grid' => $card->grid,
+                'blocks' => $card->blocks->map(fn ($block) => [
+                    'id' => $block->id,
+                    'position' => $block->position,
+                    'prize_id' => $block->prize_id,
+                    'prize_name' => $block->prize_name,
+                    'rule' => $block->rule,
+                    'pattern' => $block->pattern,
+                    'grid' => $block->grid,
+                    'status' => $block->status,
+                ])->values(),
+            ])->values(),
+            'winners' => $game->winners->map(fn ($winner) => [
+                'id' => $winner->id,
+                'prize_id' => $winner->prize_id,
+                'prize_name' => $winner->prize?->name,
+                'card_id' => $winner->card_id,
+                'card_code' => $winner->card?->code,
+                'block_id' => $winner->card_block_id,
+                'block' => $winner->block?->label(),
+                'winner_name' => $winner->winner_name,
+                'validated_at' => $winner->validated_at?->toIso8601String(),
+            ])->values(),
+            'events' => $game->events()->with('user')->orderBy('id')->get()->map(fn ($event) => [
+                'id' => $event->id,
+                'type' => $event->type,
+                'type_label' => $event->typeLabel(),
+                'data' => $event->data,
+                'created_at' => $event->created_at?->toIso8601String(),
+                'user' => $event->user ? [
+                    'id' => $event->user->id,
+                    'name' => $event->user->name,
+                    'email' => $event->user->email,
+                ] : null,
+            ])->values(),
+        ];
+
+        $fileName = 'bingo-'.$game->id.'-'.now()->format('Ymd-His').'.json';
+
+        return response()->streamDownload(
+            function () use ($payload) {
+                echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            },
+            $fileName,
+            ['Content-Type' => 'application/json'],
+        );
     }
 
     private function jsonOrBack(Request $request, Game $game, string $message, string $type = 'success')

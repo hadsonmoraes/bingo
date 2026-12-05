@@ -74,6 +74,34 @@ class DrawFlowTest extends TestCase
         $this->assertDatabaseHas('game_events', ['type' => 'draw_registered']);
     }
 
+    public function test_draw_event_and_complete_report_export_record_the_authenticated_user(): void
+    {
+        $user = auth()->user();
+        $this->startGame();
+        $this->postJson("/games/{$this->game->id}/draws", ['number' => 5])->assertOk();
+
+        $this->assertDatabaseHas('game_events', [
+            'game_id' => $this->game->id,
+            'type' => 'draw_registered',
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->get("/games/{$this->game->id}/report/export")
+            ->assertOk()
+            ->assertHeader('content-type', 'application/json');
+
+        $payload = json_decode($response->streamedContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame($this->game->id, $payload['game']['id']);
+        $this->assertSame(5, $payload['draws'][0]['number']);
+        $drawEvent = collect($payload['events'])->firstWhere('type', 'draw_registered');
+        $this->assertSame($user->id, $drawEvent['user']['id']);
+        $this->assertSame($user->email, $drawEvent['user']['email']);
+        $this->assertArrayHasKey('cards', $payload);
+        $this->assertArrayHasKey('prizes', $payload);
+        $this->assertArrayHasKey('winners', $payload);
+    }
+
     public function test_rejects_duplicate_draw(): void
     {
         $this->startGame();

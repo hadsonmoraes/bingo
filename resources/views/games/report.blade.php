@@ -11,6 +11,7 @@
             @if (in_array($game->status, ['in_progress', 'paused']))
                 <a href="{{ route('games.draw', $game) }}" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-slate-900 hover:bg-amber-400">Tela de sorteio</a>
             @endif
+            <a href="{{ route('games.report.export', $game) }}" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-500">Exportar JSON completo</a>
             <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
         </div>
     </div>
@@ -45,6 +46,11 @@
                                 </span>
                                 <span class="shrink-0 text-xs text-slate-500">{{ $event->created_at?->format('d/m/Y H:i:s') }}</span>
                             </div>
+                            @if ($event->user)
+                                <p class="text-xs text-slate-500">Responsável: {{ $event->user->name }} ({{ $event->user->email }})</p>
+                            @else
+                                <p class="text-xs text-slate-400">Responsável não registrado</p>
+                            @endif
                             @if ($event->type === 'draw_registered')
                                 <p class="text-slate-600">
                                     @if ($event->data['letter'] ?? null)<span class="font-bold text-amber-600">{{ $event->data['letter'] }}</span> · @endif

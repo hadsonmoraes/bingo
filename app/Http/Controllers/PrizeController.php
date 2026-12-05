@@ -68,12 +68,9 @@ class PrizeController extends Controller
 
         $game->update(['current_prize_id' => $next->id]);
 
-        $game->events()->create([
-            'type' => GameEvent::TYPE_PRIZE_ADVANCED,
-            'data' => [
-                'from' => $current?->name,
-                'to' => $next->name,
-            ],
+        $game->recordEvent(GameEvent::TYPE_PRIZE_ADVANCED, [
+            'from' => $current?->name,
+            'to' => $next->name,
         ]);
 
         Cache::forget("game.state.{$game->id}");

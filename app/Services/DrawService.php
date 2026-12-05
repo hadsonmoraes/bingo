@@ -61,14 +61,11 @@ class DrawService
 
             $last->delete();
 
-            $lockedGame->events()->create([
-                'type' => GameEvent::TYPE_DRAW_REVERTED,
-                'data' => [
-                    'number' => $last->number,
-                    'letter' => $last->letter,
-                    'sequence' => $last->sequence,
-                    'reason' => $reason,
-                ],
+            $lockedGame->recordEvent(GameEvent::TYPE_DRAW_REVERTED, [
+                'number' => $last->number,
+                'letter' => $last->letter,
+                'sequence' => $last->sequence,
+                'reason' => $reason,
             ]);
 
             $this->winnerService->reconcileAfterDrawChange(
@@ -138,9 +135,10 @@ class DrawService
                 'sequence' => $sequence,
             ]);
 
-            $lockedGame->events()->create([
-                'type' => GameEvent::TYPE_DRAW_REGISTERED,
-                'data' => ['number' => $number, 'letter' => $draw->letter, 'sequence' => $sequence],
+            $lockedGame->recordEvent(GameEvent::TYPE_DRAW_REGISTERED, [
+                'number' => $number,
+                'letter' => $draw->letter,
+                'sequence' => $sequence,
             ]);
 
             return [
