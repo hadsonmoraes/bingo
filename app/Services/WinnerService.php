@@ -149,8 +149,21 @@ class WinnerService
     private function winningBlock(Card $card, Prize $prize, array $drawnNumbers): ?CardBlock
     {
         return $card->effectiveBlocks()->first(
-            fn (CardBlock $block): bool => $block->competesForPrize($prize)
-                && $this->validator->validate($block->grid, $drawnNumbers, $prize->rule, $prize->pattern),
+            function (CardBlock $block) use ($card, $prize, $drawnNumbers): bool {
+                if (! $block->competesForPrize($prize)) {
+                    return false;
+                }
+
+                $block->setRelation('card', $card);
+                $effectiveRule = $block->ruleForPrize($prize);
+
+                return $this->validator->validate(
+                    $block->grid,
+                    $drawnNumbers,
+                    $effectiveRule['rule'],
+                    $effectiveRule['pattern'],
+                );
+            },
         );
     }
 
@@ -253,15 +266,12 @@ class WinnerService
                     );
                 }
 
-                $valid = $card !== null
+                $winningBlock = $card !== null && $prize !== null
+                    ? $this->winningBlock($card, $prize, $drawnNumbers)
+                    : null;
+                $valid = $winningBlock !== null
                     && $block !== null
-                    && $prize !== null
-                    && $this->validator->validate(
-                        $block->grid,
-                        $drawnNumbers,
-                        $prize->rule,
-                        $prize->pattern,
-                    );
+                    && $winningBlock->id === $block->id;
 
                 if ($valid) {
                     continue;

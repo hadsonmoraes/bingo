@@ -105,6 +105,42 @@ class CardBlock extends Model
         return $this->sharesPrizes() ? 'Regras por prêmio' : $this->prize_rule_label;
     }
 
+    /**
+     * @return array{rule: string, pattern: ?array}
+     */
+    public function ruleForPrize(Prize $prize): array
+    {
+        $card = $this->relationLoaded('card') ? $this->card : $this->card()->first();
+
+        if ($card !== null) {
+            foreach ($card->prize_snapshot ?? [] as $snapshot) {
+                $matchesId = isset($snapshot['id']) && (int) $snapshot['id'] === $prize->id;
+                $matchesName = ! isset($snapshot['id']) && ($snapshot['name'] ?? null) === $prize->name;
+
+                if ($matchesId || $matchesName) {
+                    if (isset($snapshot['rule'])) {
+                        return [
+                            'rule' => (string) $snapshot['rule'],
+                            'pattern' => $snapshot['pattern'] ?? null,
+                        ];
+                    }
+                }
+            }
+        }
+
+        if ($this->prize_id === $prize->id && $this->rule !== '') {
+            return [
+                'rule' => $this->rule,
+                'pattern' => $this->pattern,
+            ];
+        }
+
+        return [
+            'rule' => $prize->rule,
+            'pattern' => $prize->pattern,
+        ];
+    }
+
     public function winner(): HasOne
     {
         return $this->hasOne(Winner::class);

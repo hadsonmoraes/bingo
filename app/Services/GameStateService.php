@@ -358,6 +358,15 @@ class GameStateService
 
                 $rule = $sharesPrizes ? $currentPrize['rule'] : $block->rule;
                 $pattern = $sharesPrizes ? $currentPrize['pattern'] : $block->pattern;
+                if ($sharesPrizes && $currentPrize !== null) {
+                    $prizeModel = $game->prizes()->whereKey($currentPrize['id'])->first();
+                    if ($prizeModel !== null) {
+                        $block->setRelation('card', $card);
+                        $effectiveRule = $block->ruleForPrize($prizeModel);
+                        $rule = $effectiveRule['rule'];
+                        $pattern = $effectiveRule['pattern'];
+                    }
+                }
                 $prizeName = $sharesPrizes ? $currentPrize['name'] : $block->prize_name;
                 $missing = $validator->bestMissing(
                     $block->grid,

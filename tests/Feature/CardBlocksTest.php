@@ -350,6 +350,43 @@ class CardBlocksTest extends TestCase
         $this->assertSame('Prêmio 1', $snapshot[0]['name']);
     }
 
+    /** Prêmio alterado depois da emissão não muda a regra congelada da cartela. */
+    public function test_prize_edit_after_emission_uses_frozen_block_rule(): void
+    {
+        $game = $this->createGame(1);
+        $card = app(CardGenerator::class)->createCard($game);
+        $prize = $game->prizes()->first();
+        $block = $card->blocks()->first();
+
+        $this->get("/games/{$game->id}/cards/print?card={$card->code}")
+            ->assertOk();
+
+        $prize->update([
+            'rule' => Prize::RULE_FULL_CARD,
+            'pattern' => null,
+        ]);
+
+        $this->post("/games/{$game->id}/start");
+
+        $row = collect($block->grid[0])->filter()->values();
+        foreach ($row as $number) {
+            $this->postJson("/games/{$game->id}/draws", ['number' => $number])->assertOk();
+        }
+
+        $this->postJson("/games/{$game->id}/winners/validate", [
+            'card_code' => $card->code,
+            'prize_id' => $prize->id,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('winners', [
+            'game_id' => $game->id,
+            'prize_id' => $prize->id,
+            'card_id' => $card->id,
+            'card_block_id' => $block->id,
+        ]);
+        $this->assertTrue($card->fresh()->hasOutdatedPrizeSnapshot());
+    }
+
     /** Bloco sem prêmio correspondente não valida prêmio novo (gera novo lote). */
     public function test_prize_without_block_requires_new_batch(): void
     {

@@ -127,6 +127,16 @@ class CardGenerator
                 'grid' => $blocks[0]['grid'] ?? $this->generateUniqueGrid($game, $existingSignatures),
                 'batch' => $batch,
                 'status' => Card::STATUS_AVAILABLE,
+                'prize_snapshot' => $prizes->map(fn ($prize) => [
+                    'id' => $prize->id,
+                    'name' => $prize->name,
+                    'description' => $prize->description,
+                    'estimated_value' => $prize->estimated_value,
+                    'rule_label' => $prize->ruleLabel(),
+                    'rule' => $prize->rule,
+                    'pattern' => $prize->pattern,
+                    'sort_order' => $prize->sort_order,
+                ])->all(),
             ]);
 
             foreach ($blocks as $block) {

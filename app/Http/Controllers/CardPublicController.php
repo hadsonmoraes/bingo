@@ -154,8 +154,17 @@ class CardPublicController extends Controller
         $currentPrize = $this->state->currentPrize($game);
 
         $blocks = $card->effectiveBlocks()
-            ->map(function ($block) use ($validator, $drawn, $currentPrize) {
+            ->map(function ($block) use ($card, $validator, $drawn, $currentPrize) {
                 $usesCurrentPrize = $block->sharesPrizes() && $currentPrize !== null;
+                $rule = $usesCurrentPrize ? $currentPrize->rule : $block->rule;
+                $pattern = $usesCurrentPrize ? $currentPrize->pattern : $block->pattern;
+
+                if ($usesCurrentPrize) {
+                    $block->setRelation('card', $card);
+                    $effectiveRule = $block->ruleForPrize($currentPrize);
+                    $rule = $effectiveRule['rule'];
+                    $pattern = $effectiveRule['pattern'];
+                }
 
                 return [
                     'label' => $block->label(),
@@ -163,8 +172,8 @@ class CardPublicController extends Controller
                     'missing' => $validator->missingCount(
                         $block->grid,
                         $drawn,
-                        $usesCurrentPrize ? $currentPrize->rule : $block->rule,
-                        $usesCurrentPrize ? $currentPrize->pattern : $block->pattern,
+                        $rule,
+                        $pattern,
                     ),
                     'marked' => $block->markedNumbers(),
                 ];
