@@ -34,6 +34,57 @@ class DrawService
     }
 
     /**
+     * Desfaz a última pedra manual e invalida validações que deixaram
+     * de cumprir a regra após a retirada da pedra.
+     */
+    public function undoLast(Game $game, string $reason): Draw
+    {
+        $last = DB::transaction(function () use ($game, $reason): Draw {
+            $lockedGame = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedGame->isOnline()) {
+                throw new DrawException(
+                    'No modo online, as pedras são sorteadas automaticamente pelo servidor e não podem ser desfeitas para garantir a integridade do sorteio.',
+                    'invalid_mode',
+                );
+            }
+
+            if (! in_array($lockedGame->status, [Game::STATUS_IN_PROGRESS, Game::STATUS_PAUSED])) {
+                throw new DrawException('Não é possível desfazer registros com a partida neste estado.');
+            }
+
+            $last = $lockedGame->draws()->reorder()->orderByDesc('sequence')->first();
+
+            if (! $last) {
+                throw new DrawException('Não há pedras registradas para desfazer.');
+            }
+
+            $last->delete();
+
+            $lockedGame->events()->create([
+                'type' => GameEvent::TYPE_DRAW_REVERTED,
+                'data' => [
+                    'number' => $last->number,
+                    'letter' => $last->letter,
+                    'sequence' => $last->sequence,
+                    'reason' => $reason,
+                ],
+            ]);
+
+            $this->winnerService->reconcileAfterDrawChange(
+                $lockedGame,
+                "Pedra {$last->number} desfeita: {$reason}",
+            );
+
+            return $last;
+        });
+
+        Cache::forget("game.state.{$game->id}");
+
+        return $last;
+    }
+
+    /**
      * @return array{draw: Draw, winners: Collection<int, Winner>}
      */
     private function register(Game $game, ?int $number, bool $automatic): array

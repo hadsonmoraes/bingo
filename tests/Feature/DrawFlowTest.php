@@ -136,6 +136,80 @@ class DrawFlowTest extends TestCase
         $this->assertSame(5, $state['last']['number']);
     }
 
+    public function test_undoing_a_winning_draw_invalidates_the_winner_and_restores_the_dispute(): void
+    {
+        $this->startGame();
+
+        $prize = $this->game->prizes->first();
+        $row = collect($this->card->grid[0])->filter()->values();
+
+        foreach ($row as $number) {
+            $this->postJson("/games/{$this->game->id}/draws", ['number' => $number])->assertOk();
+        }
+
+        $this->postJson("/games/{$this->game->id}/winners/validate", [
+            'card_code' => $this->card->code,
+            'prize_id' => $prize->id,
+            'winner_name' => 'Maria',
+        ])->assertOk();
+
+        $block = $this->card->blocks()->first();
+        $lastWinningNumber = $row->last();
+
+        $this->postJson("/games/{$this->game->id}/draws/undo", [
+            'reason' => 'Pedra registrada incorretamente',
+        ])->assertOk();
+
+        $this->assertDatabaseMissing('draws', [
+            'game_id' => $this->game->id,
+            'number' => $lastWinningNumber,
+        ]);
+        $this->assertDatabaseMissing('winners', [
+            'game_id' => $this->game->id,
+            'prize_id' => $prize->id,
+            'card_id' => $this->card->id,
+        ]);
+        $this->assertDatabaseHas('game_events', [
+            'game_id' => $this->game->id,
+            'type' => 'winner_reverted',
+        ]);
+        $this->assertSame(Card::STATUS_IN_PLAY, $this->card->refresh()->status);
+        $this->assertSame(CardBlock::STATUS_ACTIVE, $block->refresh()->status);
+        $this->assertSame($prize->id, $this->game->refresh()->current_prize_id);
+    }
+
+    public function test_undoing_an_unrelated_draw_keeps_a_validated_winner(): void
+    {
+        $this->startGame();
+
+        $prize = $this->game->prizes->first();
+        $row = collect($this->card->grid[0])->filter()->values();
+
+        foreach ($row as $number) {
+            $this->postJson("/games/{$this->game->id}/draws", ['number' => $number])->assertOk();
+        }
+
+        $this->postJson("/games/{$this->game->id}/winners/validate", [
+            'card_code' => $this->card->code,
+            'prize_id' => $prize->id,
+        ])->assertOk();
+
+        $cardNumbers = collect($this->card->grid)->flatten()->filter()->map(fn ($number) => (int) $number);
+        $unrelatedNumber = collect(range(1, 75))->first(
+            fn (int $number): bool => ! $cardNumbers->contains($number),
+        );
+
+        $this->assertNotNull($unrelatedNumber);
+        $this->postJson("/games/{$this->game->id}/draws", ['number' => $unrelatedNumber])->assertOk();
+
+        $this->postJson("/games/{$this->game->id}/draws/undo", [
+            'reason' => 'Pedra extra registrada incorretamente',
+        ])->assertOk();
+
+        $this->assertDatabaseCount('winners', 1);
+        $this->assertSame(Card::STATUS_WINNER, $this->card->refresh()->status);
+    }
+
     public function test_pause_and_resume(): void
     {
         $this->startGame();

@@ -6,13 +6,10 @@ use App\Http\Requests\AutomaticDrawRequest;
 use App\Http\Requests\RevertActionRequest;
 use App\Http\Requests\StoreDrawRequest;
 use App\Models\Game;
-use App\Models\GameEvent;
 use App\Services\DrawException;
 use App\Services\DrawService;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class DrawController extends Controller
 {
@@ -72,43 +69,13 @@ class DrawController extends Controller
      */
     public function undo(RevertActionRequest $request, Game $game)
     {
-        if ($game->isOnline()) {
-            return $this->error($request, $game,
-                'No modo online, as pedras são sorteadas automaticamente pelo servidor e não podem ser desfeitas para garantir a integridade do sorteio. '.
-                'Se houve um erro, pause a partida e, se necessário, reinicie-a criando uma nova rodada.',
-                'invalid_mode'
-            );
-        }
-
-        if (! in_array($game->status, [Game::STATUS_IN_PROGRESS, Game::STATUS_PAUSED])) {
-            return $this->error($request, $game, 'Não é possível desfazer registros com a partida neste estado.');
-        }
-
         $validated = $request->validated();
 
-        // reorder() remove o orderBy embutido na relação Game::draws()
-        // (sequence ASC) — sem ele, first() devolveria a pedra mais antiga.
-        $last = $game->draws()->reorder()->orderByDesc('sequence')->first();
-
-        if (! $last) {
-            return $this->error($request, $game, 'Não há pedras registradas para desfazer.');
+        try {
+            $last = $this->drawService->undoLast($game, $validated['reason']);
+        } catch (DrawException $e) {
+            return $this->error($request, $game->refresh(), $e->getMessage(), $e->errorCode);
         }
-
-        DB::transaction(function () use ($game, $last, $validated) {
-            $last->delete();
-
-            $game->events()->create([
-                'type' => GameEvent::TYPE_DRAW_REVERTED,
-                'data' => [
-                    'number' => $last->number,
-                    'letter' => $last->letter,
-                    'sequence' => $last->sequence,
-                    'reason' => $validated['reason'],
-                ],
-            ]);
-        });
-
-        Cache::forget("game.state.{$game->id}");
 
         if ($request->wantsJson()) {
             return response()->json([

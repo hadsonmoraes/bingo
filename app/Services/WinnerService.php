@@ -229,6 +229,81 @@ class WinnerService
         Cache::forget("game.state.{$game->id}");
     }
 
+    /**
+     * Remove validações que deixaram de ser matematicamente válidas após
+     * uma correção da ordem de pedras da rodada.
+     */
+    public function reconcileAfterDrawChange(Game $game, string $reason): void
+    {
+        DB::transaction(function () use ($game, $reason) {
+            $lockedGame = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
+            $drawnNumbers = $lockedGame->draws()->pluck('number')->all();
+            $winners = $lockedGame->winners()
+                ->with(['card', 'block', 'prize'])
+                ->get();
+
+            foreach ($winners as $winner) {
+                $card = $winner->card;
+                $block = $winner->block;
+                $prize = $winner->prize;
+
+                if ($card !== null && $block === null && $prize !== null) {
+                    $block = $card->effectiveBlocks()->first(
+                        fn (CardBlock $candidate): bool => $candidate->competesForPrize($prize),
+                    );
+                }
+
+                $valid = $card !== null
+                    && $block !== null
+                    && $prize !== null
+                    && $this->validator->validate(
+                        $block->grid,
+                        $drawnNumbers,
+                        $prize->rule,
+                        $prize->pattern,
+                    );
+
+                if ($valid) {
+                    continue;
+                }
+
+                $winner->delete();
+
+                if ($block
+                    && $block->status === CardBlock::STATUS_WINNER
+                    && ! $lockedGame->winners()->where('card_block_id', $block->id)->exists()) {
+                    $block->update(['status' => CardBlock::STATUS_ACTIVE]);
+                }
+
+                if ($card
+                    && $card->status === Card::STATUS_WINNER
+                    && ! $lockedGame->winners()->where('card_id', $card->id)->exists()) {
+                    $card->update([
+                        'status' => $lockedGame->isPlaying()
+                            ? Card::STATUS_IN_PLAY
+                            : ($card->buyer_name || $card->buyer_phone ? Card::STATUS_SOLD : Card::STATUS_AVAILABLE),
+                    ]);
+                }
+
+                $lockedGame->events()->create([
+                    'type' => GameEvent::TYPE_WINNER_REVERTED,
+                    'data' => [
+                        'prize' => $prize?->name,
+                        'card_code' => $card?->code,
+                        'block' => $block?->label(),
+                        'reason' => $reason,
+                    ],
+                ]);
+
+                if ($prize) {
+                    $lockedGame->update(['current_prize_id' => $prize->id]);
+                }
+            }
+        });
+
+        Cache::forget("game.state.{$game->id}");
+    }
+
     private function formatWinnerMessage(
         bool $hadWinner,
         string $winnerName,
