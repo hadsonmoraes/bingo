@@ -114,3 +114,35 @@ async function pollCardsGeneration() {
 }
 
 pollCardsGeneration();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {
+            // O aplicativo continua funcional sem PWA em navegadores sem suporte.
+        });
+    });
+}
+
+function updateConnectionStatus() {
+    let banner = document.getElementById('connection-status-banner');
+
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'connection-status-banner';
+        banner.setAttribute('role', 'status');
+        banner.className = 'fixed inset-x-3 bottom-3 z-[70] hidden rounded-xl px-4 py-3 text-center text-sm font-bold shadow-xl';
+        document.body.appendChild(banner);
+    }
+
+    if (navigator.onLine) {
+        banner.classList.add('hidden');
+        banner.className = 'fixed inset-x-3 bottom-3 z-[70] hidden rounded-xl px-4 py-3 text-center text-sm font-bold shadow-xl';
+    } else {
+        banner.className = 'fixed inset-x-3 bottom-3 z-[70] rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl';
+        banner.textContent = 'Sem conexao: o sistema nao pode confirmar sorteios ou validacoes.';
+    }
+}
+
+window.addEventListener('online', updateConnectionStatus);
+window.addEventListener('offline', updateConnectionStatus);
+updateConnectionStatus();

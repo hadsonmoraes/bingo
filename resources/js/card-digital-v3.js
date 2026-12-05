@@ -3,6 +3,34 @@
 // o sistema é local/offline, então a latência é desprezível.
 // Suporta marcação digital de números (cartela digital).
 
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+function updatePublicCardConnectionStatus() {
+    let banner = document.getElementById('public-card-connection-status');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'public-card-connection-status';
+        document.body.appendChild(banner);
+    }
+
+    if (navigator.onLine) {
+        banner.className = 'hidden';
+        banner.textContent = '';
+        return;
+    }
+
+    banner.className = 'fixed inset-x-3 bottom-3 z-[70] rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl';
+    banner.textContent = 'Sem conexao: este estado pode estar desatualizado.';
+}
+
+window.addEventListener('online', updatePublicCardConnectionStatus);
+window.addEventListener('offline', updatePublicCardConnectionStatus);
+updatePublicCardConnectionStatus();
+
 let state = JSON.parse(document.getElementById('state-data').textContent);
 const cardCode = document.querySelector('[data-card-code]')?.dataset.cardCode || window.location.pathname.split('/').pop();
 const gameId = window.location.pathname.split('/')[2];
