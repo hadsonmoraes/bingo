@@ -12,7 +12,7 @@
         'sky' => ['#0369a1', '#e0f2fe'],
         'rose' => ['#be123c', '#ffe4e6'],
         'violet' => ['#6d28d9', '#ede9fe'],
-        'slate' => ['#334155', '#e2e8f0'],
+        'slate' => ['#1e293b', '#f1f5f9'],
     ][$game->theme_color] ?? ['#b45309', '#fef3c7'];
 
     $scale = $perPage === 1 ? 'big' : ($perPage === 4 ? 'small' : 'mid');

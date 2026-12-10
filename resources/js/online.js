@@ -1,4 +1,4 @@
-import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare, createBoard, updateBoard, isSoundEnabled, setSoundEnabled } from './bingo.js';
+import { postJson, renderHistory, playErrorBeep, playSuccessChime, playWinnerFanfare, createBoard, updateBoard, isSoundEnabled, setSoundEnabled, setLoading } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;
@@ -156,9 +156,10 @@ function showWinners(winners) {
     }, 8000);
 }
 
-async function perform(url, fallbackMessage) {
+async function perform(url, fallbackMessage, button = null) {
     if (requestBusy) return { ok: false, data: {} };
     requestBusy = true;
+    if (button) setLoading(button, true);
     render();
     try {
         const { ok, data } = await postJson(url);
@@ -170,12 +171,13 @@ async function perform(url, fallbackMessage) {
         return { ok: false, data: {} };
     } finally {
         requestBusy = false;
+        if (button) setLoading(button, false);
         render();
     }
 }
 
 elements['next-btn'].addEventListener('click', async () => {
-    const { ok, data } = await perform(`/games/${gameId}/online/draw`, 'Pedra sorteada.');
+    const { ok, data } = await perform(`/games/${gameId}/online/draw`, 'Pedra sorteada.', elements['next-btn']);
     if (!ok) {
         playErrorBeep();
         return;
@@ -189,11 +191,11 @@ elements['next-btn'].addEventListener('click', async () => {
 });
 
 elements['start-btn'].addEventListener('click', async () => {
-    const { ok } = await perform(`/games/${gameId}/start`, 'Sorteio iniciado.');
+    const { ok } = await perform(`/games/${gameId}/start`, 'Sorteio iniciado.', elements['start-btn']);
     if (ok) window.location.reload();
 });
-elements['pause-btn'].addEventListener('click', () => perform(`/games/${gameId}/pause`, 'Sorteio pausado.'));
-elements['resume-btn'].addEventListener('click', () => perform(`/games/${gameId}/resume`, 'Sorteio retomado.'));
+elements['pause-btn'].addEventListener('click', () => perform(`/games/${gameId}/pause`, 'Sorteio pausado.', elements['pause-btn']));
+elements['resume-btn'].addEventListener('click', () => perform(`/games/${gameId}/resume`, 'Sorteio retomado.', elements['resume-btn']));
 // --- Modal confirmação finalizar rodada (UX-03) ---
 const finishModal = elements['finish-modal'];
 const finishReason = elements['finish-reason'];
@@ -212,7 +214,7 @@ finishConfirm?.addEventListener('click', async () => {
     }
 
     finishModal.classList.add('hidden');
-    await perform(`/games/${gameId}/finish`, 'Rodada finalizada.');
+    await perform(`/games/${gameId}/finish`, 'Rodada finalizada.', finishConfirm);
     finishReason.value = '';
 });
 
@@ -248,12 +250,19 @@ updateSoundToggle();
 // --- Limite de proximidade (cartelas na boa) — persiste no localStorage ---
 const THRESHOLD_STORAGE_KEY = `bingo.threshold.${gameId}`;
 
-// Carrega threshold salvo no localStorage (se houver)
+// Inicializa threshold: usa valor do servidor (state) como fonte de verdade,
+// localStorage apenas como fallback para preferência do usuário
+const summary = state.cards_summary || {};
+const serverThreshold = summary.threshold ?? 1;
 const savedThreshold = localStorage.getItem(THRESHOLD_STORAGE_KEY);
-if (savedThreshold && elements['threshold-select']) {
-    elements['threshold-select'].value = savedThreshold;
-    // Sincroniza com servidor ao carregar
-    postJson(`/games/${gameId}/na-boa-threshold`, { threshold: parseInt(savedThreshold, 10) });
+const initialThreshold = savedThreshold ? parseInt(savedThreshold, 10) : serverThreshold;
+
+if (elements['threshold-select']) {
+    elements['threshold-select'].value = String(initialThreshold);
+    // Se o valor do localStorage difere do servidor, sincroniza com servidor
+    if (initialThreshold !== serverThreshold) {
+        postJson(`/games/${gameId}/na-boa-threshold`, { threshold: initialThreshold });
+    }
 }
 
 elements['threshold-select']?.addEventListener('change', async () => {
@@ -267,11 +276,24 @@ elements['threshold-select']?.addEventListener('change', async () => {
     if (!ok) showAlert(data.message || 'Não foi possível atualizar o limite.', 'error');
 });
 
-setInterval(async () => {
+let pollInterval = setInterval(async () => {
     if (requestBusy) return;
     try {
         const response = await fetch(`/games/${gameId}/state`, { headers: { Accept: 'application/json' } });
-        if (response.ok) render(await response.json());
+        if (response.ok) {
+            const newState = await response.json();
+            render(newState);
+            // Parar polling se a partida foi finalizada
+            if (newState.game?.status === 'finished') {
+                clearInterval(pollInterval);
+                // Mostrar banner de partida encerrada
+                const pausedBanner = document.getElementById('paused-banner');
+                if (pausedBanner) {
+                    pausedBanner.textContent = 'Partida encerrada — atualização automática parada';
+                    pausedBanner.classList.remove('hidden');
+                }
+            }
+        }
     } catch (error) { /* O próximo polling tentará recuperar a sincronização. */ }
 }, 5000);
 

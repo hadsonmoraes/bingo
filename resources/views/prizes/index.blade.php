@@ -74,7 +74,7 @@
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700">Nome</label>
                 <input id="name" type="text" name="name" value="{{ old('name') }}" required
-                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500"
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11"
                        placeholder="Ex.: Cesta de alimentos">
                 @error('name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
@@ -82,20 +82,20 @@
             <div>
                 <label for="description" class="block text-sm font-semibold text-slate-700">Descrição (opcional)</label>
                 <input id="description" type="text" name="description" value="{{ old('description') }}" maxlength="500"
-                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
             </div>
 
             <div>
                 <label for="estimated_value" class="block text-sm font-semibold text-slate-700">Valor estimado (opcional)</label>
                 <input id="estimated_value" type="text" name="estimated_value" value="{{ old('estimated_value') }}" maxlength="60"
-                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500"
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11"
                        placeholder="Ex.: R$ 500,00">
             </div>
 
             <div>
                 <label for="sort_order" class="block text-sm font-semibold text-slate-700">Colocação</label>
                 <input id="sort_order" type="number" name="sort_order" value="{{ old('sort_order', ((int) $prizes->max('sort_order')) + 1) }}" min="1" max="255" required
-                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                       class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                 <p class="mt-1 text-xs text-slate-500">
                     @if ($game->prizeOrderDirection() === 'asc')
                         1º é o primeiro prêmio a ser disputado. A disputa segue da menor para a maior colocação.
@@ -108,7 +108,7 @@
 
             <div>
                 <label for="rule" class="block text-sm font-semibold text-slate-700">Regra de vitória</label>
-                <select id="rule" name="rule" data-rule-select class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                <select id="rule" name="rule" data-rule-select class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                     @foreach (\App\Models\Prize::RULES as $value => $label)
                         <option value="{{ $value }}" {{ old('rule') === $value ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach

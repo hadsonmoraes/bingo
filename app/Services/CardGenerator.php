@@ -151,8 +151,9 @@ class CardGenerator
 
     /**
      * Cria os blocos de cartelas emitidas antes do recurso de blocos.
-     * O primeiro bloco preserva a grade original já impressa; os
-     * prêmios restantes recebem blocos novos e válidos.
+     * Replica a grade original em TODOS os blocos para preservar o
+     * comportamento legado: uma cartela física = uma única grade numérica
+     * para todos os prêmios.
      */
     public function syncBlocks(Game $game): int
     {
@@ -164,9 +165,9 @@ class CardGenerator
         $updated = 0;
 
         $game->cards()->whereDoesntHave('blocks')
-            ->chunkById(100, function ($cards) use ($game, $prizes, &$updated) {
+            ->chunkById(100, function ($cards) use ($prizes, &$updated) {
                 foreach ($cards as $card) {
-                    $existingSignatures = $this->existingSignatures($game);
+                    $legacyGrid = $card->grid;
 
                     foreach ($prizes as $index => $prize) {
                         $block = [
@@ -177,14 +178,9 @@ class CardGenerator
                             'pattern' => $prize->pattern,
                             'position' => $index + 1,
                             'status' => CardBlock::STATUS_ACTIVE,
+                            // Replica a grade original em TODOS os blocos (comportamento legado)
+                            'grid' => $legacyGrid,
                         ];
-
-                        if ($index === 0) {
-                            // Preserva a grade emitida no bloco 1
-                            $block['grid'] = $card->grid;
-                        } else {
-                            $block['grid'] = $this->generateUniqueGrid($game, $existingSignatures);
-                        }
 
                         $card->blocks()->create($block);
                     }

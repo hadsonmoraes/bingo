@@ -322,7 +322,10 @@ class CardBlocksTest extends TestCase
         $this->assertSame(Card::STATUS_WINNER, $card->refresh()->status);
     }
 
-    /** 12. O sistema preserva dados e modelos existentes (cartelas legadas). */
+    /** 12. O sistema preserva dados e modelos existentes (cartelas legadas).
+     *  Ao sincronizar blocos, a grade original é REPLICADA em todos os blocos
+     *  para manter o comportamento legado: uma cartela física = uma única grade
+     *  numérica para todos os prêmios. */
     public function test_legacy_cards_are_preserved_when_blocks_are_created(): void
     {
         $game = $this->createGame(2);
@@ -339,9 +342,9 @@ class CardBlocksTest extends TestCase
         $blocks = $card->blocks()->orderBy('position')->get();
         $this->assertCount(2, $blocks);
 
-        // O bloco 1 preserva a grade original emitida — nada muda em silêncio
+        // A grade original é replicada em TODOS os blocos (comportamento legado correto)
         $this->assertSame($originalGrid, $blocks[0]->grid);
-        $this->assertNotSame($originalGrid, $blocks[1]->grid);
+        $this->assertSame($originalGrid, $blocks[1]->grid);
 
         // Snapshot de prêmios congelado na emissão continua intacto
         $this->get("/games/{$game->id}/cards/print?card={$card->code}")->assertOk();

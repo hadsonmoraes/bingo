@@ -1,4 +1,4 @@
-import { createBoard, updateBoard, renderHistory, playErrorBeep, playSuccessChime, postJson, isSoundEnabled, setSoundEnabled } from './bingo.js';
+import { createBoard, updateBoard, renderHistory, playErrorBeep, playSuccessChime, postJson, isSoundEnabled, setSoundEnabled, setLoading } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;
@@ -258,7 +258,9 @@ undoConfirm.addEventListener('click', async () => {
         return;
     }
 
+    setLoading(undoConfirm, true);
     const { ok, data } = await postJson(`/games/${gameId}/draws/undo`, { reason });
+    setLoading(undoConfirm, false);
 
     if (!ok) {
         showAlert(data.message || 'Não foi possível desfazer o registro.', 'error');
@@ -274,17 +276,21 @@ undoConfirm.addEventListener('click', async () => {
 undoReason.addEventListener('input', () => undoReason.classList.remove('ring-2', 'ring-red-400'));
 
 // --- Pausar / retomar / encerrar / iniciar ---
-async function lifecycle(url, message) {
+async function lifecycle(url, message, button = null) {
+    if (button) setLoading(button, true);
     const { ok, data } = await postJson(url);
     if (data.state) render(data.state);
     showAlert(data.message || message, ok ? 'success' : 'error');
+    if (button) setLoading(button, false);
 }
 
-pauseBtn?.addEventListener('click', () => lifecycle(`/games/${gameId}/pause`, 'Partida pausada.'));
-resumeBtn?.addEventListener('click', () => lifecycle(`/games/${gameId}/resume`, 'Partida retomada.'));
+pauseBtn?.addEventListener('click', () => lifecycle(`/games/${gameId}/pause`, 'Partida pausada.', pauseBtn));
+resumeBtn?.addEventListener('click', () => lifecycle(`/games/${gameId}/resume`, 'Partida retomada.', resumeBtn));
 startBtn?.addEventListener('click', async () => {
+    setLoading(startBtn, true);
     const { ok, data } = await postJson(`/games/${gameId}/start`);
     if (ok) window.location.reload();
+    setLoading(startBtn, false);
 });
 finishBtn?.addEventListener('click', () => {
     finishModal.classList.remove('hidden');
@@ -309,7 +315,9 @@ finishConfirm?.addEventListener('click', async () => {
     }
 
     finishModal.classList.add('hidden');
-    await lifecycle(`/games/${gameId}/finish`, 'Partida encerrada.');
+    setLoading(finishConfirm, true);
+    await lifecycle(`/games/${gameId}/finish`, 'Partida encerrada.', finishConfirm);
+    setLoading(finishConfirm, false);
     finishReason.value = '';
 });
 
@@ -325,11 +333,13 @@ validateBtn?.addEventListener('click', async () => {
         return;
     }
 
+    setLoading(validateBtn, true);
     const { ok, data } = await postJson(`/games/${gameId}/winners/validate`, {
         card_code: cardCode,
         prize_id: prizeId,
         winner_name: winnerNameInput.value.trim() || null,
     });
+    setLoading(validateBtn, false);
 
     showAlert(data.message, ok ? 'success' : 'error');
     if (ok) {
@@ -470,7 +480,9 @@ winnerUndoConfirm?.addEventListener('click', async () => {
         return;
     }
 
+    setLoading(winnerUndoConfirm, true);
     const { ok, data } = await postJson(`/games/${gameId}/winners/${pendingWinnerId}/undo`, { reason });
+    setLoading(winnerUndoConfirm, false);
 
     if (!ok) {
         showAlert(data.message || 'Não foi possível desfazer a validação.', 'error');
@@ -502,7 +514,10 @@ advanceModal?.addEventListener('click', (e) => {
 });
 
 document.getElementById('advance-confirm')?.addEventListener('click', async () => {
+    const advanceConfirmBtn = document.getElementById('advance-confirm');
+    setLoading(advanceConfirmBtn, true);
     const { ok, data } = await postJson(`/games/${gameId}/prizes/advance`);
+    setLoading(advanceConfirmBtn, false);
 
     advanceModal.classList.add('hidden');
     showAlert(data.message || (ok ? 'Prêmio avançado.' : 'Não foi possível avançar o prêmio.'), ok ? 'success' : 'error');
@@ -533,12 +548,19 @@ updateSoundToggle();
 // --- Limite de proximidade (cartelas na boa) — UX-06: persiste no localStorage ---
 const THRESHOLD_STORAGE_KEY = `bingo.threshold.${gameId}`;
 
-// Carrega threshold salvo no localStorage (se houver)
+// Inicializa threshold: usa valor do servidor (state) como fonte de verdade,
+// localStorage apenas como fallback para preferência do usuário
+const summary = state.cards_summary || {};
+const serverThreshold = summary.threshold ?? 1;
 const savedThreshold = localStorage.getItem(THRESHOLD_STORAGE_KEY);
-if (savedThreshold && thresholdSelect) {
-    thresholdSelect.value = savedThreshold;
-    // Sincroniza com servidor ao carregar
-    postJson(`/games/${gameId}/na-boa-threshold`, { threshold: parseInt(savedThreshold, 10) });
+const initialThreshold = savedThreshold ? parseInt(savedThreshold, 10) : serverThreshold;
+
+if (thresholdSelect) {
+    thresholdSelect.value = String(initialThreshold);
+    // Se o valor do localStorage difere do servidor, sincroniza com servidor
+    if (initialThreshold !== serverThreshold) {
+        postJson(`/games/${gameId}/na-boa-threshold`, { threshold: initialThreshold });
+    }
 }
 
 thresholdSelect?.addEventListener('change', async () => {
@@ -553,10 +575,25 @@ thresholdSelect?.addEventListener('change', async () => {
 });
 
 // --- Polling leve para manter a tela do operador sincronizada ---
-setInterval(async () => {
+let pollInterval = setInterval(async () => {
     try {
         const response = await fetch(`/games/${gameId}/state`, { headers: { Accept: 'application/json' } });
-        if (response.ok) render(await response.json());
+        if (response.ok) {
+            const newState = await response.json();
+            render(newState);
+            // Parar polling se a partida foi finalizada
+            if (newState.game?.status === 'finished') {
+                clearInterval(pollInterval);
+                // Mostrar banner de partida encerrada
+                const pausedBanner = document.getElementById('paused-banner');
+                if (pausedBanner) {
+                    pausedBanner.textContent = 'Partida encerrada — atualização automática parada';
+                    pausedBanner.classList.remove('hidden');
+                    pausedBanner.classList.remove('bg-amber-100', 'text-amber-800');
+                    pausedBanner.classList.add('bg-slate-800', 'text-slate-300');
+                }
+            }
+        }
     } catch (e) { /* offline momentâneo — mantém o estado atual */ }
 }, 5000);
 

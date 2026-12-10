@@ -52,7 +52,7 @@
         <text x="{{ 210 - $margin - 3 }}" y="{{ $y + 8 }}" text-anchor="end" font-size="10" font-weight="bold" letter-spacing="2" fill="#0f172a">AÇÃO ENTRE AMIGOS</text>
         <text x="{{ 210 - $margin - 3 }}" y="{{ $y + 13 }}" text-anchor="end" font-size="5.5" font-weight="bold" fill="#0f172a">Cartela {{ $code }}</text>
         @if ($game->event_date)
-            <text x="{{ 210 - $margin - 3 }}" y="{{ $y + 17 }}" text-anchor="end" font-size="4" fill="#334155">{{ $game->event_date->format('d/m/Y') }}</text>
+            <text x="{{ 210 - $margin - 3 }}" y="{{ $y + 17 }}" text-anchor="end" font-size="4" fill="#1e293b">{{ $game->event_date->format('d/m/Y') }}</text>
         @endif
     </g>
 @php $y += $headerH + 4; @endphp

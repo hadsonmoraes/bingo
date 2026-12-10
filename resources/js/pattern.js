@@ -54,15 +54,22 @@ export function setupPatternEditor(select, block, input, grid, rows, cols) {
 
     function sync() {
         const pattern = [];
+        let anyNonFreeSelected = false;
         for (let r = 0; r < rows; r++) {
             const row = [];
             for (let c = 0; c < cols; c++) {
                 const isFreeSpace = r === FREE_SPACE_R && c === FREE_SPACE_C;
-                row.push(isFreeSpace ? true : cells[r * cols + c].dataset.selected === 'true');
+                const selected = isFreeSpace ? true : cells[r * cols + c].dataset.selected === 'true';
+                row.push(selected);
+                if (!isFreeSpace && selected) {
+                    anyNonFreeSelected = true;
+                }
             }
             pattern.push(row);
         }
         input.value = JSON.stringify(pattern);
+        // Update data attribute for frontend validation (disable save button if no non-free cells)
+        input.dataset.hasNonFreeSelection = String(anyNonFreeSelected);
     }
 
     // Carrega um padrão existente, se houver (edição)

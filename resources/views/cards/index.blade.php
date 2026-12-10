@@ -90,8 +90,9 @@
             </form>
         </div>
 
-        <div class="overflow-hidden rounded-2xl bg-white shadow">
-            <table class="w-full text-left text-sm">
+        <div class="rounded-2xl bg-white shadow">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-3 py-3">Código</th>
@@ -158,6 +159,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
             <div class="border-t border-slate-100 px-4 py-3">
                 {{ $cards->links() }}
             </div>

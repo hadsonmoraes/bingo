@@ -16,6 +16,7 @@
     @stack('styles')
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
     <nav class="bg-slate-900 text-white shadow-lg">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
             <a href="{{ route('games.index') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight">
@@ -47,7 +48,7 @@
         </div>
     @endif
 
-    <main class="mx-auto max-w-7xl px-4 py-6">
+    <main id="main-content" class="mx-auto max-w-7xl px-4 py-6">
         @yield('content')
     </main>
 

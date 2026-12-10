@@ -1,5 +1,27 @@
 // Utilidades compartilhadas entre a tela do operador e a tela pública.
 
+/**
+ * FALHA-005: Loading states globais
+ * Adiciona/remove estado de loading visual em botões e links
+ */
+export function setLoading(element, loading = true) {
+    if (!element) return;
+
+    if (loading) {
+        element.dataset.loading = 'true';
+        element.classList.add('loading');
+        if (element.tagName === 'BUTTON') {
+            element.disabled = true;
+        }
+    } else {
+        delete element.dataset.loading;
+        element.classList.remove('loading');
+        if (element.tagName === 'BUTTON') {
+            element.disabled = false;
+        }
+    }
+}
+
 export function createBoard(container, state) {
     container.innerHTML = '';
 

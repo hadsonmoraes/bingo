@@ -78,7 +78,7 @@
                 @if ($useLetters)
                     <tr>
                         @foreach ($card->game->letters() as $letter)
-                            <th style="border: 0.4mm solid #334155; background: #334155; color: #ffffff;
+                            <th style="border: 0.4mm solid #1e293b; background: #1e293b; color: #ffffff;
                                       font-size: {{ round($area['h'] * $ptPerMm * 0.07, 1) }}pt;
                                       padding: 0.6mm 0; width: {{ round($area['w'] / 5, 2) }}mm;">{{ $letter }}</th>
                         @endforeach

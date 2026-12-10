@@ -262,7 +262,8 @@ class GameController extends Controller
         $game->load([
             'draws',
             'prizes',
-            'cards.blocks',
+            'cards.blocks.marks',
+            'cards.blocks.prizes',
             'winners.prize',
             'winners.card',
             'winners.block',
@@ -318,6 +319,17 @@ class GameController extends Controller
                     'pattern' => $block->pattern,
                     'grid' => $block->grid,
                     'status' => $block->status,
+                    'prizes' => $block->prizes->map(fn ($prize) => [
+                        'id' => $prize->id,
+                        'name' => $prize->name,
+                        'rule' => $prize->rule,
+                        'pattern' => $prize->pattern,
+                        'sort_order' => $prize->sort_order,
+                    ])->values(),
+                    'marks' => $block->marks->map(fn ($mark) => [
+                        'number' => $mark->number,
+                        'created_at' => $mark->created_at?->toIso8601String(),
+                    ])->values(),
                 ])->values(),
             ])->values(),
             'winners' => $game->winners->map(fn ($winner) => [

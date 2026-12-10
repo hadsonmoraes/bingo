@@ -178,21 +178,22 @@ class PrizeController extends Controller
         $freeSpaceC = (int) floor($cols / 2);
 
         $pattern = [];
-        $any = false;
+        $anyNonFree = false;
 
         for ($r = 0; $r < $rows; $r++) {
             $row = [];
             for ($c = 0; $c < $cols; $c++) {
                 $selected = (bool) ($decoded[$r][$c] ?? false);
                 $row[] = $selected;
-                // Ignore free space (center cell) when checking if any cell is selected
+                // Ignore free space (center cell) when checking if any NON-FREE cell is selected
                 if (! ($r === $freeSpaceR && $c === $freeSpaceC)) {
-                    $any = $any || $selected;
+                    $anyNonFree = $anyNonFree || $selected;
                 }
             }
             $pattern[] = $row;
         }
 
-        return $any ? $pattern : null;
+        // Require at least one non-free cell to be selected for a valid custom pattern
+        return $anyNonFree ? $pattern : null;
     }
 }

@@ -3,6 +3,28 @@
 // o sistema é local/offline, então a latência é desprezível.
 // Suporta marcação digital de números (cartela digital).
 
+/**
+ * FALHA-005: Loading states globais
+ * Adiciona/remove estado de loading visual em botões e links
+ */
+function setLoading(element, loading = true) {
+    if (!element) return;
+
+    if (loading) {
+        element.dataset.loading = 'true';
+        element.classList.add('loading');
+        if (element.tagName === 'BUTTON') {
+            element.disabled = true;
+        }
+    } else {
+        delete element.dataset.loading;
+        element.classList.remove('loading');
+        if (element.tagName === 'BUTTON') {
+            element.disabled = false;
+        }
+    }
+}
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -163,6 +185,7 @@ async function toggleMark(cell) {
         return;
     }
 
+    setLoading(cell, true);
     try {
         const response = await fetch(`/games/${gameId}/card/${cardCode}/mark`, {
             method: 'POST',
@@ -195,12 +218,16 @@ async function toggleMark(cell) {
     } catch (e) {
         console.error('Erro ao marcar número:', e);
         alert('Erro de conexão. Tente novamente.');
+    } finally {
+        setLoading(cell, false);
     }
 }
 
 // Limpa todas as marcações de um bloco
-async function clearMarks(blockPosition) {
+async function clearMarks(blockPosition, clearBtn = null) {
     if (!confirm('Deseja limpar todas as marcações deste bloco?')) return;
+
+    if (clearBtn) setLoading(clearBtn, true);
 
     const section = document.querySelector(`[data-block-position="${blockPosition}"]`);
     const cells = section.querySelectorAll('td[data-number]');
@@ -214,6 +241,8 @@ async function clearMarks(blockPosition) {
             await toggleMark(cell);
         }
     }
+
+    if (clearBtn) setLoading(clearBtn, false);
 }
 
 // Event delegation para cliques nos números
@@ -226,7 +255,7 @@ document.addEventListener('click', function(e) {
     const clearBtn = e.target.closest('[data-clear-marks]');
     if (clearBtn) {
         const blockPosition = parseInt(clearBtn.dataset.clearMarks, 10);
-        clearMarks(blockPosition);
+        clearMarks(blockPosition, clearBtn);
     }
 });
 
@@ -238,16 +267,30 @@ document.addEventListener('keydown', function(e) {
     toggleMark(cell);
 });
 
+let pollInterval = null;
+
 async function poll() {
     try {
         const response = await fetch(`${location.pathname.replace(/\/+$/, '')}/state`, {
             headers: { Accept: 'application/json' },
         });
         if (response.ok) {
-            render(await response.json());
+            const newState = await response.json();
+            render(newState);
+            // Parar polling se a partida foi finalizada
+            if (newState.status === 'finished' && pollInterval) {
+                clearInterval(pollInterval);
+                // Mostrar banner de partida encerrada
+                const statusBadge = document.getElementById('status-badge');
+                if (statusBadge) {
+                    statusBadge.textContent = 'Partida encerrada — atualização automática parada';
+                    statusBadge.classList.remove('bg-emerald-600', 'bg-slate-800');
+                    statusBadge.classList.add('bg-slate-800', 'text-slate-300');
+                }
+            }
         }
     } catch (e) { /* mantém o último estado conhecido */ }
 }
 
 render(state);
-setInterval(poll, 3000);
+pollInterval = setInterval(poll, 3000);

@@ -14,7 +14,7 @@
             <div class="mt-3">
                 <label for="name" class="block text-sm font-semibold text-slate-700">Nome do evento *</label>
                 <input id="name" type="text" name="name" value="{{ old('name') }}" required
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500"
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11"
                     placeholder="Ex.: Bingo Beneficente">
                 @error('name')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -26,7 +26,7 @@
                     responsável</label>
                 <input id="organization_name" type="text" name="organization_name" value="{{ old('organization_name') }}"
                     maxlength="150"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500"
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11"
                     placeholder="Ex.: Instituição beneficente">
             </div>
 
@@ -43,7 +43,7 @@
                     <label for="card_price" class="block text-sm font-semibold text-slate-700">Valor da cartela (R$)</label>
                     <input id="card_price" type="number" step="0.01" min="0" name="card_price"
                         value="{{ old('card_price') }}"
-                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                     @error('card_price')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
@@ -67,8 +67,8 @@
             <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Tipo de operação</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                 @foreach (\App\Models\Game::MODES as $value => $label)
-                    <label
-                        class="relative cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-violet-400 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:ring-2 has-[:checked]:ring-violet-200">
+                    <label tabindex="0"
+                        class="relative cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-violet-400 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:ring-2 has-[:checked]:ring-violet-200 focus-visible:ring-2 focus-visible:ring-amber-500">
                         <input type="radio" name="mode" value="{{ $value }}" class="sr-only peer"
                             {{ old('mode') === $value ? 'checked' : '' }}>
                         <div class="flex items-start gap-3">
@@ -98,7 +98,7 @@
                 <div>
                     <label for="theme_color" class="block text-sm font-semibold text-slate-700">Cor do tema</label>
                     <select id="theme_color" name="theme_color"
-                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                         @foreach (\App\Models\Game::THEME_COLORS as $value => $label)
                             <option value="{{ $value }}"
                                 {{ old('theme_color', 'amber') === $value ? 'selected' : '' }}>{{ $label }}
@@ -111,7 +111,7 @@
                         cartelas</label>
                     <input id="letters_word" type="text" name="letters_word" value="{{ old('letters_word') }}"
                         maxlength="10" placeholder="BINGO"
-                        class="mt-1 w-full rounded-xl border-slate-300 uppercase focus:border-amber-500 focus:ring-amber-500">
+                        class="mt-1 w-full rounded-xl border-slate-300 uppercase focus:border-amber-500 focus:ring-amber-500 h-11">
                     <p class="mt-1 text-xs text-slate-500">Tema com exatamente 5 letras (ex.: FESTA) — substitui o "BINGO"
                         no painel de números e nas cartelas. Vazio mantém BINGO.</p>
                     @error('letters_word')
@@ -128,7 +128,7 @@
                 <label for="stub_code_type" class="block text-sm font-semibold text-slate-700">Código impresso no
                     canhoto</label>
                 <select id="stub_code_type" name="stub_code_type"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11 sm:max-w-md">
                     @foreach (\App\Models\Game::STUB_CODE_TYPES as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('stub_code_type', 'barcode') === $value ? 'selected' : '' }}>{{ $label }}
@@ -157,7 +157,7 @@
                 <label for="prize_order_direction" class="block text-sm font-semibold text-slate-700">Ordem dos prêmios na
                     disputa</label>
                 <select id="prize_order_direction" name="prize_order_direction"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11 sm:max-w-md">
                     @foreach (\App\Models\Game::PRIZE_ORDER_DIRECTIONS as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('prize_order_direction', 'desc') === $value ? 'selected' : '' }}>{{ $label }}
@@ -174,15 +174,15 @@
         <div class="border-b border-slate-200 pb-4">
             <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Formato do bingo</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-2" data-format-cards>
-                <label
-                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50">
+                <label tabindex="0"
+                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
                     <input type="radio" name="card_format" value="75" class="sr-only"
                         {{ old('card_format', '75') === '75' ? 'checked' : '' }} data-format="75">
                     <span class="block font-bold">75 bolas</span>
                     <span class="text-sm text-slate-500">Colunas B-I-N-G-O, cartela 5×5 com casa livre.</span>
                 </label>
-                <label
-                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50">
+                <label tabindex="0"
+                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
                     <input type="radio" name="card_format" value="custom" class="sr-only"
                         {{ old('card_format') === 'custom' ? 'checked' : '' }} data-format="custom">
                     <span class="block font-bold">Personalizado</span>
@@ -196,7 +196,7 @@
                 <label for="number_min" class="block text-sm font-semibold text-slate-700">Número mínimo</label>
                 <input id="number_min" type="number" name="number_min" value="{{ old('number_min', 1) }}"
                     min="1" max="200"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                 @error('number_min')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -205,7 +205,7 @@
                 <label for="number_max" class="block text-sm font-semibold text-slate-700">Número máximo</label>
                 <input id="number_max" type="number" name="number_max" value="{{ old('number_max', 50) }}"
                     min="2" max="200"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                 @error('number_max')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

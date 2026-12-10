@@ -1,4 +1,4 @@
-import { createBoard, updateBoard, renderHistory, playSuccessChime, playWinnerFanfare, isSoundEnabled, setSoundEnabled } from './bingo.js';
+import { createBoard, updateBoard, renderHistory, playSuccessChime, playWinnerFanfare, isSoundEnabled, setSoundEnabled, setLoading } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;
@@ -89,10 +89,25 @@ function render(st) {
     lastSeenWinnerCount = state.winners.length;
 }
 
+let pollInterval = null;
+
 async function poll() {
     try {
         const response = await fetch(`/games/${gameId}/state`, { headers: { Accept: 'application/json' } });
-        if (response.ok) render(await response.json());
+        if (response.ok) {
+            const newState = await response.json();
+            render(newState);
+            // Parar polling se a partida foi finalizada
+            if (newState.game?.status === 'finished' && pollInterval) {
+                clearInterval(pollInterval);
+                // Mostrar banner de partida encerrada
+                const pausedBanner = document.getElementById('paused-banner');
+                if (pausedBanner) {
+                    pausedBanner.textContent = 'Partida encerrada — atualização automática parada';
+                    pausedBanner.classList.remove('hidden');
+                }
+            }
+        }
     } catch (e) { /* mantém o último estado conhecido */ }
 }
 
@@ -140,7 +155,7 @@ winnersToggle?.addEventListener('click', () => {
 updateWinnersToggle();
 
 // Polling: o sistema é local/offline, então a latência é desprezível.
-setInterval(poll, 2000);
+pollInterval = setInterval(poll, 2000);
 
 createBoard(board, state);
 render(state);
