@@ -8,44 +8,49 @@ use App\Models\User;
 
 class CardPolicy
 {
-    public function view(?User $user, Game $game): bool
+    public function view(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user);
     }
 
-    public function generate(?User $user, Game $game): bool
+    public function manage(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserManage($user);
     }
 
-    public function buyer(?User $user, ?Card $card = null): bool
+    public function generate(User $user, Game $game): bool
     {
-        return $user !== null
-            && ($card === null || ($card->status !== Card::STATUS_CANCELLED && $card->status !== Card::STATUS_WINNER));
+        return $game->canUserManage($user);
     }
 
-    public function cancel(?User $user, ?Card $card = null): bool
+    public function buyer(User $user, Card $card): bool
     {
-        return $user !== null && ($card === null || $card->status !== Card::STATUS_WINNER);
+        return $card->game->canUserManage($user)
+            && ! in_array($card->status, [Card::STATUS_CANCELLED, Card::STATUS_WINNER], true);
     }
 
-    public function print(?User $user, Game $game): bool
+    public function cancel(User $user, Card $card): bool
     {
-        return $user !== null;
+        return $card->game->canUserManage($user) && $card->status !== Card::STATUS_WINNER;
     }
 
-    public function pdf(?User $user, Game $game): bool
+    public function print(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user);
     }
 
-    public function check(?User $user, Game $game): bool
+    public function pdf(User $user, Game $game): bool
     {
-        return true; // endpoint público para conferência
+        return $game->canUserAccess($user);
     }
 
-    public function art(?User $user, Game $game): bool
+    public function check(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user);
+    }
+
+    public function art(User $user, Game $game): bool
+    {
+        return $game->canUserAccess($user);
     }
 }

@@ -1,3 +1,5 @@
+import './notifications.js';
+
 // Exportações de PDF em fila — painel na página de cartelas.// Lotes grandes são gerados fora da requisição HTTP; o painel acompanha
 // o andamento via polling e só continua atualizando enquanto houver
 // exportações pendentes.
@@ -146,14 +148,6 @@ function updateConnectionStatus() {
 window.addEventListener('online', updateConnectionStatus);
 window.addEventListener('offline', updateConnectionStatus);
 updateConnectionStatus();
-
-document.addEventListener('submit', (event) => {
-    const form = event.target instanceof HTMLFormElement ? event.target : null;
-
-    if (form?.dataset.confirm && !window.confirm(form.dataset.confirm)) {
-        event.preventDefault();
-    }
-});
 
 document.addEventListener('change', (event) => {
     const field = event.target instanceof HTMLElement ? event.target : null;

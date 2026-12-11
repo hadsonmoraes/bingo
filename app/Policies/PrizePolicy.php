@@ -8,28 +8,28 @@ use App\Models\User;
 
 class PrizePolicy
 {
-    public function view(?User $user, Game $game): bool
+    public function view(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user);
     }
 
-    public function create(?User $user, mixed $model = null): bool
+    public function create(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserManage($user);
     }
 
-    public function update(?User $user, ?Prize $prize = null): bool
+    public function update(User $user, Prize $prize): bool
     {
-        return $user !== null && ($prize === null || ! $prize->winner()->exists());
+        return $prize->game->canUserManage($user);
     }
 
-    public function delete(?User $user, ?Prize $prize = null): bool
+    public function delete(User $user, Prize $prize): bool
     {
-        return $user !== null && ($prize === null || ! $prize->winner()->exists());
+        return $prize->game->canUserManage($user);
     }
 
-    public function advance(?User $user, Game $game): bool
+    public function advance(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserOperate($user);
     }
 }

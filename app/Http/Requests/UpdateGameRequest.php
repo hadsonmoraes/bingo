@@ -9,7 +9,7 @@ class UpdateGameRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', Game::class);
+        return $this->user()->can('update', $this->route('game'));
     }
 
     /**

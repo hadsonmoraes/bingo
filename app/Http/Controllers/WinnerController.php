@@ -26,6 +26,8 @@ class WinnerController extends Controller
      */
     public function validate(ValidateWinnerRequest $request, Game $game)
     {
+        $this->authorize('validate', $game);
+
         $validated = $request->validated();
 
         $card = $game->cards()->where('code', Card::normalizeCodeInput($validated['card_code']))->first();
@@ -73,6 +75,8 @@ class WinnerController extends Controller
      */
     public function undo(RevertActionRequest $request, Game $game, Winner $winner)
     {
+        $this->authorize('undo', $winner);
+
         $validated = $request->validated();
 
         $this->winnerService->undo($game, $winner, $validated['reason']);

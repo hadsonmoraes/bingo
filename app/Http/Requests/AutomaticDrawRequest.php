@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Game;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,7 +12,7 @@ class AutomaticDrawRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->can('draw', Game::class);
+        return true;
     }
 
     /**

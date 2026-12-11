@@ -20,6 +20,8 @@ class PdfExportController extends Controller
      */
     public function index(Game $game): JsonResponse
     {
+        $this->authorize('index', $game);
+
         $exports = $game->pdfExports()->latest('id')->limit(10)->get();
 
         return response()->json([
@@ -41,6 +43,8 @@ class PdfExportController extends Controller
 
     public function download(Game $game, PdfExport $pdfExport): StreamedResponse
     {
+        $this->authorize('download', $pdfExport);
+
         abort_if(
             $pdfExport->status !== PdfExport::STATUS_COMPLETED
             || ! $pdfExport->file_path
@@ -56,6 +60,8 @@ class PdfExportController extends Controller
 
     public function destroy(Request $request, Game $game, PdfExport $pdfExport)
     {
+        $this->authorize('destroy', $pdfExport);
+
         $pdfExport->deleteFile();
         $pdfExport->delete();
 

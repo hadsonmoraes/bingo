@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Game;
 use Illuminate\Foundation\Http\FormRequest;
 
 class GenerateCardsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('generate', Game::class);
+        return true;
     }
 
     /**

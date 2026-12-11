@@ -26,6 +26,8 @@ class CardController extends Controller
 
     public function index(Request $request, Game $game)
     {
+        $this->authorize('view', $game);
+
         $query = $game->cards();
 
         if ($search = trim((string) $request->query('q'))) {
@@ -66,6 +68,8 @@ class CardController extends Controller
      */
     public function generate(GenerateCardsRequest $request, Game $game, CardGenerator $generator)
     {
+        $this->authorize('generate', $game);
+
         $validated = $request->validated();
 
         $quantity = (int) $validated['quantity'];
@@ -92,6 +96,8 @@ class CardController extends Controller
      */
     public function generationStatus(Request $request, Game $game)
     {
+        $this->authorize('view', $game);
+
         $batch = (int) $request->query('batch', 0);
 
         // Tenta buscar do cache (job da fila)
@@ -128,6 +134,8 @@ class CardController extends Controller
      */
     public function storeBuyer(StoreBuyerRequest $request, Game $game, Card $card)
     {
+        $this->authorize('buyer', $card);
+
         $validated = $request->validated();
 
         if ($card->status === Card::STATUS_CANCELLED || $card->status === Card::STATUS_WINNER) {
@@ -170,6 +178,8 @@ class CardController extends Controller
 
     public function cancel(Request $request, Game $game, Card $card)
     {
+        $this->authorize('cancel', $card);
+
         if ($card->status === Card::STATUS_WINNER) {
             return back()->with('error', 'Não é possível cancelar uma cartela vencedora.');
         }
@@ -193,6 +203,8 @@ class CardController extends Controller
      */
     public function print(Request $request, Game $game)
     {
+        $this->authorize('print', $game);
+
         $prints = $this->prints;
         $cards = $prints->cardsForFilters($game, $request->query());
 
@@ -211,6 +223,8 @@ class CardController extends Controller
      */
     public function pdf(Request $request, Game $game, PdfService $pdf)
     {
+        $this->authorize('pdf', $game);
+
         $prints = $this->prints;
         $cards = $prints->cardsForFilters($game, $request->query());
 
@@ -244,6 +258,8 @@ class CardController extends Controller
      */
     public function artSvg(Request $request, Game $game, ArtExportService $art)
     {
+        $this->authorize('art', $game);
+
         $card = null;
         if ($code = trim((string) $request->query('card'))) {
             $card = $game->cards()->where('code', $code)->first();
@@ -254,6 +270,8 @@ class CardController extends Controller
 
     public function artModelBase(Game $game, ArtExportService $art)
     {
+        $this->authorize('art', $game);
+
         return $art->svgModelBase($game);
     }
 
@@ -264,6 +282,8 @@ class CardController extends Controller
      */
     public function check(Request $request, Game $game)
     {
+        $this->authorize('check', $game);
+
         $validated = $request->validate(['code' => ['required', 'string', 'max:255']]);
         $card = $game->cards()->where('code', Card::normalizeCodeInput($validated['code']))->first();
 
@@ -294,6 +314,8 @@ class CardController extends Controller
      */
     public function checkPage(Game $game)
     {
+        $this->authorize('check', $game);
+
         return view('games.check', ['game' => $game]);
     }
 }

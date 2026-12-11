@@ -9,18 +9,18 @@ use App\Models\Winner;
 
 class WinnerPolicy
 {
-    public function validate(?User $user, ?Game $game = null): bool
+    public function validate(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserOperate($user);
     }
 
-    public function undo(?User $user, ?Winner $winner = null): bool
+    public function undo(User $user, Winner $winner): bool
     {
-        return $user !== null;
+        return $winner->game->canUserManage($user);
     }
 
-    public function view(?User $user, Game $game, Card $card): bool
+    public function view(User $user, Game $game, Card $card): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user) && $card->game_id === $game->id;
     }
 }

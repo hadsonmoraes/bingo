@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateNaBoaThresholdRequest;
 use App\Models\Card;
 use App\Models\Game;
 use App\Models\GameEvent;
+use App\Models\GameShare;
 use App\Services\GameStateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -20,24 +21,53 @@ class GameController extends Controller
         protected GameStateService $state,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $games = Game::withCount(['draws', 'cards', 'winners'])
+        $user = $request->user();
+
+        // Jogos próprios
+        $ownGames = Game::where('owner_id', $user->id)
+            ->withCount(['draws', 'cards', 'winners'])
             ->latest('id')
             ->get();
 
-        return view('games.index', ['games' => $games]);
+        // Jogos compartilhados comigo (ativos)
+        $sharedGames = Game::whereHas('shares', function ($q) use ($user) {
+            $q->where('user_id', $user->id)
+                ->where('status', GameShare::STATUS_ACTIVE);
+        })
+            ->withCount(['draws', 'cards', 'winners'])
+            ->latest('id')
+            ->get();
+
+        // Convites pendentes aguardando aceite do usuário logado
+        $pendingInvites = GameShare::with(['game.owner'])
+            ->where('user_id', $user->id)
+            ->where('status', GameShare::STATUS_PENDING)
+            ->latest('id')
+            ->get();
+
+        return view('games.index', [
+            'ownGames' => $ownGames,
+            'sharedGames' => $sharedGames,
+            'pendingInvites' => $pendingInvites,
+        ]);
     }
 
     public function create()
     {
+        $this->authorize('create', Game::class);
+
         return view('games.create');
     }
 
     public function store(StoreGameRequest $request)
     {
+        $this->authorize('create', Game::class);
+
         $validated = $request->validated();
         $validated['mode'] ??= Game::MODE_IN_PERSON;
+        $validated['owner_id'] = $request->user()->id;
         $format = $validated['card_format'];
 
         if ($format === '75') {
@@ -65,12 +95,19 @@ class GameController extends Controller
 
     public function edit(Game $game)
     {
+        $this->authorize('update', $game);
+
         return view('games.edit', ['game' => $game]);
     }
 
     public function update(UpdateGameRequest $request, Game $game)
     {
+        $this->authorize('update', $game);
+
         $validated = $request->validated();
+
+        // Impedir alteração do proprietário via requisição
+        unset($validated['owner_id']);
 
         if ($request->boolean('remove_logo')) {
             if ($game->logo_path) {
@@ -95,6 +132,8 @@ class GameController extends Controller
 
     public function threshold(UpdateNaBoaThresholdRequest $request, Game $game)
     {
+        $this->authorize('threshold', $game);
+
         $validated = $request->validated();
 
         $game->update(['na_boa_threshold' => $validated['threshold']]);
@@ -114,6 +153,8 @@ class GameController extends Controller
 
     public function show(Game $game)
     {
+        $this->authorize('view', $game);
+
         $game->loadCount(['draws', 'cards', 'winners']);
         $prizes = $game->prizes()->with('winner.card')->orderBy('sort_order')->get();
         $winners = $game->winners()->with(['prize', 'card'])->get();
@@ -127,6 +168,8 @@ class GameController extends Controller
 
     public function start(Request $request, Game $game)
     {
+        $this->authorize('start', $game);
+
         if ($game->status !== Game::STATUS_SETUP) {
             return $this->jsonOrBack($request, $game, 'A partida já foi iniciada.', 'error');
         }
@@ -170,6 +213,8 @@ class GameController extends Controller
 
     public function pause(Request $request, Game $game)
     {
+        $this->authorize('pause', $game);
+
         if ($game->status !== Game::STATUS_IN_PROGRESS) {
             return $this->jsonOrBack($request, $game, 'A partida não está em andamento.', 'error');
         }
@@ -184,6 +229,8 @@ class GameController extends Controller
 
     public function resume(Request $request, Game $game)
     {
+        $this->authorize('resume', $game);
+
         if ($game->status !== Game::STATUS_PAUSED) {
             return $this->jsonOrBack($request, $game, 'A partida não está pausada.', 'error');
         }
@@ -198,6 +245,8 @@ class GameController extends Controller
 
     public function finish(Request $request, Game $game)
     {
+        $this->authorize('finish', $game);
+
         if (! in_array($game->status, [Game::STATUS_IN_PROGRESS, Game::STATUS_PAUSED])) {
             return $this->jsonOrBack($request, $game, 'A partida não está em andamento.', 'error');
         }
@@ -215,11 +264,15 @@ class GameController extends Controller
 
     public function state(Request $request, Game $game)
     {
+        $this->authorize('state', $game);
+
         return response()->json($this->state->all($game));
     }
 
     public function draw(Game $game)
     {
+        $this->authorize('operate', $game);
+
         if ($game->isOnline()) {
             return redirect()->route('games.online', $game);
         }
@@ -232,6 +285,8 @@ class GameController extends Controller
 
     public function online(Game $game)
     {
+        $this->authorize('operate', $game);
+
         if (! $game->isOnline()) {
             return redirect()->route('games.draw', $game);
         }
@@ -252,6 +307,8 @@ class GameController extends Controller
 
     public function report(Game $game)
     {
+        $this->authorize('view', $game);
+
         $game->load(['draws' => fn ($q) => $q->orderBy('sequence'), 'events.user', 'winners.prize', 'winners.card']);
 
         return view('games.report', ['game' => $game]);
@@ -259,6 +316,8 @@ class GameController extends Controller
 
     public function export(Game $game): StreamedResponse
     {
+        $this->authorize('view', $game);
+
         $game->load([
             'draws',
             'prizes',

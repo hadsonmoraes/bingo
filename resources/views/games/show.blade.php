@@ -121,5 +121,11 @@
 
     <div class="mt-6">
         <a href="{{ route('games.report', $game) }}" class="font-semibold text-slate-600 hover:text-slate-900">Ver histórico completo da partida →</a>
+        
+        @if($game->owner_id === auth()->id())
+            <a href="{{ route('games.shares.index', $game) }}" class="ml-6 font-semibold text-amber-600 hover:text-amber-700">
+                Gerenciar acessos →
+            </a>
+        @endif
     </div>
 @endsection

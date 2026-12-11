@@ -20,6 +20,8 @@ class PrizeController extends Controller
 
     public function index(Game $game)
     {
+        $this->authorize('view', $game);
+
         $prizes = $game->prizes()->with('winner.card')->orderBy('sort_order')->orderBy('id')->get();
 
         return view('prizes.index', ['game' => $game, 'prizes' => $prizes]);
@@ -27,6 +29,8 @@ class PrizeController extends Controller
 
     public function store(StorePrizeRequest $request, Game $game)
     {
+        $this->authorize('create', $game);
+
         $validated = $request->validated();
 
         $pattern = $this->parsePattern($request, $game);
@@ -55,6 +59,8 @@ class PrizeController extends Controller
      */
     public function advance(Request $request, Game $game, GameStateService $state)
     {
+        $this->authorize('advance', $game);
+
         $current = $state->currentPrize($game);
         $next = $state->nextPrize($game);
 
@@ -107,11 +113,15 @@ class PrizeController extends Controller
 
     public function edit(Game $game, Prize $prize)
     {
+        $this->authorize('update', $prize);
+
         return view('prizes.edit', ['game' => $game, 'prize' => $prize]);
     }
 
     public function update(UpdatePrizeRequest $request, Game $game, Prize $prize)
     {
+        $this->authorize('update', $prize);
+
         $validated = $request->validated();
 
         $pattern = $this->parsePattern($request, $game);
@@ -151,6 +161,8 @@ class PrizeController extends Controller
 
     public function destroy(Game $game, Prize $prize)
     {
+        $this->authorize('delete', $prize);
+
         if ($prize->winner()->exists()) {
             return back()->with('error', 'Não é possível excluir um prêmio que já tem ganhador validado.');
         }

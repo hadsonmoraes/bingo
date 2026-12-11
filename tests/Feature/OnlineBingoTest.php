@@ -209,6 +209,8 @@ class OnlineBingoTest extends TestCase
 
     public function test_legacy_records_default_to_the_presencial_mode(): void
     {
+        $user = $this->signIn();
+
         DB::table('games')->insert([
             'name' => 'Registro anterior aos modos',
             'number_min' => 1,
@@ -216,11 +218,11 @@ class OnlineBingoTest extends TestCase
             'use_letters' => true,
             'card_format' => '75',
             'status' => Game::STATUS_IN_PROGRESS,
+            'owner_id' => $user->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
         $game = Game::where('name', 'Registro anterior aos modos')->sole();
-        $this->signIn();
 
         $this->assertSame(Game::MODE_IN_PERSON, $game->mode);
         $this->assertFalse($game->isOnline());

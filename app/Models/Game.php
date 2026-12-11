@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\GameRole;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Game extends Model
 {
@@ -64,6 +68,7 @@ class Game extends Model
         'prize_order_direction',
         'current_prize_id',
         'check_global_card_uniqueness',
+        'owner_id',
     ];
 
     protected function casts(): array
@@ -105,6 +110,48 @@ class Game extends Model
         }
 
         return Storage::disk('public')->url($this->logo_path);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Game $game): void {
+            $game->owner_id ??= auth()->id();
+            $game->public_token ??= Str::random(48);
+        });
+
+        static::retrieved(function (Game $game): void {
+            if (empty($game->public_token)) {
+                $game->forceFill(['public_token' => Str::random(48)])->saveQuietly();
+            }
+        });
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function shares(): HasMany
+    {
+        return $this->hasMany(GameShare::class);
+    }
+
+    public function activeShares(): HasMany
+    {
+        return $this->shares()->where('status', GameShare::STATUS_ACTIVE);
+    }
+
+    public function shareFor(User $user): ?GameShare
+    {
+        return $this->activeShares()->where('user_id', $user->id)->first();
+    }
+
+    public function scopeAccessibleTo(Builder $query, User $user): void
+    {
+        $query->where(function (Builder $accessible) use ($user): void {
+            $accessible->where('owner_id', $user->id)
+                ->orWhereHas('activeShares', fn (Builder $shares) => $shares->where('user_id', $user->id));
+        });
     }
 
     public function draws(): HasMany
@@ -213,5 +260,45 @@ class Game extends Model
     public function modeLabel(): string
     {
         return self::MODES[$this->mode] ?? self::MODES[self::MODE_IN_PERSON];
+    }
+
+    public function isOwner(User $user): bool
+    {
+        return $this->owner_id === $user->id;
+    }
+
+    public function roleFor(User $user): ?GameRole
+    {
+        if ($this->isOwner($user)) {
+            return GameRole::OWNER;
+        }
+
+        return $this->shareFor($user)?->role;
+    }
+
+    public function canUserAccess(User $user): bool
+    {
+        return $this->roleFor($user) !== null;
+    }
+
+    public function canUserManage(User $user): bool
+    {
+        return $this->roleFor($user)?->canManage() ?? false;
+    }
+
+    public function canUserOperate(User $user): bool
+    {
+        return $this->roleFor($user)?->canOperate() ?? false;
+    }
+
+    public function canUserShare(User $user): bool
+    {
+        if ($this->isOwner($user)) {
+            return true;
+        }
+
+        $share = $this->shareFor($user);
+
+        return $share?->role === GameRole::ADMIN && $share->can_invite;
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Card;
 use App\Models\Game;
+use App\Models\User;
 use App\Services\CardGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,9 +22,13 @@ class AuthAccessTest extends TestCase
 
     private Card $card;
 
+    private User $owner;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->owner = User::factory()->create();
 
         $this->game = Game::create([
             'name' => 'Bingo da TV',
@@ -32,6 +37,7 @@ class AuthAccessTest extends TestCase
             'use_letters' => true,
             'card_format' => '75',
             'status' => Game::STATUS_IN_PROGRESS,
+            'owner_id' => $this->owner->id,
         ]);
 
         $this->card = app(CardGenerator::class)->createCard($this->game);
@@ -57,7 +63,7 @@ class AuthAccessTest extends TestCase
 
     public function test_authenticated_users_can_manage_games(): void
     {
-        $this->signIn();
+        $this->actingAs($this->owner);
 
         $this->get(route('games.index'))->assertStatus(200);
         $this->get(route('games.show', $this->game))->assertStatus(200);

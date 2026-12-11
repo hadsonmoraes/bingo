@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Card;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBuyerRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('buyer', Card::class);
+        return true;
     }
 
     /**

@@ -5,6 +5,7 @@ use App\Http\Controllers\CardPublicController;
 use App\Http\Controllers\CardTemplateController;
 use App\Http\Controllers\DrawController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GameShareController;
 use App\Http\Controllers\PdfExportController;
 use App\Http\Controllers\PrizeController;
 use App\Http\Controllers\ProfileController;
@@ -94,6 +95,13 @@ Route::scopeBindings()->group(function () {
         Route::get('/games/{game}/pdf-exports', [PdfExportController::class, 'index'])->name('games.pdf-exports.index');
         Route::get('/games/{game}/pdf-exports/{pdfExport}/download', [PdfExportController::class, 'download'])->name('games.pdf-exports.download');
         Route::delete('/games/{game}/pdf-exports/{pdfExport}', [PdfExportController::class, 'destroy'])->name('games.pdf-exports.destroy');
+
+        // Compartilhamento de jogos
+        Route::get('/games/{game}/shares', [GameShareController::class, 'index'])->name('games.shares.index');
+        Route::post('/games/{game}/shares', [GameShareController::class, 'store'])->name('games.shares.store');
+        Route::put('/games/{game}/shares/{share}', [GameShareController::class, 'update'])->name('games.shares.update');
+        Route::delete('/games/{game}/shares/{share}', [GameShareController::class, 'revoke'])->name('games.shares.revoke');
+        Route::post('/games/{game}/shares/{share}/accept', [GameShareController::class, 'accept'])->name('games.shares.accept');
 
         // Arte para edição externa ("Baixar arte para editar")
         Route::get('/games/{game}/cards/art', [CardController::class, 'artSvg'])->name('games.cards.art');

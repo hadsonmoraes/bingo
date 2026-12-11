@@ -8,18 +8,18 @@ use App\Models\User;
 
 class PdfExportPolicy
 {
-    public function index(?User $user, Game $game): bool
+    public function index(User $user, Game $game): bool
     {
-        return $user !== null;
+        return $game->canUserAccess($user);
     }
 
-    public function download(?User $user, ?PdfExport $export = null): bool
+    public function download(User $user, PdfExport $export): bool
     {
-        return $user !== null && ($export === null || $export->status === PdfExport::STATUS_COMPLETED);
+        return $export->game->canUserAccess($user) && $export->status === PdfExport::STATUS_COMPLETED;
     }
 
-    public function destroy(?User $user, ?PdfExport $export = null): bool
+    public function destroy(User $user, PdfExport $export): bool
     {
-        return $user !== null;
+        return $export->game->canUserManage($user);
     }
 }

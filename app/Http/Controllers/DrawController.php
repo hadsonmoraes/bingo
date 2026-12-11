@@ -20,6 +20,8 @@ class DrawController extends Controller
 
     public function store(StoreDrawRequest $request, Game $game)
     {
+        $this->authorize('operate', $game);
+
         try {
             $result = $this->drawService->registerManual($game, (int) $request->validated('number'));
         } catch (DrawException $e) {
@@ -31,6 +33,8 @@ class DrawController extends Controller
 
     public function automatic(AutomaticDrawRequest $request, Game $game)
     {
+        $this->authorize('operate', $game);
+
         try {
             $result = $this->drawService->drawNext($game);
         } catch (DrawException $e) {
@@ -69,6 +73,8 @@ class DrawController extends Controller
      */
     public function undo(RevertActionRequest $request, Game $game)
     {
+        $this->authorize('operate', $game);
+
         $validated = $request->validated();
 
         try {

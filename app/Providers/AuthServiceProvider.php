@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Models\Card;
 use App\Models\Game;
+use App\Models\GameShare;
 use App\Models\PdfExport;
 use App\Models\Prize;
 use App\Models\Winner;
 use App\Policies\CardPolicy;
 use App\Policies\GamePolicy;
+use App\Policies\GameSharePolicy;
 use App\Policies\PdfExportPolicy;
 use App\Policies\PrizePolicy;
 use App\Policies\WinnerPolicy;
@@ -27,6 +29,7 @@ class AuthServiceProvider extends ServiceProvider
         Card::class => CardPolicy::class,
         Winner::class => WinnerPolicy::class,
         PdfExport::class => PdfExportPolicy::class,
+        GameShare::class => GameSharePolicy::class,
     ];
 
     /**

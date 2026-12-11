@@ -37,21 +37,29 @@
         </div>
     </nav>
 
-    @if (session('success'))
-        <div class="mx-auto mt-4 max-w-7xl px-4">
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">{{ session('success') }}</div>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="mx-auto mt-4 max-w-7xl px-4">
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{{ session('error') }}</div>
-        </div>
-    @endif
-
     <main id="main-content" class="mx-auto max-w-7xl px-4 py-6">
         @yield('content')
     </main>
 
     @stack('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            @if (session('success'))
+                window.notifySuccess(@js(session('success')));
+            @endif
+            @if (session('error'))
+                window.notifyError(@js(session('error')));
+            @endif
+            @if (session('warning'))
+                window.notifyWarning(@js(session('warning')));
+            @endif
+            @if (session('info'))
+                window.notifyInfo(@js(session('info')));
+            @endif
+            @if ($errors->any())
+                window.notifyWarning(@js('Revise os campos destacados e tente novamente.'));
+            @endif
+        });
+    </script>
 </body>
 </html>
