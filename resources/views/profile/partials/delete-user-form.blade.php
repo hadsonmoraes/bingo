@@ -9,7 +9,7 @@
         </p>
     </header>
 
-    <form method="post" action="{{ route('profile.destroy') }}" onsubmit="return confirm('{{ __('Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.') }}')">
+    <form method="post" action="{{ route('profile.destroy') }}" data-confirm="{{ __('Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.') }}">
         @csrf
         @method('delete')
 

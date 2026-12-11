@@ -90,7 +90,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         window.bingoCardDimensions = @json([5, 5]);
     </script>
     @vite('resources/js/prizes.js')

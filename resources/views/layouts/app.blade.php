@@ -18,12 +18,12 @@
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
     <nav class="bg-slate-900 text-white shadow-lg">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <a href="{{ route('games.index') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 font-black text-slate-900">B</span>
                 Bingo
             </a>
-            <div class="flex items-center gap-4 text-sm font-medium">
+            <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
                 <a href="{{ route('games.index') }}" class="hover:text-amber-300">Partidas</a>
                 <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a>
                 @auth

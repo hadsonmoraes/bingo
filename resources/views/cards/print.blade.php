@@ -153,7 +153,7 @@
         @endif
         <form method="GET">
             <label>Arte
-                <select name="template" onchange="this.form.submit()">
+                <select name="template" data-submit-on-change>
                     <option value="">Modelo padrão do evento</option>
                     <option value="none" {{ request('template') === 'none' ? 'selected' : '' }}>Sem arte personalizada</option>
                     @foreach ($game->cardTemplates as $tpl)
@@ -163,7 +163,7 @@
             </label>
             @if ($blocksCount <= 1)
                 <label>Por página
-                    <select name="per_page" onchange="this.form.submit()">
+                    <select name="per_page" data-submit-on-change>
                         <option value="1" {{ $perPage === 1 ? 'selected' : '' }}>1 cartela</option>
                         <option value="2" {{ $perPage === 2 ? 'selected' : '' }}>2 cartelas</option>
                         <option value="4" {{ $perPage === 4 ? 'selected' : '' }}>4 cartelas</option>
@@ -172,18 +172,18 @@
             @else
                 <span style="font-size:12px">1 cartela por folha ({{ $blocksCount }} blocos)</span>
                 @if ($layout['warning'])
-                    <label><input type="checkbox" name="split_blocks" value="1" {{ request()->boolean('split_blocks') ? 'checked' : '' }} onchange="this.form.submit()"> Dividir blocos em mais de uma folha</label>
+                    <label><input type="checkbox" name="split_blocks" value="1" {{ request()->boolean('split_blocks') ? 'checked' : '' }} data-submit-on-change> Dividir blocos em mais de uma folha</label>
                 @endif
             @endif
             <input type="hidden" name="qr" value="0">
-            <label><input type="checkbox" name="qr" value="1" {{ $showQr ? 'checked' : '' }} onchange="this.form.submit()"> QR Code</label>
-            <label><input type="checkbox" name="stub" value="1" {{ $stub ? 'checked' : '' }} onchange="this.form.submit()"> Com canhoto</label>
-            <label><input type="checkbox" name="prizes" value="1" {{ $showPrizes ? 'checked' : '' }} onchange="this.form.submit()"> Prêmios</label>
-            <label><input type="checkbox" name="price" value="1" {{ $showPrice ? 'checked' : '' }} onchange="this.form.submit()"> Valor</label>
-            <label><input type="checkbox" name="buyer" value="1" {{ $showBuyer ? 'checked' : '' }} onchange="this.form.submit()"> Comprador</label>
-            <label><input type="checkbox" name="date" value="1" {{ $showDate ? 'checked' : '' }} onchange="this.form.submit()"> Data</label>
+            <label><input type="checkbox" name="qr" value="1" {{ $showQr ? 'checked' : '' }} data-submit-on-change> QR Code</label>
+            <label><input type="checkbox" name="stub" value="1" {{ $stub ? 'checked' : '' }} data-submit-on-change> Com canhoto</label>
+            <label><input type="checkbox" name="prizes" value="1" {{ $showPrizes ? 'checked' : '' }} data-submit-on-change> Prêmios</label>
+            <label><input type="checkbox" name="price" value="1" {{ $showPrice ? 'checked' : '' }} data-submit-on-change> Valor</label>
+            <label><input type="checkbox" name="buyer" value="1" {{ $showBuyer ? 'checked' : '' }} data-submit-on-change> Comprador</label>
+            <label><input type="checkbox" name="date" value="1" {{ $showDate ? 'checked' : '' }} data-submit-on-change> Data</label>
             <input type="hidden" name="card" value="{{ request('card') }}">
-            <button type="button" onclick="window.print()">🖨 Imprimir</button>
+            <button type="button" data-action="print">🖨 Imprimir</button>
         </form>
         <a href="{{ route('games.cards.pdf', $game) }}?{{ http_build_query(request()->query()) }}">⬇ Baixar PDF A4</a>
         <a href="{{ route('games.show', $game) }}">← Voltar</a>
@@ -212,5 +212,11 @@
             @endforeach
         </div>
     @endif
+    <script nonce="{{ Vite::cspNonce() }}">
+        document.querySelectorAll('[data-submit-on-change]').forEach((control) => {
+            control.addEventListener('change', () => control.form?.requestSubmit());
+        });
+        document.querySelector('[data-action="print"]')?.addEventListener('click', () => window.print());
+    </script>
 </body>
 </html>

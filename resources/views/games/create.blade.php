@@ -223,7 +223,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const cards = document.querySelectorAll('[data-format-cards] input[name="card_format"]');
         const customRange = document.querySelector('[data-custom-range]');
         const sync = () => customRange.hidden = !document.querySelector('[data-format-cards] input[value="custom"]')

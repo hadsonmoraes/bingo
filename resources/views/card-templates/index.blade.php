@@ -86,7 +86,7 @@
                             <button class="rounded-lg bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-200">Duplicar</button>
                         </form>
                         <form method="POST" action="{{ route('games.templates.destroy', [$game, $template]) }}"
-                              onsubmit="return confirm('Excluir o modelo “{{ $template->name }}”?')">
+                              data-confirm="Excluir o modelo “{{ $template->name }}”?">
                             @csrf @method('DELETE')
                             <button class="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Excluir</button>
                         </form>

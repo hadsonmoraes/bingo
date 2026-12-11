@@ -45,7 +45,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         window.bingoCheck = { gameId: {{ $game->id }} };
     </script>
     @vite('resources/js/check.js')

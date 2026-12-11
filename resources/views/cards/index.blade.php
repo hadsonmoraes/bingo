@@ -53,7 +53,7 @@
         </div>
     @endsession
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
+    <div class="mt-6 grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div class="h-fit space-y-6">
             <form method="POST" action="{{ route('games.cards.generate', $game) }}" class="rounded-2xl bg-white p-6 shadow">
                 @csrf
@@ -90,7 +90,7 @@
             </form>
         </div>
 
-        <div class="rounded-2xl bg-white shadow">
+        <div class="min-w-0 rounded-2xl bg-white shadow">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -145,7 +145,7 @@
                                     </form>
                                 @elseif ($card->status !== 'winner')
                                     <form method="POST" action="{{ route('games.cards.cancel', [$game, $card]) }}" class="inline"
-                                          onsubmit="return confirm('Cancelar a cartela {{ $card->code }}? Ela sairá da contagem da rodada.')">
+                                          data-confirm="Cancelar a cartela {{ $card->code }}? Ela sairá da contagem da rodada.">
                                         @csrf
                                         <button class="rounded-lg bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-200">Cancelar</button>
                                     </form>

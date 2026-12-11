@@ -99,7 +99,7 @@
     </form>
 
     @push('scripts')
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function () {
                 const overlay = document.getElementById('overlay');
                 const labels = {

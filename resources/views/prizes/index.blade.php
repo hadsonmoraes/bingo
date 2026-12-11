@@ -48,7 +48,7 @@
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('games.prizes.edit', [$game, $prize]) }}" class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Editar</a>
                                 @unless ($prize->winner)
-                                    <form method="POST" action="{{ route('games.prizes.destroy', [$game, $prize]) }}" class="inline" onsubmit="return confirm('Excluir este prêmio?')">
+                                    <form method="POST" action="{{ route('games.prizes.destroy', [$game, $prize]) }}" class="inline" data-confirm="Excluir este prêmio?">
                                         @csrf @method('DELETE')
                                         <button class="ml-1 rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Excluir</button>
                                     </form>
@@ -139,7 +139,7 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         window.bingoCardDimensions = @json([5, 5]);
     </script>
     @vite('resources/js/prizes.js')

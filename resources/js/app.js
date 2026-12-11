@@ -27,7 +27,7 @@ function pdfExportRow(item) {
                     ? `<a href="${item.download_url}" class="rounded-lg bg-red-700 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600">⬇ Baixar</a>`
                     : ''}
                 <form method="POST" action="${item.destroy_url}" class="inline"
-                      onsubmit="return confirm('Remover esta exportação${item.file_name ? ' (o arquivo será apagado)' : ''}?')">
+                      data-confirm="Remover esta exportação${item.file_name ? ' (o arquivo será apagado)' : ''}?">
                     <input type="hidden" name="_method" value="DELETE">
                     <input type="hidden" name="_token" value="${document.querySelector('meta[name=csrf-token]').content}">
                     <button class="rounded-lg bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300">Remover</button>
@@ -146,3 +146,29 @@ function updateConnectionStatus() {
 window.addEventListener('online', updateConnectionStatus);
 window.addEventListener('offline', updateConnectionStatus);
 updateConnectionStatus();
+
+document.addEventListener('submit', (event) => {
+    const form = event.target instanceof HTMLFormElement ? event.target : null;
+
+    if (form?.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener('change', (event) => {
+    const field = event.target instanceof HTMLElement ? event.target : null;
+
+    if (field?.matches('[data-submit-on-change]')) {
+        field.closest('form')?.requestSubmit();
+    }
+});
+
+document.addEventListener('click', (event) => {
+    const action = event.target instanceof Element
+        ? event.target.closest('[data-action="print"]')
+        : null;
+
+    if (action) {
+        window.print();
+    }
+});

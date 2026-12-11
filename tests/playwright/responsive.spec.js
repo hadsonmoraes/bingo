@@ -114,6 +114,11 @@ test.describe('Responsive Design Tests', () => {
         await expect(page.locator('label:has(input[name="card_format"][value="75"])')).toBeVisible();
         // Use more specific selector for the create game submit button
         await expect(page.locator('button[type="submit"]:has-text("Criar partida")')).toBeVisible();
+
+        const hasHorizontalOverflow = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        });
+        expect(hasHorizontalOverflow).toBeFalsy();
         
         // Check form fields are not overlapping
         const nameInput = page.locator('input[name="name"]');
@@ -184,6 +189,11 @@ test.describe('Responsive Design Tests', () => {
         // Check table is responsive
         const table = page.locator('table');
         await expect(table).toBeVisible();
+
+        const hasPageHorizontalScroll = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        });
+        expect(hasPageHorizontalScroll).toBeFalsy();
       });
 
       test('Draw page (in-person)', async ({ page }) => {
@@ -371,15 +381,10 @@ test.describe('Responsive Design Tests', () => {
         const table = page.locator('table');
         await expect(table).toBeVisible();
         
-        // Check table doesn't cause page-level horizontal overflow on desktop
-        // On mobile/tablet, table may be horizontally scrollable within its container
-        // Only check for page-level horizontal overflow on desktop (>= 1024px)
-        if (viewport.width >= 1024) {
-          const hasPageHorizontalScroll = await page.evaluate(() => {
-            return document.documentElement.scrollWidth > document.documentElement.clientWidth;
-          });
-          expect(hasPageHorizontalScroll).toBeFalsy();
-        }
+        const hasPageHorizontalScroll = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        });
+        expect(hasPageHorizontalScroll).toBeFalsy();
         
         // Table should be visible
         await expect(table).toBeVisible();
