@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\CardPublicController;
 use App\Http\Controllers\CardTemplateController;
 use App\Http\Controllers\DrawController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GameParticipationController;
 use App\Http\Controllers\GameShareController;
+use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\PdfExportController;
 use App\Http\Controllers\PrizeController;
 use App\Http\Controllers\ProfileController;
@@ -125,6 +128,49 @@ Route::scopeBindings()->group(function () {
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
+});
+
+// Rotas administrativas — apenas administradores
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+
+    // Usuários
+    Route::get('/users', [AdminController::class, 'users'])->name('users.index');
+    Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
+    Route::post('/users/{user}/block', [AdminController::class, 'blockUser'])->name('users.block');
+    Route::post('/users/{user}/unblock', [AdminController::class, 'unblockUser'])->name('users.unblock');
+    Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
+    Route::post('/users/{user}/restore', [AdminController::class, 'restoreUser'])->name('users.restore');
+
+    // Jogos
+    Route::get('/games', [AdminController::class, 'games'])->name('games.index');
+    Route::delete('/games/{game}', [AdminController::class, 'deleteGame'])->name('games.delete');
+    Route::post('/games/{game}/restore', [AdminController::class, 'restoreGame'])->name('games.restore');
+
+    // Lixeira
+    Route::get('/trash', [AdminController::class, 'trash'])->name('trash.index');
+    Route::post('/trash/{type}/{id}/restore', [AdminController::class, 'restoreFromTrash'])->name('trash.restore');
+    Route::delete('/trash/{type}/{id}', [AdminController::class, 'forceDeleteFromTrash'])->name('trash.force-delete');
+});
+
+// Participação online — Bingo Rápido e Bingo com Cadastro
+Route::middleware('auth')->group(function () {
+    // Organizador gerencia participantes
+    Route::get('/games/{game}/participants', [GameParticipationController::class, 'index'])->name('games.participants.index');
+    Route::delete('/games/{game}/participants/{participation}', [GameParticipationController::class, 'destroy'])->name('games.participants.destroy');
+
+    // Participante gera cartela (Bingo com Cadastro)
+    Route::post('/games/{game}/participate', [GameParticipationController::class, 'participate'])->name('games.participate');
+
+    // Área do participante
+    Route::get('/meus-bingos', [ParticipantController::class, 'index'])->name('participant.index');
+    Route::get('/meus-bingos/{game}', [ParticipantController::class, 'show'])->name('participant.show');
+});
+
+// Bingo Rápido — sem autenticação
+Route::prefix('bingo-rapido')->name('bingo-rapido.')->group(function () {
+    Route::get('/{game}/{token}', [GameParticipationController::class, 'showQuick'])->name('show');
+    Route::post('/{game}/{token}/generate', [GameParticipationController::class, 'generateQuickCard'])->name('generate');
 });
 
 require __DIR__.'/auth.php';

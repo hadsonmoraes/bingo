@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GameEvent extends Model
 {
+    use SoftDeletes;
+
     public const TYPE_DRAW_REGISTERED = 'draw_registered';
 
     public const TYPE_DRAW_REVERTED = 'draw_reverted';

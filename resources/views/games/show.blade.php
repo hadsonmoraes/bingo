@@ -42,6 +42,38 @@
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pedras sorteadas</p>
             <p class="mt-1 text-3xl font-black">{{ $game->draws_count }}</p>
         </div>
+
+        @if ($game->isOnline())
+            <div class=\"mt-6 rounded-2xl bg-white p-6 shadow\">
+                <div class=\"flex flex-wrap items-center justify-between gap-3\">
+                    <div>
+                        <h2 class=\"font-bold\">Participação online</h2>
+                        @if ($game->online_participation_type === 'rapido')
+                            <p class=\"mt-1 text-sm text-slate-500\">Bingo Rápido: participante entra apenas com nome.</p>
+                        @elseif ($game->online_participation_type === 'cadastro')
+                            <p class=\"mt-1 text-sm text-slate-500\">Bingo com cadastro: participante entra com conta autenticada.</p>
+                        @else
+                            <p class=\"mt-1 text-sm text-slate-500\">A modalidade ainda não foi definida.</p>
+                        @endif
+                    </div>
+                    @if ($game->online_participation_type === 'rapido')
+                        <a href=\"{{ route('bingo-rapido.show', [$game, $game->public_token]) }}\" target=\"_blank\" rel=\"noopener\"
+                            class=\"rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-400\">
+                            Abrir link de participação
+                        </a>
+                    @elseif ($game->online_participation_type === 'cadastro')
+                        <form method=\"POST\" action=\"{{ route('games.participate', $game) }}\" class=\"flex gap-2\">
+                            @csrf
+                            <input type=\"text\" name=\"name\" value=\"{{ auth()->user()->name }}\" required
+                                class=\"rounded-xl border-slate-300 px-3 py-2 text-sm\" placeholder=\"Seu nome\">
+                            <button type=\"submit\" class=\"rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500\">
+                                Participar deste bingo
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @endif
         <div class="rounded-2xl bg-white p-5 shadow">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cartelas geradas</p>
             <p class="mt-1 text-3xl font-black">{{ $game->cards_count }}</p>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class CardTemplate extends Model
 {
+    use SoftDeletes;
+
     /** Áreas mapeáveis na arte (coordenadas em mm dentro do A4). */
     public const AREA_KEYS = ['header', 'code', 'prizes', 'buyer', 'stub'];
 

@@ -19,6 +19,7 @@ class UpdateGameRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
+            'online_participation_type' => ['nullable', 'in:rapido,cadastro'],
             'organization_name' => ['nullable', 'string', 'max:150'],
             'event_date' => ['nullable', 'date'],
             'card_price' => ['nullable', 'numeric', 'min:0'],

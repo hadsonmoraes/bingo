@@ -21,6 +21,28 @@
                 @enderror
             </div>
 
+            <div class="border-b border-slate-200 pb-5" id="online-participation-options">
+                <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Participação online</p>
+                <p class="mt-1 text-xs text-slate-500">Esta configuração é aplicada ao bingo online.</p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 hover:border-amber-400 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                        <input type="radio" name="online_participation_type" value="rapido" class="sr-only"
+                            {{ old('online_participation_type') === 'rapido' ? 'checked' : '' }}>
+                        <span class="block font-bold text-slate-900">Bingo Rápido</span>
+                        <span class="text-sm text-slate-500">Nome obrigatório, sem cadastro ou e-mail.</span>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 hover:border-emerald-400 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="online_participation_type" value="cadastro" class="sr-only"
+                            {{ old('online_participation_type') === 'cadastro' ? 'checked' : '' }}>
+                        <span class="block font-bold text-slate-900">Bingo com Cadastro</span>
+                        <span class="text-sm text-slate-500">Exige conta autenticada reutilizável.</span>
+                    </label>
+                </div>
+                @error('online_participation_type')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="mt-4">
                 <label for="organization_name" class="block text-sm font-semibold text-slate-700">Instituição
                     responsável</label>

@@ -167,6 +167,10 @@ class CardGenerator
         $game->cards()->whereDoesntHave('blocks')
             ->chunkById(100, function ($cards) use ($prizes, &$updated) {
                 foreach ($cards as $card) {
+                    // Remove versões soft-deleted antes de recriar os blocos
+                    // legados, pois o índice único inclui a linha histórica.
+                    $card->blocks()->withTrashed()->forceDelete();
+
                     $legacyGrid = $card->grid;
 
                     foreach ($prizes as $index => $prize) {

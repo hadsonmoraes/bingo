@@ -63,7 +63,7 @@ class PdfExportController extends Controller
         $this->authorize('destroy', $pdfExport);
 
         $pdfExport->deleteFile();
-        $pdfExport->delete();
+        $pdfExport->forceDelete();
 
         return back()->with('success', 'Exportação de PDF removida.');
     }

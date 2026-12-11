@@ -107,8 +107,8 @@ test.describe('Sistema Multiusuário', () => {
 
     await login(page, OWNER);
     await page.goto(`${BASE_URL}/games/${id}/shares`);
-    page.once('dialog', (d) => d.accept());
     await page.click('button:has-text("Revogar")');
+    await page.locator('.swal2-confirm').click();
     await page.waitForLoadState('networkidle');
 
     await login(page, GUEST);

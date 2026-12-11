@@ -59,7 +59,7 @@ class DrawService
                 throw new DrawException('Não há pedras registradas para desfazer.');
             }
 
-            $last->delete();
+            $last->forceDelete();
 
             $lockedGame->recordEvent(GameEvent::TYPE_DRAW_REVERTED, [
                 'number' => $last->number,

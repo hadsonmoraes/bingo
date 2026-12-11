@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Card extends Model
 {
+    use SoftDeletes;
+
     public const STATUS_AVAILABLE = 'available';
 
     public const STATUS_SOLD = 'sold';
@@ -143,6 +147,22 @@ class Card extends Model
     public function getAccessToken(): string
     {
         return $this->access_token ?? $this->generateAccessToken();
+    }
+
+    public static function generateUniqueCode(Game $game): string
+    {
+        $maxAttempts = 10;
+        for ($i = 0; $i < $maxAttempts; $i++) {
+            $batch = (int) $game->cards()->max('batch') + 1;
+            $sequence = $game->cards()->where('batch', $batch)->count() + 1;
+            $code = sprintf('C-%04d', $sequence);
+
+            if (! $game->cards()->where('code', $code)->exists()) {
+                return $code;
+            }
+        }
+
+        return 'C-'.Str::random(6);
     }
 
     public function game(): BelongsTo

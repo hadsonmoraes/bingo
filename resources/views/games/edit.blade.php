@@ -8,6 +8,18 @@
             class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
     </div>
 
+    @if ($game->isOnline())
+        <div class="border-b border-slate-200 pb-5">
+            <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Participação online</p>
+            <select name="online_participation_type"
+                class="mt-3 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                <option value="rapido" @selected(old('online_participation_type', $game->online_participation_type) === 'rapido')>Bingo Rápido</option>
+                <option value="cadastro" @selected(old('online_participation_type', $game->online_participation_type) === 'cadastro')>Bingo com Cadastro</option>
+            </select>
+            <p class="mt-1 text-xs text-slate-500">Alterações após participantes existentes devem ser confirmadas pelo organizador.</p>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('games.update', $game) }}" enctype="multipart/form-data"
         class="mt-6 max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow">
         @csrf @method('PUT')

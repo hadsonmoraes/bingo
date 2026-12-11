@@ -207,7 +207,7 @@ class WinnerService
         $prize = $winner->prize;
 
         DB::transaction(function () use ($game, $winner, $card, $block, $prize, $reason) {
-            $winner->delete();
+            $winner->forceDelete();
 
             if ($block && $block->status === CardBlock::STATUS_WINNER
                 && ! $game->winners()->where('card_block_id', $block->id)->exists()) {
@@ -271,7 +271,7 @@ class WinnerService
                     continue;
                 }
 
-                $winner->delete();
+                $winner->forceDelete();
 
                 if ($block
                     && $block->status === CardBlock::STATUS_WINNER

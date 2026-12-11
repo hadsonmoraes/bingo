@@ -27,6 +27,12 @@
                 <a href="{{ route('games.index') }}" class="hover:text-amber-300">Partidas</a>
                 <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a>
                 @auth
+                    @if (auth()->user()->isParticipant())
+                        <a href="{{ route('participant.index') }}" class="hover:text-amber-300">Meus Bingos</a>
+                    @endif
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="hover:text-amber-300">Administração</a>
+                    @endif
                     <a href="{{ route('profile.edit') }}" class="hidden max-w-48 truncate text-slate-300 hover:text-amber-300 sm:inline" title="{{ auth()->user()->email }}">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

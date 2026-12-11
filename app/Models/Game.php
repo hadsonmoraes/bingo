@@ -7,11 +7,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Game extends Model
 {
+    use SoftDeletes;
+
     public const STATUS_SETUP = 'setup';
 
     public const STATUS_IN_PROGRESS = 'in_progress';
@@ -69,6 +72,7 @@ class Game extends Model
         'current_prize_id',
         'check_global_card_uniqueness',
         'owner_id',
+        'online_participation_type',
     ];
 
     protected function casts(): array
@@ -144,6 +148,11 @@ class Game extends Model
     public function shareFor(User $user): ?GameShare
     {
         return $this->activeShares()->where('user_id', $user->id)->first();
+    }
+
+    public function participations(): HasMany
+    {
+        return $this->hasMany(GameParticipation::class);
     }
 
     public function scopeAccessibleTo(Builder $query, User $user): void
@@ -273,12 +282,24 @@ class Game extends Model
             return GameRole::OWNER;
         }
 
-        return $this->shareFor($user)?->role;
+        // Check all shares (including revoked) for ownership, but only active for access
+        $share = $this->shares()->where('user_id', $user->id)->first();
+        if ($share && $share->status === GameShare::STATUS_ACTIVE) {
+            return $share->role;
+        }
+
+        return null;
     }
 
     public function canUserAccess(User $user): bool
     {
-        return $this->roleFor($user) !== null;
+        if ($this->isOwner($user)) {
+            return true;
+        }
+
+        $share = $this->shares()->where('user_id', $user->id)->first();
+
+        return $share !== null && $share->status === GameShare::STATUS_ACTIVE;
     }
 
     public function canUserManage(User $user): bool

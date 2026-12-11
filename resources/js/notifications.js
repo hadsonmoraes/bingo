@@ -95,14 +95,24 @@ Object.assign(window, {
 
 document.addEventListener('submit', async (event) => {
     const form = event.target instanceof HTMLFormElement ? event.target : null;
-    if (!form?.dataset.confirm || form.dataset.confirmAccepted === 'true') return;
+    if (!form) return;
+
+    const submitter = event.submitter instanceof HTMLElement
+        ? event.submitter
+        : form.querySelector('[type="submit"]');
+    const confirmText = form.dataset.confirm
+        ?? submitter?.dataset.confirm
+        ?? null;
+
+    if (!confirmText || form.dataset.confirmAccepted === 'true') return;
 
     event.preventDefault();
     const result = await confirmAction({
-        title: form.dataset.confirmTitle || 'Confirma esta ação?',
-        text: form.dataset.confirm,
-        confirmText: form.dataset.confirmButton || 'Confirmar',
-        destructive: form.dataset.confirmDestructive !== 'false',
+        title: form.dataset.confirmTitle ?? submitter?.dataset.confirmTitle ?? 'Confirma esta ação?',
+        text: confirmText,
+        confirmText: form.dataset.confirmButton ?? submitter?.dataset.confirmButton ?? 'Confirmar',
+        cancelText: form.dataset.cancelButton ?? submitter?.dataset.cancelButton ?? 'Cancelar',
+        destructive: (form.dataset.confirmDestructive ?? submitter?.dataset.confirmDestructive ?? 'true') !== 'false',
     });
 
     if (result.isConfirmed) {

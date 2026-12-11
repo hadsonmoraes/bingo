@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,6 +43,13 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $existing = User::withTrashed()->where('email', $this->string('email')->toString())->first();
+        if ($existing?->trashed()) {
+            throw ValidationException::withMessages([
+                'email' => 'Sua conta foi excluída. Entre em contato com o administrador.',
+            ]);
+        }
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
@@ -50,6 +58,23 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+
+        if ($user->isBlocked()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Sua conta está bloqueada. Motivo: '.($user->blocked_reason ?? 'Não informado'),
+            ]);
+        }
+
+        if ($user->trashed()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Sua conta foi excluída. Entre em contato com o administrador.',
+            ]);
+        }
+
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
         RateLimiter::clear($this->throttleKey());
     }
 

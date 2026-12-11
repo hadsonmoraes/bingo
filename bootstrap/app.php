@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\BlockedUserMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -16,8 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(BlockedUserMiddleware::class);
         $middleware->validateCsrfTokens(except: [
             'games/*/card/*/mark',
+            'bingo-rapido/*/*/generate',
+        ]);
+        $middleware->alias([
+            'admin' => AdminMiddleware::class,
+            'blocked' => BlockedUserMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

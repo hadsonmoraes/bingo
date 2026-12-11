@@ -1,0 +1,66 @@
+@extends('layouts.app')
+@section('title', 'Sua Cartela - ' . $game->name)
+
+@section('content')
+    <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto space-y-8">
+            <div class="text-center">
+                <h1 class="text-3xl font-extrabold text-slate-900">{{ $game->name }}</h1>
+                <p class="mt-2 text-slate-600">Participante: <strong>{{ $participation->participant_name }}</strong></p>
+                @if ($participation->card)
+                    <p class="mt-1 text-slate-500">Cartela: <span class="font-mono">{{ $participation->card->code }}</span></p>
+                @endif
+            </div>
+
+            @if ($participation->card)
+                <div class="rounded-2xl bg-white p-6 shadow">
+                    <div class="text-center mb-4">
+                        <p class="text-sm text-slate-500">Sua cartela</p>
+                        <p class="text-xl font-bold font-mono text-amber-600">{{ $participation->card->code }}</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                @if ($game->use_letters)
+                                    <tr class="bg-slate-100">
+                                        @foreach ($game->letters() as $letter)
+                                            <th class="w-1/5 py-2 text-center font-bold text-slate-700">{{ $letter }}</th>
+                                        @endforeach
+                                    </tr>
+                                @endif
+                            </thead>
+                            <tbody>
+                                @foreach ($participation->card->grid as $rowIndex => $row)
+                                    <tr>
+                                        @foreach ($row as $colIndex => $number)
+                                            <td class="w-1/5 py-3 text-center border border-slate-200 {{ $rowIndex === 2 && $colIndex === 2 ? 'bg-amber-50' : '' }}">
+                                                @if ($number !== null)
+                                                    <span class="text-lg font-bold text-slate-900">{{ $number }}</span>
+                                                @else
+                                                    <span class="text-lg font-bold text-amber-500">★</span>
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-6 text-center">
+                        <p class="text-sm text-slate-500">Acompanhe o sorteio pelo link: <a href="{{ route('games.cards.public', [$game, $participation->card->code]) }}" class="text-amber-600 hover:underline" target="_blank">Acompanhar online</a></p>
+                    </div>
+                </div>
+            @else
+                <div class="rounded-2xl bg-amber-50 p-6 text-center border border-amber-200">
+                    <p class="text-amber-800">Sua cartela está sendo gerada. Aguarde um momento e recarregue a página.</p>
+                </div>
+            @endif
+
+            <div class="text-center">
+                <a href="{{ route('games.show', $game) }}" class="text-amber-600 hover:underline">Voltar ao jogo</a>
+            </div>
+        </div>
+    </div>
+@endsection
