@@ -124,10 +124,28 @@ class AdminController extends Controller
             return back()->with('error', 'Não é possível excluir a si mesmo.');
         }
 
+        // MELHORIA-004: Transfere propriedade dos jogos para o admin que executa a exclusão
+        $gamesCount = $user->games()->count();
+        if ($gamesCount > 0) {
+            $user->games()->update(['owner_id' => $request->user()->id]);
+
+            // Registra a transferência no log de auditoria
+            $this->audit($request, 'transfer_ownership', 'User', $user->id, [
+                'games_transferred' => $gamesCount,
+                'new_owner_id' => $request->user()->id,
+                'new_owner_name' => $request->user()->name,
+            ]);
+        }
+
         $user->delete();
         $this->audit($request, 'soft_delete', 'User', $user->id);
 
-        return back()->with('success', 'Usuário excluído com sucesso.');
+        $message = 'Usuário excluído com sucesso.';
+        if ($gamesCount > 0) {
+            $message .= " {$gamesCount} jogo(s) transferido(s) para sua propriedade.";
+        }
+
+        return back()->with('success', $message);
     }
 
     public function restoreUser(Request $request, $id)

@@ -169,13 +169,32 @@ class WinnerService
 
     private function createWinner(Game $game, Card $card, ?CardBlock $block, Prize $prize, string $winnerName): Winner
     {
-        $winner = $game->winners()->create([
-            'prize_id' => $prize->id,
-            'card_id' => $card->id,
-            'card_block_id' => $block?->id,
-            'winner_name' => $winnerName,
-            'validated_at' => now(),
-        ]);
+        // MELHORIA-005: Se existe winner soft deleted para esta cartela/prêmio, restaura ao invés de criar novo
+        $existingWinner = $game->winners()
+            ->withTrashed()
+            ->where('prize_id', $prize->id)
+            ->where('card_id', $card->id)
+            ->first();
+
+        if ($existingWinner && $existingWinner->trashed()) {
+            // Restaura o winner soft deleted
+            $existingWinner->restore();
+            $existingWinner->update([
+                'card_block_id' => $block?->id,
+                'winner_name' => $winnerName,
+                'validated_at' => now(),
+            ]);
+            $winner = $existingWinner;
+        } else {
+            // Cria novo winner
+            $winner = $game->winners()->create([
+                'prize_id' => $prize->id,
+                'card_id' => $card->id,
+                'card_block_id' => $block?->id,
+                'winner_name' => $winnerName,
+                'validated_at' => now(),
+            ]);
+        }
 
         if ($block?->exists && $block->status !== CardBlock::STATUS_WINNER) {
             $block->update(['status' => CardBlock::STATUS_WINNER]);
@@ -207,7 +226,8 @@ class WinnerService
         $prize = $winner->prize;
 
         DB::transaction(function () use ($game, $winner, $card, $block, $prize, $reason) {
-            $winner->forceDelete();
+            // MELHORIA-005: Usa soft delete em vez de force delete para preservar auditoria
+            $winner->delete();
 
             if ($block && $block->status === CardBlock::STATUS_WINNER
                 && ! $game->winners()->where('card_block_id', $block->id)->exists()) {
@@ -271,7 +291,8 @@ class WinnerService
                     continue;
                 }
 
-                $winner->forceDelete();
+                // MELHORIA-005: Usa soft delete em vez de force delete para preservar auditoria
+                $winner->delete();
 
                 if ($block
                     && $block->status === CardBlock::STATUS_WINNER

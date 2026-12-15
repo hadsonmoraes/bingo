@@ -50,6 +50,74 @@ class GameParticipationController extends Controller
         return back()->with('success', 'Participação removida.');
     }
 
+    /**
+     * MELHORIA-002: Aprova uma participação pendente e gera a cartela.
+     */
+    public function approve(Game $game, GameParticipation $participation)
+    {
+        if ($participation->game_id !== $game->id) {
+            abort(404, 'Participação não encontrada neste jogo.');
+        }
+
+        $this->authorize('manageParticipants', $game);
+
+        if ($participation->status !== 'pending') {
+            return back()->with('error', 'Esta participação não está pendente de aprovação.');
+        }
+
+        $participation->update(['status' => 'active']);
+        $this->generateCardForParticipation($game, $participation);
+
+        return back()->with('success', 'Participação aprovada! Cartela gerada para '.$participation->participant_name.'.');
+    }
+
+    /**
+     * MELHORIA-002: Rejeita uma participação pendente.
+     */
+    public function reject(Game $game, GameParticipation $participation)
+    {
+        if ($participation->game_id !== $game->id) {
+            abort(404, 'Participação não encontrada neste jogo.');
+        }
+
+        $this->authorize('manageParticipants', $game);
+
+        if ($participation->status !== 'pending') {
+            return back()->with('error', 'Esta participação não está pendente de aprovação.');
+        }
+
+        $participation->update([
+            'status' => 'rejected',
+            'removal_reason' => 'Rejeitado pelo organizador',
+        ]);
+
+        return back()->with('success', 'Participação rejeitada.');
+    }
+
+    /**
+     * MELHORIA-003: Fecha as inscrições para o jogo.
+     */
+    public function closeRegistration(Game $game)
+    {
+        $this->authorize('manageParticipants', $game);
+
+        $game->closeRegistration();
+
+        return back()->with('success', 'Inscrições encerradas com sucesso.');
+    }
+
+    /**
+     * MELHORIA-003: Reabre as inscrições para o jogo.
+     */
+    public function openRegistration(Game $game)
+    {
+        $this->authorize('manageParticipants', $game);
+
+        $game->openRegistration();
+
+        return back()->with('success', 'Inscrições reabertas com sucesso.');
+    }
+
     public function participate(Request $request, Game $game)
     {
         $request->validate([
@@ -59,6 +127,11 @@ class GameParticipationController extends Controller
         // BUG-005: Valida se o jogo já foi finalizado
         if ($game->status === Game::STATUS_FINISHED) {
             return back()->with('error', 'Este jogo já foi encerrado.');
+        }
+
+        // MELHORIA-003: Valida se as inscrições estão abertas
+        if (! $game->isRegistrationOpen()) {
+            return back()->with('error', 'As inscrições para este jogo estão encerradas.');
         }
 
         if ($game->online_participation_type !== 'cadastro') {
@@ -76,19 +149,28 @@ class GameParticipationController extends Controller
             return back()->with('error', 'Você já está participando deste bingo.');
         }
 
+        // MELHORIA-002: Define status baseado na necessidade de aprovação
+        $status = $game->requiresApproval() ? 'pending' : 'active';
+
         $participation = $game->participations()->create([
             'user_id' => $user->id,
             'participant_name' => $request->name,
             'participant_email' => $user->email,
             'participation_token' => Str::random(64),
             'participation_type' => 'cadastro',
-            'status' => 'active',
+            'status' => $status,
             'joined_at' => now(),
         ]);
 
-        $this->generateCardForParticipation($game, $participation);
+        // MELHORIA-002: Só gera cartela se não precisar de aprovação
+        if ($status === 'active') {
+            $this->generateCardForParticipation($game, $participation);
+            $message = 'Participação confirmada! Sua cartela foi gerada.';
+        } else {
+            $message = 'Participação registrada! Aguarde a aprovação do organizador para receber sua cartela.';
+        }
 
-        return redirect()->route('games.show', $game)->with('success', 'Participação confirmada! Sua cartela foi gerada.');
+        return redirect()->route('games.show', $game)->with('success', $message);
     }
 
     public function showQuick(Game $game, string $token)
@@ -126,6 +208,11 @@ class GameParticipationController extends Controller
             return back()->with('error', 'Este jogo já foi encerrado.');
         }
 
+        // MELHORIA-003: Valida se as inscrições estão abertas
+        if (! $game->isRegistrationOpen()) {
+            return back()->with('error', 'As inscrições para este jogo estão encerradas.');
+        }
+
         if ($game->online_participation_type !== 'rapido') {
             return back()->with('error', 'Este jogo não permite participação rápida.');
         }
@@ -153,7 +240,6 @@ class GameParticipationController extends Controller
         if ($participation) {
             $participation->update([
                 'participant_name' => $request->name,
-                'status' => 'active',
                 'joined_at' => now(),
             ]);
         } else {
@@ -161,16 +247,23 @@ class GameParticipationController extends Controller
                 $participationToken = Str::random(64);
             } while (GameParticipation::where('participation_token', $participationToken)->exists());
 
+            // MELHORIA-002: Define status baseado na necessidade de aprovação
+            $status = $game->requiresApproval() ? 'pending' : 'active';
+
             $participation = $game->participations()->create([
                 'participant_name' => $request->name,
                 'participation_token' => $participationToken,
                 'participation_type' => 'rapido',
-                'status' => 'active',
+                'status' => $status,
                 'joined_at' => now(),
             ]);
         }
 
-        $this->generateCardForParticipation($game, $participation);
+        // MELHORIA-002: Só gera cartela se não precisar de aprovação
+        if ($participation->status === 'active') {
+            $this->generateCardForParticipation($game, $participation);
+        }
+
         $request->session()->put($sessionKey, $participation->id);
 
         return view('games.participants.quick-show', [
@@ -192,7 +285,7 @@ class GameParticipationController extends Controller
             $card = $generator->createCard(
                 game: $game,
                 batch: $batch,
-                nextId: null,
+                nextSequence: null,
                 blocksCount: 1
             );
 

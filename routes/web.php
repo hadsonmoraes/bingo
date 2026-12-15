@@ -160,6 +160,14 @@ Route::scopeBindings()->middleware('auth')->group(function () {
     Route::get('/games/{game}/participants', [GameParticipationController::class, 'index'])->name('games.participants.index');
     Route::delete('/games/{game}/participants/{participation}', [GameParticipationController::class, 'destroy'])->name('games.participants.destroy');
 
+    // MELHORIA-002: Aprovar/rejeitar participações
+    Route::post('/games/{game}/participants/{participation}/approve', [GameParticipationController::class, 'approve'])->name('games.participants.approve');
+    Route::post('/games/{game}/participants/{participation}/reject', [GameParticipationController::class, 'reject'])->name('games.participants.reject');
+
+    // MELHORIA-003: Fechar/reabrir inscrições
+    Route::post('/games/{game}/registration/close', [GameParticipationController::class, 'closeRegistration'])->name('games.registration.close');
+    Route::post('/games/{game}/registration/open', [GameParticipationController::class, 'openRegistration'])->name('games.registration.open');
+
     // Participante gera cartela (Bingo com Cadastro)
     Route::post('/games/{game}/participate', [GameParticipationController::class, 'participate'])->name('games.participate');
 

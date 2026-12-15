@@ -42,9 +42,8 @@ class CardGenerator
     ): Collection {
         $existingSignatures = $this->existingSignatures($game);
 
-        // Busca o último ID uma vez para gerar códigos em memória,
-        // evitando uma consulta por cartela no banco (N+1).
-        $nextId = (int) ($game->cards()->orderByDesc('id')->value('id') ?? 0);
+        // BUG-009: Usa sequência por jogo, começando em 1 (não usa ID global)
+        $nextSequence = $this->getNextSequence($game);
 
         $cards = [];
         $processed = 0;
@@ -52,7 +51,7 @@ class CardGenerator
 
         for ($i = 0; $i < $quantity; $i++) {
             try {
-                $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextId++, $blocksCount);
+                $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextSequence++, $blocksCount);
                 $processed++;
             } catch (\Throwable $e) {
                 $failed++;
@@ -75,6 +74,27 @@ class CardGenerator
     }
 
     /**
+     * BUG-009: Obtém a próxima sequência de código para o jogo.
+     * Começa em 1 para jogos sem cartelas, incrementa sequencialmente.
+     */
+    private function getNextSequence(Game $game): int
+    {
+        $lastCard = $game->cards()->orderByDesc('id')->first();
+
+        if (! $lastCard) {
+            return 1;
+        }
+
+        // Extrai o número do código (formato C-XXXX)
+        if (preg_match('/^C-(\d+)$/', $lastCard->code, $matches)) {
+            return ((int) $matches[1]) + 1;
+        }
+
+        // Se o código não segue o padrão, conta as cartelas e soma 1
+        return $game->cards()->count() + 1;
+    }
+
+    /**
      * Gera uma nova cartela para a partida e retorna o model persistido.
      * Sem blocksCount, preserva o formato legado de um bloco por prêmio.
      * Ao informar a quantidade, cada bloco criado compartilha todos os
@@ -82,15 +102,15 @@ class CardGenerator
      * Os números são gerados aleatoriamente apenas no momento da criação
      * da cartela — nunca durante o sorteio das pedras.
      *
-     * @param  int|null  $nextId  próximo ID sequencial para gerar o código (evita N+1 no banco)
+     * @param  int|null  $nextSequence  próxima sequência para gerar o código (evita N+1 no banco)
      * @param  int|null  $blocksCount  quantidade de blocos compartilhados por cartela
      */
-    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null, ?int $nextId = null, ?int $blocksCount = null): Card
+    public function createCard(Game $game, int $batch = 1, ?Collection $existingSignatures = null, ?int $nextSequence = null, ?int $blocksCount = null): Card
     {
         // Sem lote prévio, carrega as combinações existentes do evento.
         $existingSignatures ??= $this->existingSignatures($game);
 
-        return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextId, $blocksCount) {
+        return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextSequence, $blocksCount) {
             $prizes = $game->prizes()->orderBy('sort_order')->orderBy('id')->get();
             $sharePrizes = $blocksCount !== null;
             $blocksCount ??= max(1, $prizes->count());
@@ -117,8 +137,9 @@ class CardGenerator
                 }
             }
 
-            $code = $nextId !== null
-                ? 'C-'.str_pad((string) $nextId, 4, '0', STR_PAD_LEFT)
+            // BUG-009: Usa sequência por jogo ou gera código único
+            $code = $nextSequence !== null
+                ? 'C-'.str_pad((string) $nextSequence, 4, '0', STR_PAD_LEFT)
                 : $this->nextCode($game);
 
             $card = $game->cards()->create([
@@ -314,15 +335,14 @@ class CardGenerator
         return $grid;
     }
 
+    /**
+     * BUG-009: Gera código único baseado na sequência do jogo (não ID global).
+     * Começa em C-0001 e incrementa sequencialmente por jogo.
+     */
     private function nextCode(Game $game): string
     {
-        $last = (int) ($game->cards()->orderByDesc('id')->value('id') ?? 0);
+        $sequence = $this->getNextSequence($game);
 
-        do {
-            $last++;
-            $code = 'C-'.str_pad((string) $last, 4, '0', STR_PAD_LEFT);
-        } while ($game->cards()->where('code', $code)->exists());
-
-        return $code;
+        return 'C-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 }

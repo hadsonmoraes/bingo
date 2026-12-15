@@ -59,7 +59,8 @@ class DrawService
                 throw new DrawException('Não há pedras registradas para desfazer.');
             }
 
-            $last->forceDelete();
+            // MELHORIA-005: Usa soft delete em vez de force delete para preservar auditoria
+            $last->delete();
 
             $lockedGame->recordEvent(GameEvent::TYPE_DRAW_REVERTED, [
                 'number' => $last->number,

@@ -55,6 +55,8 @@ class Game extends Model
     protected $attributes = [
         'mode' => self::MODE_IN_PERSON,
         'visibility' => self::VISIBILITY_PRIVATE, // BUG-008: Padrão privado
+        'requires_approval' => false, // MELHORIA-002: Aprovação não obrigatória por padrão
+        'registration_closed' => false, // MELHORIA-003: Inscrições abertas por padrão
     ];
 
     public const PRIZE_ORDER_DIRECTIONS = [
@@ -86,6 +88,9 @@ class Game extends Model
         'owner_id',
         'online_participation_type',
         'visibility', // BUG-008: Visibilidade do jogo
+        'requires_approval', // MELHORIA-002: Aprovação manual opcional
+        'registration_closed', // MELHORIA-003: Fechamento independente
+        'registration_closed_at', // MELHORIA-003: Data de fechamento
     ];
 
     protected function casts(): array
@@ -101,6 +106,9 @@ class Game extends Model
             'na_boa_threshold' => 'integer',
             'current_prize_id' => 'integer',
             'check_global_card_uniqueness' => 'boolean',
+            'requires_approval' => 'boolean', // MELHORIA-002
+            'registration_closed' => 'boolean', // MELHORIA-003
+            'registration_closed_at' => 'datetime', // MELHORIA-003
         ];
     }
 
@@ -233,6 +241,54 @@ class Game extends Model
         return array_key_exists($this->stub_code_type, self::STUB_CODE_TYPES)
             ? $this->stub_code_type
             : 'barcode';
+    }
+
+    /**
+     * MELHORIA-003: Verifica se as inscrições estão abertas.
+     * Considera o status do jogo e o fechamento manual de inscrições.
+     */
+    public function isRegistrationOpen(): bool
+    {
+        if ($this->registration_closed) {
+            return false;
+        }
+
+        // Se o jogo já foi finalizado, inscrições estão fechadas
+        if ($this->status === self::STATUS_FINISHED) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * MELHORIA-002: Verifica se a participação requer aprovação.
+     */
+    public function requiresApproval(): bool
+    {
+        return $this->requires_approval;
+    }
+
+    /**
+     * MELHORIA-002: Fecha as inscrições manualmente.
+     */
+    public function closeRegistration(): void
+    {
+        $this->update([
+            'registration_closed' => true,
+            'registration_closed_at' => now(),
+        ]);
+    }
+
+    /**
+     * MELHORIA-003: Reabre as inscrições manualmente.
+     */
+    public function openRegistration(): void
+    {
+        $this->update([
+            'registration_closed' => false,
+            'registration_closed_at' => null,
+        ]);
     }
 
     /**

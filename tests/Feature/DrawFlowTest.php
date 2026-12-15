@@ -137,7 +137,8 @@ class DrawFlowTest extends TestCase
         $this->postJson("/games/{$this->game->id}/draws/undo", ['reason' => 'pedra identificada incorretamente'])
             ->assertOk();
 
-        $this->assertDatabaseCount('draws', 0);
+        // MELHORIA-005: Draw agora usa soft delete - 1 registro soft deleted
+        $this->assertSoftDeleted($this->game->draws()->withTrashed()->where('number', 5)->first());
         $this->assertDatabaseHas('game_events', [
             'type' => 'draw_reverted',
             'data' => json_encode(['number' => 5, 'letter' => 'B', 'sequence' => 1, 'reason' => 'pedra identificada incorretamente']),
@@ -155,9 +156,9 @@ class DrawFlowTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message', 'Registro da pedra 23 desfeito.');
 
-        // A primeira pedra permanece; a última foi removida
+        // A primeira pedra permanece; a última foi soft deleted (MELHORIA-005)
         $this->assertDatabaseHas('draws', ['number' => 5]);
-        $this->assertDatabaseMissing('draws', ['number' => 23]);
+        $this->assertSoftDeleted($this->game->draws()->withTrashed()->where('number', 23)->first());
 
         $state = $this->getJson("/games/{$this->game->id}/state")->json();
         $this->assertSame($state['last']['number'] === 23, false);
@@ -188,15 +189,10 @@ class DrawFlowTest extends TestCase
             'reason' => 'Pedra registrada incorretamente',
         ])->assertOk();
 
-        $this->assertDatabaseMissing('draws', [
-            'game_id' => $this->game->id,
-            'number' => $lastWinningNumber,
-        ]);
-        $this->assertDatabaseMissing('winners', [
-            'game_id' => $this->game->id,
-            'prize_id' => $prize->id,
-            'card_id' => $this->card->id,
-        ]);
+        // MELHORIA-005: Draw agora usa soft delete, não é removido fisicamente
+        $this->assertSoftDeleted($this->game->draws()->withTrashed()->where('number', $lastWinningNumber)->first());
+        // MELHORIA-005: Winner agora usa soft delete
+        $this->assertSoftDeleted($this->game->winners()->withTrashed()->where('card_id', $this->card->id)->first());
         $this->assertDatabaseHas('game_events', [
             'game_id' => $this->game->id,
             'type' => 'winner_reverted',
@@ -363,8 +359,10 @@ class DrawFlowTest extends TestCase
             'reason' => 'cartela não foi vendida',
         ])->assertOk();
 
-        // Ganhador removido; cartela e bloco voltam ao jogo; prêmio livre
-        $this->assertDatabaseCount('winners', 0);
+        // MELHORIA-005: Winner agora usa soft delete, não é removido fisicamente
+        // Verifica que o winner foi soft deleted (não aparece em queries normais)
+        $this->assertDatabaseCount('winners', 1);
+        $this->assertSoftDeleted($this->game->winners()->withTrashed()->first());
         $this->assertSame(Card::STATUS_IN_PLAY, $this->card->refresh()->status);
         $this->assertSame(CardBlock::STATUS_ACTIVE, $block->refresh()->status);
         $this->assertDatabaseHas('game_events', [
