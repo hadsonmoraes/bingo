@@ -32,6 +32,17 @@ class Game extends Model
         self::MODE_ONLINE => 'Bingo Online',
     ];
 
+    // BUG-008: Visibilidade do jogo
+    public const VISIBILITY_PRIVATE = 'private';
+    public const VISIBILITY_PUBLIC = 'public';
+    public const VISIBILITY_APPROVAL = 'approval';
+
+    public const VISIBILITIES = [
+        self::VISIBILITY_PRIVATE => 'Privado (apenas link direto)',
+        self::VISIBILITY_PUBLIC => 'Público (listado na vitrine)',
+        self::VISIBILITY_APPROVAL => 'Público com aprovação',
+    ];
+
     public const LETTERS = ['B', 'I', 'N', 'G', 'O'];
 
     /** Código impresso no canhoto destacável das cartelas. */
@@ -43,6 +54,7 @@ class Game extends Model
 
     protected $attributes = [
         'mode' => self::MODE_IN_PERSON,
+        'visibility' => self::VISIBILITY_PRIVATE, // BUG-008: Padrão privado
     ];
 
     public const PRIZE_ORDER_DIRECTIONS = [
@@ -73,6 +85,7 @@ class Game extends Model
         'check_global_card_uniqueness',
         'owner_id',
         'online_participation_type',
+        'visibility', // BUG-008: Visibilidade do jogo
     ];
 
     protected function casts(): array

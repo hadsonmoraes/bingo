@@ -10,15 +10,16 @@ export function setupPatternEditor(select, block, input, grid, rows, cols) {
         cell.dataset.selected = String(selected);
         cell.setAttribute('aria-pressed', String(selected));
 
+        // BUG-010: Aumentado de h-10 w-10 (40px) para h-11 w-11 (44px) para melhorar toque no mobile
         if (isFreeSpace) {
-            cell.className = 'h-10 w-10 rounded-lg border-2 border-amber-400 bg-amber-100 text-amber-700 cursor-default flex items-center justify-center';
+            cell.className = 'h-11 w-11 rounded-lg border-2 border-amber-400 bg-amber-100 text-amber-700 cursor-default flex items-center justify-center';
             cell.innerHTML = '<span aria-hidden="true" class="text-lg">★</span>';
             return;
         }
 
         cell.className = selected
-            ? 'h-10 w-10 rounded-lg border-2 border-amber-500 bg-amber-400 text-slate-950 cursor-pointer flex items-center justify-center transition'
-            : 'h-10 w-10 rounded-lg border border-slate-300 bg-white text-slate-300 cursor-pointer flex items-center justify-center transition hover:border-amber-400 hover:bg-amber-50';
+            ? 'h-11 w-11 rounded-lg border-2 border-amber-500 bg-amber-400 text-slate-950 cursor-pointer flex items-center justify-center transition'
+            : 'h-11 w-11 rounded-lg border border-slate-300 bg-white text-slate-300 cursor-pointer flex items-center justify-center transition hover:border-amber-400 hover:bg-amber-50';
         cell.innerHTML = selected
             ? '<span aria-hidden="true" class="text-lg font-black">✓</span>'
             : '<span aria-hidden="true"></span>';

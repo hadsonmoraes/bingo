@@ -24,6 +24,9 @@ class CardPublicController extends Controller
 
     public function show(Game $game, string $code): View
     {
+        // BUG-008: Visibilidade controla apenas listagem pública futura
+        // Acesso direto via link/token sempre permitido (design atual)
+
         $card = $this->findCardOrFail($game, $code);
 
         return view('cards.public', [
@@ -39,6 +42,7 @@ class CardPublicController extends Controller
      */
     public function state(Game $game, string $code): JsonResponse
     {
+        // BUG-008: Visibilidade controla apenas listagem pública futura
         $card = $this->findCardOrFail($game, $code);
 
         return response()->json($this->cardState($game, $card));
@@ -77,6 +81,8 @@ class CardPublicController extends Controller
      */
     public function toggleMark(Request $request, Game $game, string $code): JsonResponse
     {
+        // BUG-008: Visibilidade controla apenas listagem pública futura
+
         $validated = $request->validate([
             'block_position' => ['required', 'integer', 'min:1'],
             'number' => ['required', 'integer', 'min:1'],

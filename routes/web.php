@@ -44,7 +44,8 @@ Route::scopeBindings()->group(function () {
     Route::get('/games/{game}/screen', [GameController::class, 'screen'])->name('games.screen');
     Route::get('/games/{game}/card/{code}', [CardPublicController::class, 'show'])->name('games.cards.public');
     Route::get('/games/{game}/card/{code}/state', [CardPublicController::class, 'state'])->name('games.cards.public.state')->middleware('throttle:60,1');
-    Route::post('/games/{game}/card/{code}/mark', [CardPublicController::class, 'toggleMark'])->name('games.cards.toggleMark');
+    // BUG-004: Rate limit adicionado (CSRF é validado via header X-CSRF-TOKEN no fetch)
+    Route::post('/games/{game}/card/{code}/mark', [CardPublicController::class, 'toggleMark'])->name('games.cards.toggleMark')->middleware('throttle:60,1');
 
     // Painel — exige autenticação
     Route::middleware('auth')->group(function () {
@@ -153,8 +154,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/trash/{type}/{id}', [AdminController::class, 'forceDeleteFromTrash'])->name('trash.force-delete');
 });
 
-// Participação online — Bingo Rápido e Bingo com Cadastro
-Route::middleware('auth')->group(function () {
+// BUG-013: Participação online com scopeBindings para validar relacionamento game/participation
+Route::scopeBindings()->middleware('auth')->group(function () {
     // Organizador gerencia participantes
     Route::get('/games/{game}/participants', [GameParticipationController::class, 'index'])->name('games.participants.index');
     Route::delete('/games/{game}/participants/{participation}', [GameParticipationController::class, 'destroy'])->name('games.participants.destroy');
@@ -167,8 +168,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/meus-bingos/{game}', [ParticipantController::class, 'show'])->name('participant.show');
 });
 
-// Bingo Rápido — sem autenticação
-Route::prefix('bingo-rapido')->name('bingo-rapido.')->group(function () {
+// Bingo Rápido — sem autenticação (BUG-004: rate limit adicionado)
+Route::prefix('bingo-rapido')->name('bingo-rapido.')->middleware('throttle:60,1')->group(function () {
     Route::get('/{game}/{token}', [GameParticipationController::class, 'showQuick'])->name('show');
     Route::post('/{game}/{token}/generate', [GameParticipationController::class, 'generateQuickCard'])->name('generate');
 });

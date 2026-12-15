@@ -29,6 +29,11 @@ class GameParticipationController extends Controller
 
     public function destroy(Game $game, GameParticipation $participation)
     {
+        // BUG-001: Valida que a participação pertence ao jogo informado
+        if ($participation->game_id !== $game->id) {
+            abort(404, 'Participação não encontrada neste jogo.');
+        }
+
         $this->authorize('manageParticipants', $game);
 
         $participation->update([
@@ -50,6 +55,11 @@ class GameParticipationController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:150'],
         ]);
+
+        // BUG-005: Valida se o jogo já foi finalizado
+        if ($game->status === Game::STATUS_FINISHED) {
+            return back()->with('error', 'Este jogo já foi encerrado.');
+        }
 
         if ($game->online_participation_type !== 'cadastro') {
             return back()->with('error', 'Este jogo não permite participação com cadastro.');
@@ -111,6 +121,11 @@ class GameParticipationController extends Controller
 
     public function generateQuickCard(Request $request, Game $game, string $token)
     {
+        // BUG-005: Valida se o jogo já foi finalizado
+        if ($game->status === Game::STATUS_FINISHED) {
+            return back()->with('error', 'Este jogo já foi encerrado.');
+        }
+
         if ($game->online_participation_type !== 'rapido') {
             return back()->with('error', 'Este jogo não permite participação rápida.');
         }
@@ -166,12 +181,23 @@ class GameParticipationController extends Controller
 
     private function generateCardForParticipation(Game $game, GameParticipation $participation)
     {
-        $card = DB::transaction(function () use ($game, $participation) {
-            $card = $game->cards()->create([
-                'code' => Card::generateUniqueCode($game),
-                'grid' => $this->generateCardGrid($game),
-                'status' => Card::STATUS_IN_PLAY,
-            ]);
+        // BUG-002/007: Usa CardGenerator para criar cartela com grid válido e blocos
+        $generator = app(\App\Services\CardGenerator::class);
+
+        $card = DB::transaction(function () use ($game, $participation, $generator) {
+            // Determina o batch atual
+            $batch = ($game->cards()->max('batch') ?? 0) + 1;
+
+            // Usa createCard do CardGenerator que cria grid correto, blocos e snapshot
+            $card = $generator->createCard(
+                game: $game,
+                batch: $batch,
+                nextId: null,
+                blocksCount: 1
+            );
+
+            // Marca a cartela como em jogo
+            $card->update(['status' => Card::STATUS_IN_PLAY]);
 
             $participation->update(['card_id' => $card->id]);
 
@@ -179,18 +205,5 @@ class GameParticipationController extends Controller
         });
 
         return $card;
-    }
-
-    private function generateCardGrid(Game $game): array
-    {
-        $total = $game->totalNumbers();
-        $numbers = range($game->number_min, $game->number_max);
-        shuffle($numbers);
-        $numbers = array_slice($numbers, 0, 25);
-
-        $grid = array_chunk($numbers, 5);
-        $grid[2][2] = null; // Free space
-
-        return $grid;
     }
 }

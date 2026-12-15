@@ -19,9 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
         $middleware->append(BlockedUserMiddleware::class);
+        // BUG-004: Removidas exceções CSRF - agora validadas via header X-CSRF-TOKEN
         $middleware->validateCsrfTokens(except: [
-            'games/*/card/*/mark',
-            'bingo-rapido/*/*/generate',
+            // Nenhuma exceção - todas as rotas POST/PUT/DELETE exigem CSRF válido
         ]);
         $middleware->alias([
             'admin' => AdminMiddleware::class,

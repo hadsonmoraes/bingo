@@ -48,7 +48,8 @@
     </main>
 
     @stack('scripts')
-    <script>
+    {{-- BUG-003: Nonce adicionado para permitir execução sob CSP --}}
+    <script nonce="{{ Vite::cspNonce() }}">
         document.addEventListener('DOMContentLoaded', () => {
             @if (session('success'))
                 window.notifySuccess(@js(session('success')));
