@@ -15,7 +15,7 @@
             <span id="status-badge" class="rounded-full bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700" aria-live="polite" aria-atomic="true" aria-label="Status do sorteio">Preparação</span>
             <button id="sound-toggle" type="button" aria-label="Ativar ou desativar sons da tela"
                 class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500" aria-pressed="false">🔊</button>
-            <a href="{{ route('games.screen', $game) }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500">Tela pública ↗</a>
+            <a href="{{ $game->screenUrl() }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500">Tela pública ↗</a>
             <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500">Voltar</a>
         </div>
     </header>

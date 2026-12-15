@@ -8,21 +8,40 @@
             class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
     </div>
 
-    @if ($game->isOnline())
-        <div class="border-b border-slate-200 pb-5">
-            <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Participação online</p>
-            <select name="online_participation_type"
-                class="mt-3 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
-                <option value="rapido" @selected(old('online_participation_type', $game->online_participation_type) === 'rapido')>Bingo Rápido</option>
-                <option value="cadastro" @selected(old('online_participation_type', $game->online_participation_type) === 'cadastro')>Bingo com Cadastro</option>
-            </select>
-            <p class="mt-1 text-xs text-slate-500">Alterações após participantes existentes devem ser confirmadas pelo organizador.</p>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('games.update', $game) }}" enctype="multipart/form-data"
         class="mt-6 max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow">
         @csrf @method('PUT')
+
+        @if ($game->isOnline())
+            <div class="border-b border-slate-200 pb-5">
+                <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Participação online</p>
+                <select name="online_participation_type"
+                    class="mt-3 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                    <option value="rapido" @selected(old('online_participation_type', $game->online_participation_type) === 'rapido')>Bingo Rápido</option>
+                    <option value="cadastro" @selected(old('online_participation_type', $game->online_participation_type) === 'cadastro')>Bingo com Cadastro</option>
+                </select>
+                <p class="mt-1 text-xs text-slate-500">Alterações após participantes existentes devem ser confirmadas pelo organizador.</p>
+            </div>
+        @endif
+
+        <div class="border-b border-slate-200 pb-5">
+            <label for="visibility" class="block text-sm font-semibold text-slate-700">Visibilidade do evento</label>
+            <select id="visibility" name="visibility" class="mt-1 h-11 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                @foreach (\App\Models\Game::VISIBILITIES as $value => $label)
+                    <option value="{{ $value }}" @selected(old('visibility', $game->visibility) === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-slate-500">Privado exige token nas telas públicas. Público com aprovação também exige aprovação das participações.</p>
+            @error('visibility')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+
+            <label class="mt-4 flex items-start gap-3">
+                <input type="checkbox" name="requires_approval" value="1" class="mt-1 rounded border-slate-300 text-amber-600 focus:ring-amber-500" @checked(old('requires_approval', $game->requires_approval))>
+                <span>
+                    <span class="block text-sm font-semibold text-slate-700">Exigir aprovação manual das participações</span>
+                    <span class="mt-1 block text-xs text-slate-500">A cartela só será gerada depois que o organizador aprovar o participante.</span>
+                </span>
+            </label>
+        </div>
 
         {{-- ── Identidade do evento ─────────────────────────────── --}}
         <div class="border-b border-slate-200 pb-5">

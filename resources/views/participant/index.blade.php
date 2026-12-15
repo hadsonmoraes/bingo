@@ -37,7 +37,7 @@
                             @elseif ($participation->status === 'removed')
                                 <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Removido</span>
                             @else
-                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">{{ $participation->status }}</span>
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">{{ $participation->statusLabel() }}</span>
                             @endif
                         </td>
                         <td class="px-4 py-3">

@@ -68,4 +68,13 @@ class AuthAccessTest extends TestCase
         $this->get(route('games.index'))->assertStatus(200);
         $this->get(route('games.show', $this->game))->assertStatus(200);
     }
+
+    public function test_invalidated_session_redirects_protected_routes_to_login(): void
+    {
+        $this->actingAs($this->owner);
+        auth()->logout();
+        session()->invalidate();
+
+        $this->get(route('games.index'))->assertRedirect(route('login'));
+    }
 }

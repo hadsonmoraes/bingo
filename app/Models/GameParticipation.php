@@ -10,6 +10,24 @@ class GameParticipation extends Model
 {
     use SoftDeletes;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_REMOVED = 'removed';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_LABELS = [
+        self::STATUS_PENDING => 'Pendente de aprovação',
+        self::STATUS_ACTIVE => 'Ativo',
+        self::STATUS_REMOVED => 'Removido',
+        self::STATUS_REJECTED => 'Rejeitado',
+        self::STATUS_COMPLETED => 'Concluído',
+    ];
+
     protected $fillable = [
         'game_id',
         'user_id',
@@ -31,6 +49,11 @@ class GameParticipation extends Model
             'joined_at' => 'datetime',
             'removed_at' => 'datetime',
         ];
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
     }
 
     public function game(): BelongsTo

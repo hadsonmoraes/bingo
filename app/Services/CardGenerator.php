@@ -42,16 +42,13 @@ class CardGenerator
     ): Collection {
         $existingSignatures = $this->existingSignatures($game);
 
-        // BUG-009: Usa sequência por jogo, começando em 1 (não usa ID global)
-        $nextSequence = $this->getNextSequence($game);
-
         $cards = [];
         $processed = 0;
         $failed = 0;
 
         for ($i = 0; $i < $quantity; $i++) {
             try {
-                $cards[] = $this->createCard($game, $batch, $existingSignatures, $nextSequence++, $blocksCount);
+                $cards[] = $this->createCard($game, $batch, $existingSignatures, blocksCount: $blocksCount);
                 $processed++;
             } catch (\Throwable $e) {
                 $failed++;
@@ -74,24 +71,21 @@ class CardGenerator
     }
 
     /**
-     * BUG-009: Obtém a próxima sequência de código para o jogo.
-     * Começa em 1 para jogos sem cartelas, incrementa sequencialmente.
+     * Obtém a próxima sequência a partir do maior código já utilizado no jogo.
+     * Deve ser chamada com a linha do jogo bloqueada pela transação.
      */
     private function getNextSequence(Game $game): int
     {
-        $lastCard = $game->cards()->orderByDesc('id')->first();
+        $highestSequence = $game->cards()
+            ->withTrashed()
+            ->pluck('code')
+            ->reduce(function (int $highest, string $code): int {
+                return preg_match('/^C-(\d+)$/', $code, $matches)
+                    ? max($highest, (int) $matches[1])
+                    : $highest;
+            }, 0);
 
-        if (! $lastCard) {
-            return 1;
-        }
-
-        // Extrai o número do código (formato C-XXXX)
-        if (preg_match('/^C-(\d+)$/', $lastCard->code, $matches)) {
-            return ((int) $matches[1]) + 1;
-        }
-
-        // Se o código não segue o padrão, conta as cartelas e soma 1
-        return $game->cards()->count() + 1;
+        return $highestSequence + 1;
     }
 
     /**
@@ -111,6 +105,7 @@ class CardGenerator
         $existingSignatures ??= $this->existingSignatures($game);
 
         return DB::transaction(function () use ($game, $batch, $existingSignatures, $nextSequence, $blocksCount) {
+            $game = Game::query()->whereKey($game->id)->lockForUpdate()->firstOrFail();
             $prizes = $game->prizes()->orderBy('sort_order')->orderBy('id')->get();
             $sharePrizes = $blocksCount !== null;
             $blocksCount ??= max(1, $prizes->count());
@@ -137,10 +132,11 @@ class CardGenerator
                 }
             }
 
-            // BUG-009: Usa sequência por jogo ou gera código único
-            $code = $nextSequence !== null
-                ? 'C-'.str_pad((string) $nextSequence, 4, '0', STR_PAD_LEFT)
-                : $this->nextCode($game);
+            // BUG-011: Usa a sequência informada (mínimo) ou a próxima disponível com lock
+            $sequence = $nextSequence !== null
+                ? max($nextSequence, $this->getNextSequence($game))
+                : $this->getNextSequence($game);
+            $code = 'C-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
 
             $card = $game->cards()->create([
                 'code' => $code,
@@ -333,16 +329,5 @@ class CardGenerator
         }
 
         return $grid;
-    }
-
-    /**
-     * BUG-009: Gera código único baseado na sequência do jogo (não ID global).
-     * Começa em C-0001 e incrementa sequencialmente por jogo.
-     */
-    private function nextCode(Game $game): string
-    {
-        $sequence = $this->getNextSequence($game);
-
-        return 'C-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 }

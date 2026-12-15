@@ -25,6 +25,7 @@
             </a>
             <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
                 <a href="{{ route('games.index') }}" class="hover:text-amber-300">Partidas</a>
+                <a href="{{ route('public.games.index') }}" class="hover:text-amber-300">Bingos públicos</a>
                 <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a>
                 @auth
                     @if (auth()->user()->isParticipant())

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('games', function (Blueprint $table) {
             // MELHORIA-002: Aprovação manual opcional para participação
             $table->boolean('requires_approval')->default(false)->after('online_participation_type');
-            
+
             // MELHORIA-003: Fechamento independente de inscrições
             $table->boolean('registration_closed')->default(false)->after('requires_approval');
             $table->timestamp('registration_closed_at')->nullable()->after('registration_closed');

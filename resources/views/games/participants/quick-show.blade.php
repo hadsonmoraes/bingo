@@ -12,7 +12,17 @@
                 @endif
             </div>
 
-            @if ($participation->card)
+            @if ($participation->status === 'pending')
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+                    <h2 class="font-bold text-amber-900">Participação aguardando aprovação</h2>
+                    <p class="mt-2 text-sm text-amber-800">O organizador analisará sua solicitação. Volte neste mesmo link para acompanhar o resultado.</p>
+                </div>
+            @elseif ($participation->status === 'rejected')
+                <div class="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+                    <h2 class="font-bold text-red-900">Participação não aprovada</h2>
+                    <p class="mt-2 text-sm text-red-800">Entre em contato com o organizador do evento para mais informações.</p>
+                </div>
+            @elseif ($participation->card)
                 <div class="rounded-2xl bg-white p-6 shadow">
                     <div class="text-center mb-4">
                         <p class="text-sm text-slate-500">Sua cartela</p>
@@ -49,7 +59,7 @@
                     </div>
                     
                     <div class="mt-6 text-center">
-                        <p class="text-sm text-slate-500">Acompanhe o sorteio pelo link: <a href="{{ route('games.cards.public', [$game, $participation->card->code]) }}" class="text-amber-600 hover:underline" target="_blank">Acompanhar online</a></p>
+                        <p class="text-sm text-slate-500">Acompanhe o sorteio pelo link: <a href="{{ $game->cardPublicUrl($participation->card) }}" class="text-amber-600 hover:underline" target="_blank">Acompanhar online</a></p>
                     </div>
                 </div>
             @else
@@ -59,7 +69,7 @@
             @endif
 
             <div class="text-center">
-                <a href="{{ route('games.show', $game) }}" class="text-amber-600 hover:underline">Voltar ao jogo</a>
+                <a href="{{ $game->screenUrl() }}" class="text-amber-600 hover:underline">Acompanhar o jogo</a>
             </div>
         </div>
     </div>

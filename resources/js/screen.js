@@ -93,7 +93,7 @@ let pollInterval = null;
 
 async function poll() {
     try {
-        const response = await fetch(`/games/${gameId}/state`, { headers: { Accept: 'application/json' } });
+        const response = await fetch(`/games/${gameId}/public-state${window.location.search}`, { headers: { Accept: 'application/json' } });
         if (response.ok) {
             const newState = await response.json();
             render(newState);

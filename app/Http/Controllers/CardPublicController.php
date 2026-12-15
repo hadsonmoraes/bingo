@@ -22,10 +22,9 @@ class CardPublicController extends Controller
         protected GameStateService $state,
     ) {}
 
-    public function show(Game $game, string $code): View
+    public function show(Request $request, Game $game, string $code): View
     {
-        // BUG-008: Visibilidade controla apenas listagem pública futura
-        // Acesso direto via link/token sempre permitido (design atual)
+        abort_unless($game->allowsPublicAccess($request->query('token'), $code), 404);
 
         $card = $this->findCardOrFail($game, $code);
 
@@ -40,9 +39,10 @@ class CardPublicController extends Controller
      * Estado leve para o polling da página — sem o resumo completo de
      * cartelas usado pelo telão.
      */
-    public function state(Game $game, string $code): JsonResponse
+    public function state(Request $request, Game $game, string $code): JsonResponse
     {
-        // BUG-008: Visibilidade controla apenas listagem pública futura
+        abort_unless($game->allowsPublicAccess($request->query('token'), $code), 404);
+
         $card = $this->findCardOrFail($game, $code);
 
         return response()->json($this->cardState($game, $card));
@@ -81,7 +81,7 @@ class CardPublicController extends Controller
      */
     public function toggleMark(Request $request, Game $game, string $code): JsonResponse
     {
-        // BUG-008: Visibilidade controla apenas listagem pública futura
+        abort_unless($game->allowsPublicAccess($request->query('token'), $code), 404);
 
         $validated = $request->validate([
             'block_position' => ['required', 'integer', 'min:1'],

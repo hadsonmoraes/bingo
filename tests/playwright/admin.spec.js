@@ -159,9 +159,18 @@ test.describe('Painel Administrativo', () => {
 
   test('administrador consulta jogos de diferentes organizadores', async ({ page }) => {
     await login(page, ADMIN);
+
+    // Garante que exista um jogo de outro organizador para validar a listagem global
+    await page.goto(`${BASE_URL}/games/create`);
+    await page.fill('input[name="name"]', 'Jogo do Proprietário');
+    await page.click('label:has(input[name="mode"][value="in_person"])');
+    await page.click('label:has(input[name="card_format"][value="75"])');
+    await page.locator('main form').first().locator('button[type="submit"]').click();
+    await page.waitForLoadState('networkidle');
+
     await page.goto(`${BASE_URL}/admin/games`);
     await page.waitForLoadState('networkidle');
-    
+
     await expect(page.locator('text=Jogo do Proprietário').first()).toBeVisible();
   });
 

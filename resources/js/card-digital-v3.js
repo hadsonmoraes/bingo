@@ -187,7 +187,7 @@ async function toggleMark(cell) {
 
     setLoading(cell, true);
     try {
-        const response = await fetch(`/games/${gameId}/card/${cardCode}/mark`, {
+        const response = await fetch(`/games/${gameId}/card/${cardCode}/mark${window.location.search}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -271,7 +271,7 @@ let pollInterval = null;
 
 async function poll() {
     try {
-        const response = await fetch(`${location.pathname.replace(/\/+$/, '')}/state`, {
+        const response = await fetch(`${location.pathname.replace(/\/+$/, '')}/state${window.location.search}`, {
             headers: { Accept: 'application/json' },
         });
         if (response.ok) {

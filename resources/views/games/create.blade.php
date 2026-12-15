@@ -41,6 +41,25 @@
                 @error('online_participation_type')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
+
+                <div class="mt-4">
+                    <label for="visibility" class="block text-sm font-semibold text-slate-700">Visibilidade do evento</label>
+                    <select id="visibility" name="visibility" class="mt-1 h-11 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
+                        @foreach (\App\Models\Game::VISIBILITIES as $value => $label)
+                            <option value="{{ $value }}" @selected(old('visibility', \App\Models\Game::VISIBILITY_PUBLIC) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-slate-500">Privado exige token nas telas públicas. Público com aprovação também exige aprovação das participações.</p>
+                    @error('visibility')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+
+                <label class="mt-4 flex items-start gap-3">
+                    <input type="checkbox" name="requires_approval" value="1" class="mt-1 rounded border-slate-300 text-amber-600 focus:ring-amber-500" @checked(old('requires_approval'))>
+                    <span>
+                        <span class="block text-sm font-semibold text-slate-700">Exigir aprovação manual das participações</span>
+                        <span class="mt-1 block text-xs text-slate-500">A cartela só será gerada depois que o organizador aprovar o participante.</span>
+                    </span>
+                </label>
             </div>
 
             <div class="mt-4">

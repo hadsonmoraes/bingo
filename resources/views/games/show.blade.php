@@ -27,7 +27,7 @@
             @endif
             @if (in_array($game->status, ['in_progress', 'paused']))
                 <a href="{{ route('games.draw', $game) }}" class="rounded-xl bg-amber-500 px-5 py-2.5 font-bold text-slate-900 hover:bg-amber-400">Tela de sorteio</a>
-                <a href="{{ route('games.screen', $game) }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-5 py-2.5 font-bold text-white hover:bg-slate-700">Tela pública</a>
+                <a href="{{ $game->screenUrl() }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-5 py-2.5 font-bold text-white hover:bg-slate-700">Tela pública</a>
                 <form method="POST" action="{{ route('games.finish', $game) }}"
                       data-confirm="Encerrar a partida? Não será possível registrar novas pedras.">
                     @csrf

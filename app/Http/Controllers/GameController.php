@@ -68,6 +68,7 @@ class GameController extends Controller
         $validated = $request->validated();
         $validated['mode'] ??= Game::MODE_IN_PERSON;
         $validated['owner_id'] = $request->user()->id;
+        $validated['requires_approval'] = $request->boolean('requires_approval');
         $format = $validated['card_format'];
 
         if ($format === '75') {
@@ -108,6 +109,7 @@ class GameController extends Controller
 
         // Impedir alteração do proprietário via requisição
         unset($validated['owner_id']);
+        $validated['requires_approval'] = $request->boolean('requires_approval');
 
         if ($request->boolean('remove_logo')) {
             if ($game->logo_path) {
@@ -297,10 +299,9 @@ class GameController extends Controller
         ]);
     }
 
-    public function screen(Game $game)
+    public function screen(Request $request, Game $game)
     {
-        // BUG-008: Visibilidade controla apenas listagem pública futura
-        // Acesso direto via link/token sempre permitido (design atual)
+        abort_unless($game->allowsPublicAccess($request->query('token')), 404);
 
         return view('games.screen', [
             'game' => $game,
@@ -308,11 +309,18 @@ class GameController extends Controller
         ]);
     }
 
+    public function publicState(Request $request, Game $game)
+    {
+        abort_unless($game->allowsPublicAccess($request->query('token')), 404);
+
+        return response()->json($this->state->all($game));
+    }
+
     public function report(Game $game)
     {
         $this->authorize('view', $game);
 
-        $game->load(['draws' => fn($q) => $q->orderBy('sequence'), 'events.user', 'winners.prize', 'winners.card']);
+        $game->load(['draws' => fn ($q) => $q->orderBy('sequence'), 'events.user', 'winners.prize', 'winners.card']);
 
         return view('games.report', ['game' => $game]);
     }
@@ -349,13 +357,13 @@ class GameController extends Controller
                 'finished_at',
                 'card_price',
             ]),
-            'draws' => $game->draws->map(fn($draw) => [
+            'draws' => $game->draws->map(fn ($draw) => [
                 'sequence' => $draw->sequence,
                 'number' => $draw->number,
                 'letter' => $draw->letter,
                 'created_at' => $draw->created_at?->toIso8601String(),
             ])->values(),
-            'prizes' => $game->prizes->map(fn($prize) => [
+            'prizes' => $game->prizes->map(fn ($prize) => [
                 'id' => $prize->id,
                 'name' => $prize->name,
                 'description' => $prize->description,
@@ -364,7 +372,7 @@ class GameController extends Controller
                 'sort_order' => $prize->sort_order,
                 'estimated_value' => $prize->estimated_value,
             ])->values(),
-            'cards' => $game->cards->map(fn($card) => [
+            'cards' => $game->cards->map(fn ($card) => [
                 'id' => $card->id,
                 'code' => $card->code,
                 'status' => $card->status,
@@ -372,7 +380,7 @@ class GameController extends Controller
                 'buyer_phone' => $card->buyer_phone,
                 'batch' => $card->batch,
                 'grid' => $card->grid,
-                'blocks' => $card->blocks->map(fn($block) => [
+                'blocks' => $card->blocks->map(fn ($block) => [
                     'id' => $block->id,
                     'position' => $block->position,
                     'prize_id' => $block->prize_id,
@@ -381,20 +389,20 @@ class GameController extends Controller
                     'pattern' => $block->pattern,
                     'grid' => $block->grid,
                     'status' => $block->status,
-                    'prizes' => $block->prizes->map(fn($prize) => [
+                    'prizes' => $block->prizes->map(fn ($prize) => [
                         'id' => $prize->id,
                         'name' => $prize->name,
                         'rule' => $prize->rule,
                         'pattern' => $prize->pattern,
                         'sort_order' => $prize->sort_order,
                     ])->values(),
-                    'marks' => $block->marks->map(fn($mark) => [
+                    'marks' => $block->marks->map(fn ($mark) => [
                         'number' => $mark->number,
                         'created_at' => $mark->created_at?->toIso8601String(),
                     ])->values(),
                 ])->values(),
             ])->values(),
-            'winners' => $game->winners->map(fn($winner) => [
+            'winners' => $game->winners->map(fn ($winner) => [
                 'id' => $winner->id,
                 'prize_id' => $winner->prize_id,
                 'prize_name' => $winner->prize?->name,
@@ -405,7 +413,7 @@ class GameController extends Controller
                 'winner_name' => $winner->winner_name,
                 'validated_at' => $winner->validated_at?->toIso8601String(),
             ])->values(),
-            'events' => $game->events()->with('user')->orderBy('id')->get()->map(fn($event) => [
+            'events' => $game->events()->with('user')->orderBy('id')->get()->map(fn ($event) => [
                 'id' => $event->id,
                 'type' => $event->type,
                 'type_label' => $event->typeLabel(),
@@ -419,7 +427,7 @@ class GameController extends Controller
             ])->values(),
         ];
 
-        $fileName = 'bingo-' . $game->id . '-' . now()->format('Ymd-His') . '.json';
+        $fileName = 'bingo-'.$game->id.'-'.now()->format('Ymd-His').'.json';
 
         return response()->streamDownload(
             function () use ($payload) {

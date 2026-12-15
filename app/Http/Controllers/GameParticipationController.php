@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Card;
 use App\Models\Game;
 use App\Models\GameParticipation;
+use App\Services\CardGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -88,6 +89,8 @@ class GameParticipationController extends Controller
 
         $participation->update([
             'status' => 'rejected',
+            'removed_at' => now(),
+            'removed_by' => Auth::id(),
             'removal_reason' => 'Rejeitado pelo organizador',
         ]);
 
@@ -134,6 +137,11 @@ class GameParticipationController extends Controller
             return back()->with('error', 'As inscrições para este jogo estão encerradas.');
         }
 
+        // Jogos privados exigem token para participação pública autenticada
+        if ($game->visibility === Game::VISIBILITY_PRIVATE && ! $game->allowsPublicAccess($request->query('token'))) {
+            abort(404);
+        }
+
         if ($game->online_participation_type !== 'cadastro') {
             return back()->with('error', 'Este jogo não permite participação com cadastro.');
         }
@@ -170,12 +178,16 @@ class GameParticipationController extends Controller
             $message = 'Participação registrada! Aguarde a aprovação do organizador para receber sua cartela.';
         }
 
-        return redirect()->route('games.show', $game)->with('success', $message);
+        return redirect()->route('participant.show', $game)->with('success', $message);
     }
 
     public function showQuick(Game $game, string $token)
     {
         if ($game->online_participation_type !== 'rapido') {
+            abort(404);
+        }
+
+        if ($game->visibility === Game::VISIBILITY_PRIVATE && ! hash_equals($game->public_token, $token)) {
             abort(404);
         }
 
@@ -211,6 +223,10 @@ class GameParticipationController extends Controller
         // MELHORIA-003: Valida se as inscrições estão abertas
         if (! $game->isRegistrationOpen()) {
             return back()->with('error', 'As inscrições para este jogo estão encerradas.');
+        }
+
+        if ($game->visibility === Game::VISIBILITY_PRIVATE && ! hash_equals($game->public_token, $token)) {
+            abort(404);
         }
 
         if ($game->online_participation_type !== 'rapido') {
@@ -275,7 +291,7 @@ class GameParticipationController extends Controller
     private function generateCardForParticipation(Game $game, GameParticipation $participation)
     {
         // BUG-002/007: Usa CardGenerator para criar cartela com grid válido e blocos
-        $generator = app(\App\Services\CardGenerator::class);
+        $generator = app(CardGenerator::class);
 
         $card = DB::transaction(function () use ($game, $participation, $generator) {
             // Determina o batch atual
@@ -285,7 +301,6 @@ class GameParticipationController extends Controller
             $card = $generator->createCard(
                 game: $game,
                 batch: $batch,
-                nextSequence: null,
                 blocksCount: 1
             );
 

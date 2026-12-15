@@ -12,6 +12,7 @@ use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\PdfExportController;
 use App\Http\Controllers\PrizeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicGameController;
 use App\Http\Controllers\WinnerController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,9 @@ Route::get('/sw.js', fn () => response(
     200,
     ['Content-Type' => 'application/javascript'],
 ))->name('pwa.service-worker');
+
+Route::get('/bingos', [PublicGameController::class, 'index'])->name('public.games.index');
+Route::get('/bingos/{game:public_token}', [PublicGameController::class, 'show'])->name('public.games.show');
 
 Route::get('/offline.html', fn () => response(
     file_get_contents(public_path('offline.html')),
@@ -42,6 +46,7 @@ Route::get('/icons/icon.svg', fn () => response(
 Route::scopeBindings()->group(function () {
     // Telas públicas — sem login (TV/projetor e destino do QR Code impresso)
     Route::get('/games/{game}/screen', [GameController::class, 'screen'])->name('games.screen');
+    Route::get('/games/{game}/public-state', [GameController::class, 'publicState'])->name('games.public-state')->middleware('throttle:60,1');
     Route::get('/games/{game}/card/{code}', [CardPublicController::class, 'show'])->name('games.cards.public');
     Route::get('/games/{game}/card/{code}/state', [CardPublicController::class, 'state'])->name('games.cards.public.state')->middleware('throttle:60,1');
     // BUG-004: Rate limit adicionado (CSRF é validado via header X-CSRF-TOKEN no fetch)

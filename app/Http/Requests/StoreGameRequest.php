@@ -21,6 +21,8 @@ class StoreGameRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'mode' => ['required', 'in:'.implode(',', array_keys(Game::MODES))],
             'online_participation_type' => ['nullable', 'in:rapido,cadastro'],
+            'requires_approval' => ['nullable', 'boolean'],
+            'visibility' => ['sometimes', 'required', 'in:'.implode(',', array_keys(Game::VISIBILITIES))],
             'organization_name' => ['nullable', 'string', 'max:150'],
             'event_date' => ['nullable', 'date'],
             'card_price' => ['nullable', 'numeric', 'min:0'],

@@ -23,7 +23,7 @@ class ParticipantController extends Controller
     {
         $participation = $game->participations()
             ->where('user_id', Auth::id())
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'pending', 'rejected', 'completed'])
             ->firstOrFail();
 
         return view('participant.show', [

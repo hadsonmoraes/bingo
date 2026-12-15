@@ -34,7 +34,9 @@ class Game extends Model
 
     // BUG-008: Visibilidade do jogo
     public const VISIBILITY_PRIVATE = 'private';
+
     public const VISIBILITY_PUBLIC = 'public';
+
     public const VISIBILITY_APPROVAL = 'approval';
 
     public const VISIBILITIES = [
@@ -54,9 +56,9 @@ class Game extends Model
 
     protected $attributes = [
         'mode' => self::MODE_IN_PERSON,
-        'visibility' => self::VISIBILITY_PRIVATE, // BUG-008: Padrão privado
-        'requires_approval' => false, // MELHORIA-002: Aprovação não obrigatória por padrão
-        'registration_closed' => false, // MELHORIA-003: Inscrições abertas por padrão
+        'visibility' => self::VISIBILITY_PUBLIC,
+        'requires_approval' => false,
+        'registration_closed' => false,
     ];
 
     public const PRIZE_ORDER_DIRECTIONS = [
@@ -142,12 +144,6 @@ class Game extends Model
         static::creating(function (Game $game): void {
             $game->owner_id ??= auth()->id();
             $game->public_token ??= Str::random(48);
-        });
-
-        static::retrieved(function (Game $game): void {
-            if (empty($game->public_token)) {
-                $game->forceFill(['public_token' => Str::random(48)])->saveQuietly();
-            }
         });
     }
 
@@ -266,11 +262,51 @@ class Game extends Model
      */
     public function requiresApproval(): bool
     {
-        return $this->requires_approval;
+        return $this->requires_approval || $this->visibility === self::VISIBILITY_APPROVAL;
+    }
+
+    public function isPubliclyListed(): bool
+    {
+        return in_array($this->visibility, [self::VISIBILITY_PUBLIC, self::VISIBILITY_APPROVAL], true);
+    }
+
+    public function allowsPublicAccess(?string $token = null, ?string $cardAccessToken = null): bool
+    {
+        if ($this->visibility !== self::VISIBILITY_PRIVATE) {
+            return true;
+        }
+
+        if (auth()->check() && $this->canUserAccess(auth()->user())) {
+            return true;
+        }
+
+        if ($token !== null && $this->public_token && hash_equals($this->public_token, $token)) {
+            return true;
+        }
+
+        return $cardAccessToken !== null
+            && $this->cards()->where('access_token', $cardAccessToken)->exists();
+    }
+
+    public function screenUrl(): string
+    {
+        return route('games.screen', [
+            'game' => $this,
+            ...($this->visibility === self::VISIBILITY_PRIVATE ? ['token' => $this->public_token] : []),
+        ]);
+    }
+
+    public function cardPublicUrl(Card $card): string
+    {
+        if ($this->visibility === self::VISIBILITY_PRIVATE) {
+            return route('games.cards.public', [$this, $card->getAccessToken()]);
+        }
+
+        return route('games.cards.public', [$this, $card->code]);
     }
 
     /**
-     * MELHORIA-002: Fecha as inscrições manualmente.
+     * MELHORIA-003: Fecha as inscrições manualmente.
      */
     public function closeRegistration(): void
     {
