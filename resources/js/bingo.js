@@ -22,6 +22,26 @@ export function setLoading(element, loading = true) {
     }
 }
 
+export function vibrate(pattern) {
+    if (navigator.userActivation?.hasBeenActive) {
+        navigator.vibrate?.(pattern);
+    }
+}
+
+export function renderWinners(state, winnersList, winnersEmpty) {
+    winnersList.innerHTML = '';
+    winnersEmpty.classList.toggle('hidden', state.winners.length > 0);
+
+    for (const winner of state.winners) {
+        const item = document.createElement('li');
+        item.className = 'font-semibold text-slate-200';
+        item.innerHTML = `🏆 <strong>${winner.prize_name ?? 'Prêmio'}</strong> · cartela ${winner.card_code ?? ''}` +
+            (winner.winner_name ? ` · ${winner.winner_name}` : '') +
+            (winner.at ? ` · ${winner.at}` : '');
+        winnersList.appendChild(item);
+    }
+}
+
 export function createBoard(container, state) {
     container.innerHTML = '';
 
@@ -78,14 +98,6 @@ function boardCell(n) {
     cell.innerHTML = `<span class="text-xs font-bold sm:text-sm">${String(n).padStart(2, '0')}</span>`;
     cell.className = 'group relative flex aspect-square w-full items-center justify-center rounded-lg bg-slate-200/70 text-center font-bold text-slate-800 transition hover:bg-slate-300 active:scale-95';
     return cell;
-}
-
-function colLetter(n) {
-    if (n >= 1 && n <= 15) return 'B';
-    if (n >= 16 && n <= 30) return 'I';
-    if (n >= 31 && n <= 45) return 'N';
-    if (n >= 46 && n <= 60) return 'G';
-    return 'O';
 }
 
 export function updateBoard(container, state) {

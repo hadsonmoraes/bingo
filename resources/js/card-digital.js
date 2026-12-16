@@ -3,6 +3,8 @@
 // o sistema é local/offline, então a latência é desprezível.
 // Suporta marcação digital de números (cartela digital).
 
+import { renderWinners, vibrate } from './bingo.js';
+
 let state = JSON.parse(document.getElementById('state-data').textContent);
 const cardCode = document.querySelector('[data-card-code]')?.dataset.cardCode || window.location.pathname.split('/').pop();
 const gameId = window.location.pathname.split('/')[2];
@@ -26,28 +28,6 @@ const statusLabels = {
 
 let lastSeenDrawn = state.drawn.length;
 let bingoShown = false;
-
-// Vibração — só após o primeiro toque do usuário, porque o navegador
-// bloqueia navigator.vibrate sem interação prévia.
-function vibrate(pattern) {
-    if (navigator.userActivation?.hasBeenActive) {
-        navigator.vibrate?.(pattern);
-    }
-}
-
-function renderWinners() {
-    winnersList.innerHTML = '';
-    winnersEmpty.classList.toggle('hidden', state.winners.length > 0);
-
-    for (const winner of state.winners) {
-        const item = document.createElement('li');
-        item.className = 'font-semibold text-slate-200';
-        item.innerHTML = `🏆 <strong>${winner.prize_name ?? 'Prêmio'}</strong> · cartela ${winner.card_code ?? ''}` +
-            (winner.winner_name ? ` · ${winner.winner_name}` : '') +
-            (winner.at ? ` · ${winner.at}` : '');
-        winnersList.appendChild(item);
-    }
-}
 
 function render(st) {
     Object.assign(state, st);
@@ -115,7 +95,7 @@ function render(st) {
     }
     lastSeenDrawn = state.drawn.length;
 
-    renderWinners();
+    renderWinners(state, winnersList, winnersEmpty);
 }
 
 // Marca ou desmarca um número digitalmente

@@ -78,4 +78,23 @@ class Prize extends Model
     {
         return self::RULES[$this->rule] ?? $this->rule;
     }
+
+    /**
+     * Dados congelados exibidos em cartelas já emitidas.
+     *
+     * @return array<string, mixed>
+     */
+    public function snapshot(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'estimated_value' => $this->estimated_value,
+            'rule_label' => $this->ruleLabel(),
+            'rule' => $this->rule,
+            'pattern' => $this->pattern,
+            'sort_order' => $this->sort_order,
+        ];
+    }
 }

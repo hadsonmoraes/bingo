@@ -3,27 +3,7 @@
 // o sistema é local/offline, então a latência é desprezível.
 // Suporta marcação digital de números (cartela digital).
 
-/**
- * FALHA-005: Loading states globais
- * Adiciona/remove estado de loading visual em botões e links
- */
-function setLoading(element, loading = true) {
-    if (!element) return;
-
-    if (loading) {
-        element.dataset.loading = 'true';
-        element.classList.add('loading');
-        if (element.tagName === 'BUTTON') {
-            element.disabled = true;
-        }
-    } else {
-        delete element.dataset.loading;
-        element.classList.remove('loading');
-        if (element.tagName === 'BUTTON') {
-            element.disabled = false;
-        }
-    }
-}
+import { renderWinners, setLoading, vibrate } from './bingo.js';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -76,28 +56,6 @@ const statusLabels = {
 
 let lastSeenDrawn = state.drawn.length;
 let bingoShown = false;
-
-// Vibração — só após o primeiro toque do usuário, porque o navegador
-// bloqueia navigator.vibrate sem interação prévia.
-function vibrate(pattern) {
-    if (navigator.userActivation?.hasBeenActive) {
-        navigator.vibrate?.(pattern);
-    }
-}
-
-function renderWinners() {
-    winnersList.innerHTML = '';
-    winnersEmpty.classList.toggle('hidden', state.winners.length > 0);
-
-    for (const winner of state.winners) {
-        const item = document.createElement('li');
-        item.className = 'font-semibold text-slate-200';
-        item.innerHTML = `🏆 <strong>${winner.prize_name ?? 'Prêmio'}</strong> · cartela ${winner.card_code ?? ''}` +
-            (winner.winner_name ? ` · ${winner.winner_name}` : '') +
-            (winner.at ? ` · ${winner.at}` : '');
-        winnersList.appendChild(item);
-    }
-}
 
 function render(st) {
     Object.assign(state, st);
@@ -169,7 +127,7 @@ function render(st) {
     }
     lastSeenDrawn = state.drawn.length;
 
-    renderWinners();
+    renderWinners(state, winnersList, winnersEmpty);
 }
 
 // Marca ou desmarca um número digitalmente

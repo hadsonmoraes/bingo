@@ -99,15 +99,6 @@ class WinnerController extends Controller
         return back()->with('success', $message);
     }
 
-    /**
-     * Aceita o código puro (C-0001) ou a URL completa do QR Code
-     * impresso na cartela (leitores enviam o endereço inteiro).
-     */
-    private function normalizeCardCode(string $input): string
-    {
-        return Card::normalizeCodeInput($input);
-    }
-
     private function error(Request $request, Game $game, string $message)
     {
         if ($request->wantsJson()) {

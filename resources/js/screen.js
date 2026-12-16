@@ -1,4 +1,4 @@
-import { createBoard, updateBoard, renderHistory, playSuccessChime, playWinnerFanfare, isSoundEnabled, setSoundEnabled, setLoading } from './bingo.js';
+import { createBoard, updateBoard, renderHistory, playSuccessChime, playWinnerFanfare, isSoundEnabled, setSoundEnabled } from './bingo.js';
 
 const state = JSON.parse(document.getElementById('state-data').textContent);
 const gameId = state.game.id;

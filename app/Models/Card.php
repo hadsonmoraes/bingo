@@ -90,16 +90,8 @@ class Card extends Model
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn ($prize) => [
-                'id' => $prize->id,
-                'name' => $prize->name,
-                'description' => $prize->description,
-                'estimated_value' => $prize->estimated_value,
-                'rule_label' => $prize->ruleLabel(),
-                'rule' => $prize->rule,
-                'pattern' => $prize->pattern,
-                'sort_order' => $prize->sort_order,
-            ])->all();
+            ->map(fn (Prize $prize) => $prize->snapshot())
+            ->all();
     }
 
     /**
@@ -116,16 +108,8 @@ class Card extends Model
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn ($prize) => [
-                'id' => $prize->id,
-                'name' => $prize->name,
-                'description' => $prize->description,
-                'estimated_value' => $prize->estimated_value,
-                'rule_label' => $prize->ruleLabel(),
-                'rule' => $prize->rule,
-                'pattern' => $prize->pattern,
-                'sort_order' => $prize->sort_order,
-            ])->all();
+            ->map(fn (Prize $prize) => $prize->snapshot())
+            ->all();
 
         return $this->prize_snapshot !== $currentPrizes;
     }
