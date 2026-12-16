@@ -1,17 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 @section('title', 'Usuário - ' . $user->name)
 
-@section('content')
-    <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold">{{ $user->name }}</h1>
-        <a href="{{ route('admin.users.index') }}" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+@section('admin-header')
+    <a href="{{ route('admin.users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900">
+        <span aria-hidden="true">←</span> Voltar para usuários
+    </a>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-xl font-bold text-amber-400">{{ str($user->name)->substr(0, 1)->upper() }}</span>
+        <div class="min-w-0">
+            <p class="text-sm font-semibold text-amber-700">Detalhes do usuário</p>
+            <h1 class="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{{ $user->name }}</h1>
+            <p class="mt-1 break-all text-sm text-slate-500">{{ $user->email }}</p>
+        </div>
     </div>
+@endsection
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <div class="lg:col-span-2 space-y-6">
-            <div class="rounded-2xl bg-white p-6 shadow">
-                <h3 class="font-semibold text-slate-800">Informações</h3>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+@section('admin-content')
+
+    <div class="grid gap-6 xl:grid-cols-3">
+        <div class="grid content-start gap-6 xl:col-span-2">
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="font-semibold text-slate-800">Informações da conta</h2>
+                <dl class="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                     <dt class="text-sm text-slate-500">Nome</dt>
                     <dd class="font-semibold">{{ $user->name }}</dd>
                     
@@ -66,22 +76,26 @@
                 </dl>
             </div>
 
-            <div class="rounded-2xl bg-white p-6 shadow">
-                <h3 class="font-semibold text-slate-800">Estatísticas</h3>
-                <dl class="mt-4 grid gap-3 sm:grid-cols-4">
-                    <dt class="text-sm text-slate-500">Jogos criados</dt>
-                    <dd class="font-bold text-2xl">{{ $user->games_count }}</dd>
-                    
-                    <dt class="text-sm text-slate-500">Participações</dt>
-                    <dd class="font-bold text-2xl">{{ $user->participations_count }}</dd>
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="font-semibold text-slate-800">Atividade na plataforma</h2>
+                <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <dt class="text-sm text-slate-500">Jogos criados</dt>
+                        <dd class="mt-1 text-2xl font-bold text-slate-900">{{ $user->games_count }}</dd>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <dt class="text-sm text-slate-500">Participações</dt>
+                        <dd class="mt-1 text-2xl font-bold text-slate-900">{{ $user->participations_count }}</dd>
+                    </div>
                 </dl>
             </div>
         </div>
 
-        <div class="space-y-6">
-            <div class="rounded-2xl bg-white p-6 shadow">
-                <h3 class="font-semibold text-slate-800">Ações</h3>
-                <div class="mt-4 flex flex-wrap gap-3">
+        <div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:sticky xl:top-6">
+                <h2 class="font-semibold text-slate-800">Ações da conta</h2>
+                <p class="mt-1 text-xs leading-5 text-slate-500">As alterações de acesso são aplicadas imediatamente.</p>
+                <div class="mt-5 grid gap-3">
                     @if (! $user->trashed())
                         @if (! $user->isAdmin())
                             @if (! $user->isBlocked())

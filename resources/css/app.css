@@ -91,3 +91,64 @@
     ring: 2px;
     ring-offset: 2px;
 }
+
+@layer components {
+    .bingo-confirm {
+        @apply rounded-2xl border border-slate-200 text-slate-900 shadow-2xl;
+    }
+
+    .bingo-confirm-title {
+        @apply px-6 pt-6 text-xl font-bold tracking-tight text-slate-950;
+    }
+
+    .bingo-confirm-text {
+        @apply px-6 text-sm leading-6 text-slate-600;
+    }
+
+    .bingo-confirm-actions {
+        @apply mt-6 w-full gap-3 px-6;
+    }
+
+    .bingo-button {
+        @apply m-0 inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .bingo-button-primary {
+        @apply border-slate-900 bg-slate-900 text-white hover:border-slate-700 hover:bg-slate-700 focus-visible:ring-slate-500;
+    }
+
+    .bingo-button-danger {
+        @apply border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700 focus-visible:ring-red-500;
+    }
+
+    .bingo-button-secondary {
+        @apply border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:ring-slate-400;
+    }
+
+    .bingo-toast {
+        @apply rounded-xl border border-slate-200 text-slate-900 shadow-xl;
+    }
+
+    .bingo-toast-title {
+        @apply text-sm font-semibold leading-5 text-slate-800;
+    }
+
+    .bingo-toast-close {
+        @apply text-slate-400 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400;
+    }
+
+    .bingo-toast-progress {
+        @apply bg-amber-400;
+    }
+}
+
+@media (max-width: 30rem) {
+    .swal2-popup .bingo-confirm-actions {
+        flex-direction: column-reverse;
+        gap: 0.625rem;
+    }
+
+    .swal2-popup .bingo-button {
+        width: 100%;
+    }
+}

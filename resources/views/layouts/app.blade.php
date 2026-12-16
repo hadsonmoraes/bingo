@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,18 +16,20 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
+
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
     <nav class="bg-slate-900 text-white shadow-lg">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <a href="{{ route('games.index') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 font-black text-slate-900">B</span>
+                <span
+                    class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 font-black text-slate-900">B</span>
                 Bingo
             </a>
             <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
                 <a href="{{ route('games.index') }}" class="hover:text-amber-300">Partidas</a>
                 <a href="{{ route('public.games.index') }}" class="hover:text-amber-300">Bingos públicos</a>
-                <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a>
+                {{--   <a href="{{ route('games.create') }}" class="rounded-lg bg-amber-400 px-3 py-1.5 font-semibold text-slate-900 hover:bg-amber-300">Nova partida</a> --}}
                 @auth
                     @if (auth()->user()->isParticipant())
                         <a href="{{ route('participant.index') }}" class="hover:text-amber-300">Meus Bingos</a>
@@ -34,10 +37,13 @@
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="hover:text-amber-300">Administração</a>
                     @endif
-                    <a href="{{ route('profile.edit') }}" class="hidden max-w-48 truncate text-slate-300 hover:text-amber-300 sm:inline" title="{{ auth()->user()->email }}">{{ auth()->user()->name }}</a>
+                    <a href="{{ route('profile.edit') }}"
+                        class="hidden max-w-48 truncate text-slate-300 hover:text-amber-300 sm:inline"
+                        title="{{ auth()->user()->email }}">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="rounded-lg border border-slate-600 px-3 py-1.5 text-slate-200 hover:border-amber-400 hover:text-amber-300">{{ __('Sair') }}</button>
+                        <button type="submit"
+                            class="rounded-lg border border-slate-600 px-3 py-1.5 text-slate-200 hover:border-amber-400 hover:text-amber-300">{{ __('Sair') }}</button>
                     </form>
                 @endauth
             </div>
@@ -70,4 +76,5 @@
         });
     </script>
 </body>
+
 </html>

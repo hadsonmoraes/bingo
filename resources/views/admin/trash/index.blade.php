@@ -1,14 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 @section('title', 'Lixeira Administrativa')
 
-@section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">Lixeira</h1>
+@section('admin-header')
+    <div>
+        <p class="text-sm font-semibold text-amber-700">Recuperação de dados</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Lixeira</h1>
+        <p class="mt-2 text-sm text-slate-500">Restaure registros excluídos ou remova-os permanentemente.</p>
+    </div>
+@endsection
+
+@section('admin-content')
+    <div class="mb-5 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
+        <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3h.008v.008H12v-.008ZM10.29 3.86 1.82 18a2.25 2.25 0 0 0 1.94 3.37h16.48A2.25 2.25 0 0 0 22.18 18L13.71 3.86a2.25 2.25 0 0 0-3.42 0Z" /></svg>
+        <p>A exclusão definitiva não pode ser desfeita. Confira os dados antes de confirmar.</p>
     </div>
 
-    {{-- Abas de tipo --}}
-    <div class="mt-4 border-b border-slate-200">
-        <nav class="flex gap-1" aria-label="Tipos de lixeira">
+    <div class="overflow-x-auto border-b border-slate-200">
+        <nav class="flex min-w-max gap-1" aria-label="Tipos de lixeira">
             <a href="{{ route('admin.trash.index', ['type' => 'users']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'users' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Usuários</a>
             <a href="{{ route('admin.trash.index', ['type' => 'games']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'games' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Jogos</a>
             <a href="{{ route('admin.trash.index', ['type' => 'cards']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'cards' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Cartelas</a>
@@ -16,9 +24,9 @@
         </nav>
     </div>
 
-    {{-- Tabela de itens excluídos --}}
-    <div class="mt-6 overflow-hidden rounded-2xl bg-white shadow">
-        <table class="w-full text-left text-sm">
+    <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+        <table class="w-full min-w-[52rem] text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                     <th class="px-4 py-3">Registro</th>
@@ -78,7 +86,10 @@
                 @endforelse
             </tbody>
         </table>
-        
-        {{ $items->links() }}
+        </div>
+
+        @if ($items->hasPages())
+            <div class="border-t border-slate-100 px-4 py-3">{{ $items->links() }}</div>
+        @endif
     </div>
 @endsection
