@@ -12,21 +12,21 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
             <button id="sound-toggle" type="button" aria-label="Ativar ou desativar sons da tela"
-                class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500" aria-pressed="false">🔊</button>
+                class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer" aria-pressed="false">🔊</button>
             <a href="{{ route('games.show', $game) }}"
                 class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Voltar</a>
             <a href="{{ $game->screenUrl() }}" target="_blank" rel="noopener"
-                class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500">Tela pública
+                class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Tela pública
                 ↗</a>
             <button id="start-btn"
-                class="hidden rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500">Iniciar
+                class="hidden rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Iniciar
                 partida</button>
             <button id="pause-btn"
-                class="hidden rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-900 hover:bg-amber-400 focus-visible:ring-2 focus-visible:ring-amber-500">Pausar</button>
+                class="hidden rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-900 hover:bg-amber-400 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Pausar</button>
             <button id="resume-btn"
-                class="hidden rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500">Retomar</button>
+                class="hidden rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Retomar</button>
             <button id="finish-btn"
-                class="hidden rounded-lg bg-red-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500">Encerrar</button>
+                class="hidden rounded-lg bg-red-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Encerrar</button>
         </div>
     </div>
 
@@ -52,7 +52,7 @@
                             <span id="prize-badge-meta" class="font-semibold text-amber-700"></span>
                         </span>
                         <button id="advance-btn" type="button"
-                            class="hidden rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500">
+                            class="hidden rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">
                             Avançar prêmio →
                         </button>
                     </div>
@@ -84,7 +84,7 @@
 
                 <div class="mt-2">
                     <button id="undo-btn" type="button"
-                        class="w-full rounded-xl border-2 border-red-200 bg-red-50 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-amber-500">
+                        class="w-full rounded-xl border-2 border-red-200 bg-red-50 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">
                         ↩ Desfazer último registro
                     </button>
                 </div>
@@ -113,7 +113,7 @@
                             class="w-full min-w-0 flex-1 rounded-xl border-slate-300 py-1.5 text-sm font-mono uppercase focus:border-amber-500 focus:ring-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500" aria-describedby="card-code-desc">
                         <span id="card-code-desc" class="sr-only">Digite o código da cartela ou escaneie o QR Code</span>
                         <button id="scan-btn" type="button" aria-label="Escanear o QR Code da cartela com a câmera"
-                            class="shrink-0 rounded-xl bg-slate-800 px-3 py-1.5 text-sm font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500" aria-pressed="false">📷</button>
+                            class="shrink-0 rounded-xl bg-slate-800 px-3 py-1.5 text-sm font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer" aria-pressed="false">📷</button>
                     </div>
                     <label for="prize-select" class="sr-only">Selecionar prêmio</label>
                     <select id="prize-select" aria-label="Selecionar prêmio para validação"
@@ -126,7 +126,7 @@
                         class="w-full rounded-xl border-slate-300 py-1.5 text-sm focus:border-amber-500 focus:ring-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500" aria-describedby="winner-name-desc">
                     <span id="winner-name-desc" class="sr-only">Opcional: nome do ganhador. Se vazio, usa o comprador da cartela.</span>
                     <button id="validate-btn" type="button"
-                        class="w-full rounded-xl bg-emerald-600 py-1.5 text-sm font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500">
+                        class="w-full rounded-xl bg-emerald-600 py-1.5 text-sm font-bold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">
                         Validar ganhador
                     </button>
                 </div>
@@ -226,9 +226,9 @@
                 class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500" aria-required="true">
             <div class="mt-5 flex justify-end gap-3">
                 <button id="winner-undo-cancel" type="button"
-                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500">Cancelar</button>
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Cancelar</button>
                 <button id="winner-undo-confirm" type="button"
-                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500">Desfazer
+                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Desfazer
                     validação</button>
             </div>
         </div>
@@ -244,7 +244,7 @@
                 muted aria-hidden="true"></video>
             <div class="mt-3 flex justify-end">
                 <button id="scan-cancel" type="button"
-                    class="rounded-xl bg-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500">Fechar</button>
+                    class="rounded-xl bg-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Fechar</button>
             </div>
         </div>
     </div>
@@ -262,9 +262,9 @@
             </p>
             <div class="mt-5 flex justify-end gap-3">
                 <button id="advance-cancel" type="button"
-                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500">Cancelar</button>
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Cancelar</button>
                 <button id="advance-confirm" type="button"
-                    class="rounded-xl bg-slate-900 px-5 py-2 font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500">Avançar</button>
+                    class="rounded-xl bg-slate-900 px-5 py-2 font-bold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Avançar</button>
             </div>
         </div>
     </div>
@@ -283,9 +283,9 @@
                 class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500" aria-required="true">
             <div class="mt-5 flex justify-end gap-3">
                 <button id="undo-cancel" type="button"
-                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500">Cancelar</button>
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Cancelar</button>
                 <button id="undo-confirm" type="button"
-                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500">Desfazer
+                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Desfazer
                     registro</button>
             </div>
         </div>
@@ -304,9 +304,9 @@
                 class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500" aria-required="true" minlength="3">
             <div class="mt-5 flex justify-end gap-3">
                 <button id="finish-cancel" type="button"
-                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500">Cancelar</button>
+                    class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Cancelar</button>
                 <button id="finish-confirm" type="button"
-                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500">Encerrar
+                    class="rounded-xl bg-red-600 px-5 py-2 font-bold text-white hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Encerrar
                     partida</button>
             </div>
         </div>

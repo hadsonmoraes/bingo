@@ -111,7 +111,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" class="px-4 py-10 text-center text-slate-500">
-                                    Nenhuma partida cadastrada ainda. <a href="{{ route('games.create') }}" class="font-semibold text-amber-600">Crie a primeira</a>.
+                                    Nenhuma partida cadastrada ainda. <a href="{{ route('games.create') }}" class="font-semibold text-amber-600 cursor-pointer">Crie a primeira</a>.
                                 </td>
                             </tr>
                         @endforelse

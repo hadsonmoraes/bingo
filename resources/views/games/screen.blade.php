@@ -32,7 +32,7 @@
     </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-white">
-    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+    <a href="#main-content" class="skip-link cursor-pointer">Pular para o conteúdo principal</a>
     <div id="state-data" hidden>{{ json_encode($state) }}</div>
 
     {{-- Banner: aguardando início --}}
@@ -113,7 +113,7 @@
     </button>
 
     {{-- Skip link for keyboard navigation --}}
-    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+    <a href="#main-content" class="skip-link cursor-pointer">Pular para o conteúdo principal</a>
 
     <style>
         /* Skip link for keyboard navigation */

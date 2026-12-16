@@ -10,7 +10,7 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
     <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-        <a href="{{ route('login') }}" class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+        <a href="{{ route('login') }}" class="flex items-center gap-2 text-2xl font-bold tracking-tight cursor-pointer">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 font-black text-slate-900">B</span>
             Bingo
         </a>

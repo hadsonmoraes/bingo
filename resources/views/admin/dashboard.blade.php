@@ -17,7 +17,7 @@
 
 @section('admin-content')
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <a href="{{ route('admin.users.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+        <a href="{{ route('admin.users.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md cursor-pointer">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-sm font-medium text-slate-500">Usuários</p>
@@ -29,7 +29,7 @@
             </div>
             <p class="mt-4 text-xs font-semibold text-blue-700 group-hover:underline">Gerenciar usuários →</p>
         </a>
-        <a href="{{ route('admin.games.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+        <a href="{{ route('admin.games.index') }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md cursor-pointer">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-sm font-medium text-slate-500">Jogos ativos</p>
@@ -69,7 +69,7 @@
 
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         <a href="{{ route('admin.settings.gallery') }}"
-            class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+            class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md cursor-pointer">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-sm font-medium text-slate-500">Vitrine pública</p>

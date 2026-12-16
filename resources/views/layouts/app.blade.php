@@ -18,10 +18,10 @@
 </head>
 
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
-    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+    <a href="#main-content" class="skip-link cursor-pointer">Pular para o conteúdo principal</a>
     <nav class="bg-slate-900 text-white shadow-lg">
         <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <a href="{{ route('games.index') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight">
+            <a href="{{ route('games.index') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight cursor-pointer">
                 <span
                     class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 font-black text-slate-900">B</span>
                 Bingo
@@ -43,7 +43,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                            class="rounded-lg border border-slate-600 px-3 py-1.5 text-slate-200 hover:border-amber-400 hover:text-amber-300">{{ __('Sair') }}</button>
+                            class="rounded-lg border border-slate-600 px-3 py-1.5 text-slate-200 hover:border-amber-400 hover:text-amber-300 cursor-pointer">{{ __('Sair') }}</button>
                     </form>
                 @endauth
             </div>

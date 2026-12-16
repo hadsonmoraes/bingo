@@ -25,7 +25,7 @@
 
                     <div>
                         <button type="submit"
-                            class="group relative w-full flex justify-center mt-2 py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+                            class="group relative w-full flex justify-center mt-2 py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 cursor-pointer">
                             <span class="absolute left-0 inset-y-0 flex items-center pl-3">
                                 <svg class="h-5 w-5 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd"

@@ -52,12 +52,12 @@
                     </div>
                 </div>
                 <div class="border-t border-white/10 p-3 sm:p-4">
-                    <button id="next-btn" type="button" class="w-full rounded-2xl bg-amber-400 px-5 py-3 text-lg font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-amber-500">Sortear próxima pedra</button>
+                    <button id="next-btn" type="button" class="w-full rounded-2xl bg-amber-400 px-5 py-3 text-lg font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Sortear próxima pedra</button>
                     <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        <button id="start-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500">Iniciar sorteio</button>
-                        <button id="pause-btn" type="button" class="rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-slate-950 focus-visible:ring-2 focus-visible:ring-amber-500">Pausar</button>
-                        <button id="resume-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500">Continuar</button>
-                        <button id="finish-btn" type="button" class="rounded-xl bg-red-600 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500">Finalizar rodada</button>
+                        <button id="start-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Iniciar sorteio</button>
+                        <button id="pause-btn" type="button" class="rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-slate-950 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Pausar</button>
+                        <button id="resume-btn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Continuar</button>
+                        <button id="finish-btn" type="button" class="rounded-xl bg-red-600 px-3 py-2.5 text-sm font-bold text-white focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Finalizar rodada</button>
                     </div>
                 </div>
             </section>
