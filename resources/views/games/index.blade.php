@@ -49,57 +49,67 @@
                 </a>
             </div>
         @else
-            <div class="overflow-hidden rounded-2xl bg-white shadow">
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-4 py-3">Partida</th>
-                            <th class="px-4 py-3">Formato</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Pedras</th>
-                            <th class="px-4 py-3">Cartelas</th>
-                            <th class="px-4 py-3">Ganhadores</th>
-                            <th class="px-4 py-3">Início</th>
-                            <th class="px-4 py-3"></th>
+                            <th class="px-4 py-3 min-w-0">Partida</th>
+                            <th class="px-4 py-3 min-w-0">Formato</th>
+                            <th class="px-4 py-3 min-w-0">Status</th>
+                            <th class="px-4 py-3 text-center">Pedras</th>
+                            <th class="px-4 py-3 text-center">Cartelas</th>
+                            <th class="px-4 py-3 text-center">Ganhadores</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Início</th>
+                            <th class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($ownGames as $game)
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-4 py-3 font-semibold">
-                                    <a href="{{ route('games.show', $game) }}" class="text-slate-900 hover:text-amber-600">{{ $game->name }}</a>
-                                    <span class="ml-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{{ $game->modeLabel() }}</span>
-                                    @if($game->owner_id === auth()->id())
-                                        <span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Proprietário</span>
-                                    @endif
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="px-4 py-3 min-w-0">
+                                    <div class="min-w-0">
+                                        <a href="{{ route('games.show', $game) }}" class="block font-semibold text-slate-900 hover:text-amber-600 truncate">{{ $game->name }}</a>
+                                        <div class="flex flex-wrap gap-1 mt-1">
+                                            <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700 whitespace-nowrap">{{ $game->modeLabel() }}</span>
+                                            @if($game->owner_id === auth()->id())
+                                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 whitespace-nowrap">Proprietário</span>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
-                                <td class="px-4 py-3">
-                                    @if ($game->card_format === '75')
-                                        <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">75 bolas ({{ $game->use_letters ? implode('-', $game->letters()) : 'B-I-N-G-O' }})</span>
-                                    @else
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $game->number_min }}–{{ $game->number_max }}</span>
-                                    @endif
+                                <td class="px-4 py-3 min-w-0">
+                                    <span class="block whitespace-nowrap truncate rounded-full @if ($game->card_format === '75') bg-indigo-100 text-indigo-700 @else bg-slate-200 text-slate-700 @endif px-2 py-0.5 text-xs font-semibold">
+                                        @if ($game->card_format === '75')
+                                            75 bolas ({{ $game->use_letters ? implode('-', $game->letters()) : 'B-I-N-G-O' }})
+                                        @else
+                                            {{ $game->number_min }}–{{ $game->number_max }}
+                                        @endif
+                                    </span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    @if ($game->status === 'setup')
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">Preparação</span>
-                                    @elseif ($game->status === 'in_progress')
-                                        <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Em andamento</span>
-                                    @elseif ($game->status === 'paused')
-                                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">Pausada</span>
-                                    @else
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-500">Encerrada</span>
-                                    @endif
+                                <td class="px-4 py-3 min-w-0">
+                                    <span class="block whitespace-nowrap truncate rounded-full px-2 py-0.5 text-xs font-semibold @if ($game->status === 'setup') bg-slate-200 text-slate-700 @elseif ($game->status === 'in_progress') bg-emerald-100 text-emerald-700 @elseif ($game->status === 'paused') bg-amber-100 text-amber-700 @else bg-slate-200 text-slate-500 @endif">
+                                        @if ($game->status === 'setup')
+                                            Preparação
+                                        @elseif ($game->status === 'in_progress')
+                                            Em andamento
+                                        @elseif ($game->status === 'paused')
+                                            Pausada
+                                        @else
+                                            Encerrada
+                                        @endif
+                                    </span>
                                 </td>
-                                <td class="px-4 py-3">{{ $game->draws_count }}</td>
-                                <td class="px-4 py-3">{{ $game->cards_count }}</td>
-                                <td class="px-4 py-3">{{ $game->winners_count }}</td>
-                                <td class="px-4 py-3">{{ $game->started_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->draws_count }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->cards_count }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->winners_count }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap">{{ $game->started_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td class="px-4 py-3 text-right">
-                                    @if ($game->status === 'in_progress' || $game->status === 'paused')
-                                        <a href="{{ route('games.draw', $game) }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Sorteio</a>
-                                    @endif
-                                    <a href="{{ route('games.show', $game) }}" class="ml-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Abrir</a>
+                                    <div class="flex flex-wrap justify-end gap-1">
+                                        @if ($game->status === 'in_progress' || $game->status === 'paused')
+                                            <a href="{{ route('games.draw', $game) }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 whitespace-nowrap">Sorteio</a>
+                                        @endif
+                                        <a href="{{ route('games.show', $game) }}" class="ml-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300 whitespace-nowrap">Abrir</a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -124,57 +134,63 @@
                 <p>Nenhum jogo foi compartilhado com você ainda.</p>
             </div>
         @else
-            <div class="overflow-hidden rounded-2xl bg-white shadow">
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="px-4 py-3">Partida</th>
-                            <th class="px-4 py-3">Proprietário</th>
-                            <th class="px-4 py-3">Formato</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Pedras</th>
-                            <th class="px-4 py-3">Cartelas</th>
-                            <th class="px-4 py-3">Ganhadores</th>
-                            <th class="px-4 py-3"></th>
+                            <th class="min-w-0 px-4 py-3">Partida</th>
+                            <th class="min-w-0 px-4 py-3">Proprietário</th>
+                            <th class="min-w-0 px-4 py-3">Formato</th>
+                            <th class="min-w-0 px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-center">Pedras</th>
+                            <th class="px-4 py-3 text-center">Cartelas</th>
+                            <th class="px-4 py-3 text-center">Ganhadores</th>
+                            <th class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($sharedGames as $game)
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-4 py-3 font-semibold">
-                                    <a href="{{ route('games.show', $game) }}" class="text-slate-900 hover:text-amber-600">{{ $game->name }}</a>
-                                    <span class="ml-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{{ $game->modeLabel() }}</span>
-                                    <span class="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Compartilhado</span>
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="min-w-0 px-4 py-3">
+                                    <a href="{{ route('games.show', $game) }}" class="block truncate font-semibold text-slate-900 hover:text-amber-600">{{ $game->name }}</a>
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        <span class="whitespace-nowrap rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{{ $game->modeLabel() }}</span>
+                                        <span class="whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Compartilhado</span>
+                                    </div>
                                 </td>
-                                <td class="px-4 py-3 text-sm text-slate-600">
-                                    {{ $game->owner->name }}
+                                <td class="min-w-0 px-4 py-3 text-sm text-slate-600"><span class="block truncate">{{ $game->owner->name }}</span></td>
+                                <td class="min-w-0 px-4 py-3">
+                                    <span class="block truncate whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold @if ($game->card_format === '75') bg-indigo-100 text-indigo-700 @else bg-slate-200 text-slate-700 @endif">
+                                        @if ($game->card_format === '75')
+                                            75 bolas
+                                        @else
+                                            {{ $game->number_min }}–{{ $game->number_max }}
+                                        @endif
+                                    </span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    @if ($game->card_format === '75')
-                                        <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">75 bolas</span>
-                                    @else
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $game->number_min }}–{{ $game->number_max }}</span>
-                                    @endif
+                                <td class="min-w-0 px-4 py-3">
+                                    <span class="block truncate whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold @if ($game->status === 'setup') bg-slate-200 text-slate-700 @elseif ($game->status === 'in_progress') bg-emerald-100 text-emerald-700 @elseif ($game->status === 'paused') bg-amber-100 text-amber-700 @else bg-slate-200 text-slate-500 @endif">
+                                        @if ($game->status === 'setup')
+                                            Preparação
+                                        @elseif ($game->status === 'in_progress')
+                                            Em andamento
+                                        @elseif ($game->status === 'paused')
+                                            Pausada
+                                        @else
+                                            Encerrada
+                                        @endif
+                                    </span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    @if ($game->status === 'setup')
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">Preparação</span>
-                                    @elseif ($game->status === 'in_progress')
-                                        <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Em andamento</span>
-                                    @elseif ($game->status === 'paused')
-                                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">Pausada</span>
-                                    @else
-                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-500">Encerrada</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3">{{ $game->draws_count }}</td>
-                                <td class="px-4 py-3">{{ $game->cards_count }}</td>
-                                <td class="px-4 py-3">{{ $game->winners_count }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->draws_count }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->cards_count }}</td>
+                                <td class="px-4 py-3 text-center">{{ $game->winners_count }}</td>
                                 <td class="px-4 py-3 text-right">
-                                    @if ($game->status === 'in_progress' || $game->status === 'paused')
-                                        <a href="{{ route('games.draw', $game) }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Sorteio</a>
-                                    @endif
-                                    <a href="{{ route('games.show', $game) }}" class="ml-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Abrir</a>
+                                    <div class="flex flex-wrap justify-end gap-1">
+                                        @if ($game->status === 'in_progress' || $game->status === 'paused')
+                                            <a href="{{ route('games.draw', $game) }}" class="whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Sorteio</a>
+                                        @endif
+                                        <a href="{{ route('games.show', $game) }}" class="whitespace-nowrap rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Abrir</a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
