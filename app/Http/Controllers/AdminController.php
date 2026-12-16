@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\AdminAuditLog;
 use App\Models\Card;
 use App\Models\Game;
@@ -156,6 +157,58 @@ class AdminController extends Controller
         $this->audit($request, 'restore', 'User', $user->id);
 
         return back()->with('success', 'Usuário restaurado com sucesso.');
+    }
+
+    public function createUser()
+    {
+        return view('admin.users.create');
+    }
+
+    public function storeUser(StoreUserRequest $request)
+    {
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+            'role' => $request->role,
+            'status' => $request->status,
+        ]);
+
+        $this->audit($request, 'create', 'User', $user->id, [
+            'role' => $user->role,
+            'status' => $user->status,
+        ]);
+
+        return redirect(route('admin.users.index'))
+            ->with('success', "Usuário {$user->name} criado com o perfil {$user->role}.");
+    }
+
+    public function updateUserRole(Request $request, User $user)
+    {
+        if ($user->isAdmin() && $request->role !== 'admin') {
+            $adminsCount = User::where('role', 'admin')->count();
+            if ($adminsCount <= 1) {
+                return back()->with('error', 'Não é possível remover o perfil de administrador do último administrador ativo.');
+            }
+        }
+
+        if ($user->id === $request->user()->id && $request->role !== $user->role) {
+            return back()->with('error', 'Não é possível alterar o próprio perfil.');
+        }
+
+        $request->validate([
+            'role' => ['required', 'string', 'in:admin,organizer,participant'],
+        ]);
+
+        $previousRole = $user->role;
+        $user->update(['role' => $request->role]);
+
+        $this->audit($request, 'update_role', 'User', $user->id, [
+            'previous_role' => $previousRole,
+            'new_role' => $user->role,
+        ]);
+
+        return back()->with('success', "Perfil de {$user->name} alterado de {$previousRole} para {$user->role}.");
     }
 
     public function games(Request $request)

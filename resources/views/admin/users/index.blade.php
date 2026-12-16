@@ -9,6 +9,7 @@
             <p class="mt-2 text-sm text-slate-500">Consulte perfis, participações e o status de cada conta.</p>
         </div>
         <p class="text-sm text-slate-500"><strong class="font-semibold text-slate-800">{{ $users->total() }}</strong> {{ $users->total() === 1 ? 'usuário encontrado' : 'usuários encontrados' }}</p>
+        <a href="{{ route('admin.users.create') }}" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 transition">Novo usuário</a>
     </div>
 @endsection
 

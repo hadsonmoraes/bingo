@@ -142,7 +142,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Usuários
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
+    Route::post('/users/{user}/role', [AdminController::class, 'updateUserRole'])->name('users.role');
     Route::post('/users/{user}/block', [AdminController::class, 'blockUser'])->name('users.block');
     Route::post('/users/{user}/unblock', [AdminController::class, 'unblockUser'])->name('users.unblock');
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');

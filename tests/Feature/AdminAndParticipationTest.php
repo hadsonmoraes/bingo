@@ -98,6 +98,95 @@ class AdminAndParticipationTest extends TestCase
         $this->assertFalse($organizer->fresh()->trashed());
     }
 
+    public function test_admin_can_create_user_with_organizer_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->get('/admin/users/create')
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->post('/admin/users', [
+                'name' => 'Maria Organizer',
+                'email' => 'maria@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'organizer',
+                'status' => 'active',
+            ])
+            ->assertRedirect();
+
+        $user = User::where('email', 'maria@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('organizer', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertTrue($user->isOrganizer());
+    }
+
+    public function test_admin_can_create_user_with_admin_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->post('/admin/users', [
+                'name' => 'João Admin',
+                'email' => 'joao@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'admin',
+                'status' => 'active',
+            ])
+            ->assertRedirect();
+
+        $user = User::where('email', 'joao@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertSame('admin', $user->role);
+        $this->assertTrue($user->isAdmin());
+    }
+
+    public function test_non_admin_cannot_create_user(): void
+    {
+        $organizer = User::factory()->create(['role' => 'organizer', 'status' => 'active']);
+
+        $this->actingAs($organizer)
+            ->post('/admin/users', [
+                'name' => 'Intruso',
+                'email' => 'intruso@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'role' => 'admin',
+                'status' => 'active',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_change_user_role_from_organizer_to_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $organizer = User::factory()->create(['role' => 'organizer', 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->post("/admin/users/{$organizer->id}/role", ['role' => 'admin'])
+            ->assertRedirect();
+
+        $organizer->refresh();
+        $this->assertSame('admin', $organizer->role);
+        $this->assertTrue($organizer->isAdmin());
+    }
+
+    public function test_admin_cannot_remove_last_admin_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->post("/admin/users/{$admin->id}/role", ['role' => 'participant'])
+            ->assertRedirect();
+
+        $admin->refresh();
+        $this->assertSame('admin', $admin->role);
+    }
+
     public function test_quick_participation_generates_only_one_card_per_token(): void
     {
         $organizer = User::factory()->create(['role' => 'organizer', 'status' => 'active']);
