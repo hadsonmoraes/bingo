@@ -82,9 +82,11 @@
                 </div>
                 <div>
                     <label for="card_price" class="block text-sm font-semibold text-slate-700">Valor da cartela (R$)</label>
-                    <input id="card_price" type="number" step="0.01" min="0" name="card_price"
+                    <input id="card_price" type="text" name="card_price"
                         value="{{ old('card_price') }}"
-                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
+                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11"
+                        placeholder="0,00"
+                        data-mask="money">
                     @error('card_price')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
@@ -268,5 +270,35 @@
             .checked;
         cards.forEach((card) => card.addEventListener('change', sync));
         sync();
+
+        // Máscara de moeda brasileira para o campo Valor da cartela
+        const moneyInputs = document.querySelectorAll('[data-mask="money"]');
+        const formatMoney = (value) => {
+            if (!value) return '';
+            const num = value.replace(/\D/g, '');
+            if (!num) return '';
+            return (parseInt(num, 10) / 100).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        };
+        const parseMoney = (value) => {
+            if (!value) return '';
+            return value.replace('.', '').replace(',', '.');
+        };
+        moneyInputs.forEach((input) => {
+            input.addEventListener('input', (e) => {
+                e.target.value = formatMoney(e.target.value);
+            });
+            input.addEventListener('blur', (e) => {
+                if (e.target.value && !e.target.value.includes(',')) {
+                    e.target.value = formatMoney(e.target.value);
+                }
+            });
+            // Converte para decimal antes de enviar o formulário
+            input.form.addEventListener('submit', () => {
+                input.value = parseMoney(input.value);
+            });
+        });
     </script>
 @endpush
