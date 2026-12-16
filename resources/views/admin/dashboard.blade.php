@@ -67,7 +67,26 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-2">
+    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+        <a href="{{ route('admin.settings.gallery') }}"
+            class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Vitrine pública</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">
+                        @php
+                            $galleryEnabled = \App\Models\Setting::isPublicGalleryEnabled();
+                        @endphp
+                        {{ $galleryEnabled ? 'Ativa' : 'Desativada' }}
+                    </p>
+                </div>
+                <span class="rounded-xl bg-amber-50 p-2.5 text-amber-600">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                </span>
+            </div>
+            <p class="mt-4 text-xs text-slate-500">Habilitar ou desativar a vitrine pública para todos os visitantes</p>
+        </a>
+
         <section class="rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="users-summary">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>

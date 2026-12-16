@@ -157,6 +157,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/trash', [AdminController::class, 'trash'])->name('trash.index');
     Route::post('/trash/{type}/{id}/restore', [AdminController::class, 'restoreFromTrash'])->name('trash.restore');
     Route::delete('/trash/{type}/{id}', [AdminController::class, 'forceDeleteFromTrash'])->name('trash.force-delete');
+
+    // Configuração da vitrine pública
+    Route::get('/settings/gallery', [AdminController::class, 'gallerySettings'])->name('settings.gallery');
+    Route::post('/settings/gallery', [AdminController::class, 'updateGallerySettings'])->name('settings.gallery.update');
 });
 
 // BUG-013: Participação online com scopeBindings para validar relacionamento game/participation

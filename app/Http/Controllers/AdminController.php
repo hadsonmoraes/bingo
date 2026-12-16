@@ -6,6 +6,7 @@ use App\Models\AdminAuditLog;
 use App\Models\Card;
 use App\Models\Game;
 use App\Models\GameParticipation;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -198,6 +199,33 @@ class AdminController extends Controller
         $this->audit($request, 'restore', 'Game', $game->id);
 
         return back()->with('success', 'Jogo restaurado com sucesso.');
+    }
+
+    // Configuração da vitrine pública
+    public function gallerySettings()
+    {
+        $enabled = Setting::isPublicGalleryEnabled();
+
+        return view('admin.settings.gallery', ['enabled' => $enabled]);
+    }
+
+    public function updateGallerySettings(Request $request)
+    {
+        $request->validate([
+            'enabled' => ['required', 'boolean'],
+        ]);
+
+        Setting::set(Setting::KEY_PUBLIC_GALLERY_ENABLED, $request->boolean('enabled'));
+        $this->audit($request, 'update_setting', 'Setting', null, [
+            'key' => Setting::KEY_PUBLIC_GALLERY_ENABLED,
+            'value' => $request->boolean('enabled'),
+        ]);
+
+        $message = $request->boolean('enabled')
+            ? 'Vitrine pública ativada com sucesso.'
+            : 'Vitrine pública desativada com sucesso.';
+
+        return back()->with('success', $message);
     }
 
     public function trash(Request $request)

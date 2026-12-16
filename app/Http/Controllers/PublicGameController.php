@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -10,6 +11,8 @@ class PublicGameController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless(Setting::isPublicGalleryEnabled(), 404);
+
         $games = Game::query()
             ->whereIn('visibility', [Game::VISIBILITY_PUBLIC, Game::VISIBILITY_APPROVAL])
             ->withCount(['cards', 'prizes'])
