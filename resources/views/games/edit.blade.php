@@ -4,12 +4,11 @@
 @section('content')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Dados do evento</h1>
-        <a href="{{ route('games.show', $game) }}"
-            class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+        <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
     </div>
 
     <form method="POST" action="{{ route('games.update', $game) }}" enctype="multipart/form-data"
-        class="mt-6 max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow">
+        class="mt-6 w-full space-y-5 rounded-2xl bg-white p-6 shadow">
         @csrf @method('PUT')
 
         @if ($game->isOnline())
@@ -159,7 +158,7 @@
                 <label for="stub_code_type" class="block text-sm font-semibold text-slate-700">Código impresso no
                     canhoto</label>
                 <select id="stub_code_type" name="stub_code_type"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                     @foreach (\App\Models\Game::STUB_CODE_TYPES as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('stub_code_type', $game->stub_code_type ?? 'barcode') === $value ? 'selected' : '' }}>
@@ -190,7 +189,7 @@
                 <label for="prize_order_direction" class="block text-sm font-semibold text-slate-700">Ordem dos prêmios na
                     disputa</label>
                 <select id="prize_order_direction" name="prize_order_direction"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                     @foreach (\App\Models\Game::PRIZE_ORDER_DIRECTIONS as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('prize_order_direction', $game->prize_order_direction ?? 'desc') === $value ? 'selected' : '' }}>
@@ -208,10 +207,8 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('games.show', $game) }}"
-                class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900">Cancelar</a>
-            <button type="submit"
-                class="rounded-xl bg-amber-500 px-6 py-2 font-bold text-slate-900 hover:bg-amber-400">Salvar</button>
+            <x-primary-button variant="ghost" href="{{ route('games.show', $game) }}">Cancelar</x-primary-button>
+            <x-primary-button type="submit">Salvar</x-primary-button>
         </div>
     </form>
 @endsection

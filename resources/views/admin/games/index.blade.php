@@ -33,9 +33,9 @@
                 </select>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700">Filtrar</button>
+                <x-primary-button type="submit">Filtrar</x-primary-button>
                 @if (request()->hasAny(['search', 'status']))
-                    <a href="{{ route('admin.games.index') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Limpar</a>
+                    <x-primary-button variant="secondary" href="{{ route('admin.games.index') }}">Limpar</x-primary-button>
                 @endif
             </div>
         </form>
@@ -92,16 +92,16 @@
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap gap-1">
                                 @if (! $game->trashed())
-                                    <a href="{{ route('games.show', $game) }}" class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300" target="_blank">Abrir</a>
+                                    <x-primary-button variant="secondary" size="sm" href="{{ route('games.show', $game) }}" target="_blank">Abrir</x-primary-button>
                                     <form method="POST" action="{{ route('admin.games.delete', $game) }}" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" data-confirm="Excluir este jogo?">Excluir</button>
+                                        <x-primary-button variant="danger" size="sm" type="submit" data-confirm="Excluir este jogo?">Excluir</x-primary-button>
                                     </form>
                                 @else
                                     <form method="POST" action="{{ route('admin.games.restore', $game->id) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-400" data-confirm="Restaurar este jogo?">Restaurar</button>
+                                        <x-primary-button variant="primary" size="sm" type="submit" data-confirm="Restaurar este jogo?">Restaurar</x-primary-button>
                                     </form>
                                 @endif
                             </div>

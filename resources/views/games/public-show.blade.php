@@ -39,19 +39,19 @@
             </section>
 
             <div class="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-                <a href="{{ $game->screenUrl() }}" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700">Acompanhar sorteio</a>
+                <x-primary-button href="{{ $game->screenUrl() }}">Acompanhar sorteio</x-primary-button>
                 @if ($game->isOnline() && $game->isRegistrationOpen())
                     @if ($game->online_participation_type === 'rapido')
-                        <a href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-400">Participar sem cadastro</a>
+                        <x-primary-button variant="secondary" href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}">Participar sem cadastro</x-primary-button>
                     @elseif ($game->online_participation_type === 'cadastro')
                         @auth
                             <form method="POST" action="{{ route('games.participate', $game) }}">
                                 @csrf
                                 <input type="hidden" name="name" value="{{ auth()->user()->name }}">
-                                <button class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500">Participar deste bingo</button>
+                                <x-primary-button type="submit">Participar deste bingo</x-primary-button>
                             </form>
                         @else
-                            <a href="{{ route('login') }}" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500">Entrar para participar</a>
+                            <x-primary-button variant="secondary" href="{{ route('login') }}">Entrar para participar</x-primary-button>
                         @endauth
                     @endif
                 @endif

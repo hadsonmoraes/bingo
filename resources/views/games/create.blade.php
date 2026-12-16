@@ -5,7 +5,7 @@
     <h1 class="text-2xl font-bold">Nova partida</h1>
 
     <form method="POST" action="{{ route('games.store') }}" enctype="multipart/form-data"
-        class="mt-6 max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow">
+        class="mt-6 w-full space-y-5 rounded-2xl bg-white p-6 shadow">
         @csrf
 
         <div class="border-b border-slate-200 pb-4">
@@ -169,7 +169,7 @@
                 <label for="stub_code_type" class="block text-sm font-semibold text-slate-700">Código impresso no
                     canhoto</label>
                 <select id="stub_code_type" name="stub_code_type"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                     @foreach (\App\Models\Game::STUB_CODE_TYPES as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('stub_code_type', 'barcode') === $value ? 'selected' : '' }}>{{ $label }}
@@ -198,7 +198,7 @@
                 <label for="prize_order_direction" class="block text-sm font-semibold text-slate-700">Ordem dos prêmios na
                     disputa</label>
                 <select id="prize_order_direction" name="prize_order_direction"
-                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11 sm:max-w-md">
+                    class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500 h-11">
                     @foreach (\App\Models\Game::PRIZE_ORDER_DIRECTIONS as $value => $label)
                         <option value="{{ $value }}"
                             {{ old('prize_order_direction', 'desc') === $value ? 'selected' : '' }}>{{ $label }}
@@ -216,14 +216,14 @@
             <p class="text-sm font-bold uppercase tracking-wide text-slate-400">Formato do bingo</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-2" data-format-cards>
                 <label tabindex="0"
-                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
+                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
                     <input type="radio" name="card_format" value="75" class="sr-only"
                         {{ old('card_format', '75') === '75' ? 'checked' : '' }} data-format="75">
                     <span class="block font-bold">75 bolas</span>
                     <span class="text-sm text-slate-500">Colunas B-I-N-G-O, cartela 5×5 com casa livre.</span>
                 </label>
                 <label tabindex="0"
-                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-checked:border-amber-500 has-checked:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
+                    class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 transition hover:border-amber-400 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500">
                     <input type="radio" name="card_format" value="custom" class="sr-only"
                         {{ old('card_format') === 'custom' ? 'checked' : '' }} data-format="custom">
                     <span class="block font-bold">Personalizado</span>
@@ -254,11 +254,8 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('games.index') }}"
-                class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900">Cancelar</a>
-            <button type="submit"
-                class="rounded-xl bg-amber-500 px-6 py-2 font-bold text-slate-900 hover:bg-amber-400">Criar
-                partida</button>
+            <x-primary-button variant="ghost" href="{{ route('games.index') }}">Cancelar</x-primary-button>
+            <x-primary-button type="submit">Criar partida</x-primary-button>
         </div>
     </form>
 @endsection

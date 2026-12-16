@@ -8,7 +8,7 @@
                 <h1 class="text-3xl font-black text-slate-900">Bingos públicos</h1>
                 <p class="mt-1 text-sm text-slate-600">Encontre eventos abertos e acompanhe ou participe pelo link seguro.</p>
             </div>
-            <a href="{{ route('login') }}" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Área do organizador</a>
+            <x-primary-button href="{{ route('login') }}">Área do organizador</x-primary-button>
         </div>
 
         <form method="GET" class="mt-6 grid gap-3 rounded-2xl bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-5">
@@ -38,7 +38,7 @@
                     <option value="date" @selected(($filters['sort'] ?? 'date') === 'date')>Mais recentes</option>
                     <option value="name" @selected(($filters['sort'] ?? '') === 'name')>Nome A–Z</option>
                 </select>
-                <button class="h-11 rounded-xl bg-amber-500 px-4 text-sm font-bold text-slate-900 hover:bg-amber-400">Filtrar</button>
+                <x-primary-button class="h-11">Filtrar</x-primary-button>
             </div>
         </form>
 

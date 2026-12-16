@@ -49,7 +49,7 @@
                         </td>
                         <td class="px-4 py-3 text-slate-500">{{ $participation->joined_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="px-4 py-3">
-                            <a href="{{ route('participant.show', $participation->game) }}" class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Abrir</a>
+                            <x-primary-button variant="secondary" size="sm" href="{{ route('participant.show', $participation->game) }}">Abrir</x-primary-button>
                         </td>
                     </tr>
                 @empty

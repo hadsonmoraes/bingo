@@ -4,7 +4,7 @@
 @section('content')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Partidas</h1>
-        <a href="{{ route('games.create') }}" class="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-700">Nova partida</a>
+        <x-primary-button href="{{ route('games.create') }}">Nova partida</x-primary-button>
     </div>
 
     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -27,9 +27,7 @@
                         </div>
                         <form method="POST" action="{{ route('games.shares.accept', [$invite->game, $invite]) }}">
                             @csrf
-                            <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
-                                Aceitar Convite
-                            </button>
+                            <x-primary-button type="submit">Aceitar Convite</x-primary-button>
                         </form>
                     </li>
                 @endforeach
@@ -44,9 +42,7 @@
         @if($ownGames->isEmpty())
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-500">
                 <p class="mb-4">Você ainda não tem jogos criados.</p>
-                <a href="{{ route('games.create') }}" class="inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
-                    Criar meu primeiro jogo
-                </a>
+                <x-primary-button href="{{ route('games.create') }}">Criar meu primeiro jogo</x-primary-button>
             </div>
         @else
             <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
@@ -106,9 +102,9 @@
                                 <td class="px-4 py-3 text-right">
                                     <div class="flex flex-wrap justify-end gap-1">
                                         @if ($game->status === 'in_progress' || $game->status === 'paused')
-                                            <a href="{{ route('games.draw', $game) }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 whitespace-nowrap">Sorteio</a>
+                                            <x-primary-button size="sm" href="{{ route('games.draw', $game) }}">Sorteio</x-primary-button>
                                         @endif
-                                        <a href="{{ route('games.show', $game) }}" class="ml-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300 whitespace-nowrap">Abrir</a>
+                                        <x-primary-button variant="secondary" size="sm" href="{{ route('games.show', $game) }}">Abrir</x-primary-button>
                                     </div>
                                 </td>
                             </tr>
@@ -187,9 +183,9 @@
                                 <td class="px-4 py-3 text-right">
                                     <div class="flex flex-wrap justify-end gap-1">
                                         @if ($game->status === 'in_progress' || $game->status === 'paused')
-                                            <a href="{{ route('games.draw', $game) }}" class="whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500">Sorteio</a>
+                                            <x-primary-button size="sm" href="{{ route('games.draw', $game) }}">Sorteio</x-primary-button>
                                         @endif
-                                        <a href="{{ route('games.show', $game) }}" class="whitespace-nowrap rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Abrir</a>
+                                        <x-primary-button variant="secondary" size="sm" href="{{ route('games.show', $game) }}">Abrir</x-primary-button>
                                     </div>
                                 </td>
                             </tr>

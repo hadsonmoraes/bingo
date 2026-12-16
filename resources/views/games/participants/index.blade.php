@@ -4,7 +4,7 @@
 @section('content')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Participantes</h1>
-        <a href="{{ route('games.show', $game) }}" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar ao jogo</a>
+        <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar ao jogo</x-primary-button>
     </div>
 
     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -72,18 +72,18 @@
                                 <form method="POST" action="{{ route('games.participants.destroy', [$game, $participation]) }}" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" data-confirm="Remover esta participação? A cartela será cancelada.">Remover</button>
+                                    <x-primary-button variant="danger" size="sm" type="submit" data-confirm="Remover esta participação? A cartela será cancelada.">Remover</x-primary-button>
                                 </form>
                             @elseif ($participation->status === 'pending')
                                 {{-- MELHORIA-002: Botões para aprovar/rejeitar participação pendente --}}
                                 <div class="flex gap-1">
                                     <form method="POST" action="{{ route('games.participants.approve', [$game, $participation]) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-emerald-500 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-400" data-confirm="Aprovar participação de {{ $participation->participant_name }}?">✓ Aprovar</button>
+                                        <x-primary-button variant="primary" size="sm" type="submit" data-confirm="Aprovar participação de {{ $participation->participant_name }}?">✓ Aprovar</x-primary-button>
                                     </form>
                                     <form method="POST" action="{{ route('games.participants.reject', [$game, $participation]) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-red-500 px-2 py-1 text-xs font-semibold text-white hover:bg-red-400" data-confirm="Rejeitar participação de {{ $participation->participant_name }}?">✗ Rejeitar</button>
+                                        <x-primary-button variant="danger" size="sm" type="submit" data-confirm="Rejeitar participação de {{ $participation->participant_name }}?">✗ Rejeitar</x-primary-button>
                                     </form>
                                 </div>
                             @endif

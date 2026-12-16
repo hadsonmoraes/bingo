@@ -46,11 +46,11 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <a href="{{ route('games.prizes.edit', [$game, $prize]) }}" class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Editar</a>
+                                <x-primary-button variant="secondary" size="sm" href="{{ route('games.prizes.edit', [$game, $prize]) }}">Editar</x-primary-button>
                                 @unless ($prize->winner)
                                     <form method="POST" action="{{ route('games.prizes.destroy', [$game, $prize]) }}" class="inline" data-confirm="Excluir este prêmio?">
                                         @csrf @method('DELETE')
-                                        <button class="ml-1 rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Excluir</button>
+                                        <x-primary-button variant="danger" size="sm" type="submit">Excluir</x-primary-button>
                                     </form>
                                 @endunless
                             </td>
@@ -133,7 +133,7 @@
                        class="mt-1 w-full rounded-xl border-slate-300 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-white">
             </div>
 
-            <button type="submit" class="w-full rounded-xl bg-amber-500 py-3 font-bold text-slate-900 hover:bg-amber-400">Cadastrar prêmio</button>
+            <x-primary-button type="submit" class="w-full">Cadastrar prêmio</x-primary-button>
         </form>
     </div>
 @endsection

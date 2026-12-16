@@ -102,19 +102,19 @@
                                 <form method="POST" action="{{ route('admin.users.block', $user) }}" class="inline">
                                     @csrf
                                     <input type="hidden" name="reason" value="Bloqueio administrativo">
-                                    <button type="submit" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-400" data-confirm="Bloquear este usuário?">Bloquear</button>
+                                    <x-primary-button variant="primary" type="submit" data-confirm="Bloquear este usuário?">Bloquear</x-primary-button>
                                 </form>
                             @else
                                 <form method="POST" action="{{ route('admin.users.unblock', $user) }}" class="inline">
                                     @csrf
-                                    <button type="submit" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-400">Desbloquear</button>
+                                    <x-primary-button variant="primary" type="submit">Desbloquear</x-primary-button>
                                 </form>
                             @endif
                             
                             <form method="POST" action="{{ route('admin.users.delete', $user) }}" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-400" data-confirm="Excluir este usuário? Seus jogos e dados serão preservados.">Excluir</button>
+                                <x-primary-button variant="danger" type="submit" data-confirm="Excluir este usuário? Seus jogos e dados serão preservados.">Excluir</x-primary-button>
                             </form>
                         @else
                             <span class="text-sm text-slate-400">Administradores não podem ser bloqueados ou excluídos.</span>
@@ -122,7 +122,7 @@
                     @else
                         <form method="POST" action="{{ route('admin.users.restore', $user->id) }}" class="inline">
                             @csrf
-                            <button type="submit" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-400" data-confirm="Restaurar este usuário?">Restaurar</button>
+                            <x-primary-button variant="primary" type="submit" data-confirm="Restaurar este usuário?">Restaurar</x-primary-button>
                         </form>
                     @endif
                 </div>

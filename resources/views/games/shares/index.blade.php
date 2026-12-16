@@ -4,9 +4,7 @@
 @section('content')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Gerenciar Acessos</h1>
-        <a href="{{ route('games.show', $game) }}" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">
-            Voltar ao jogo
-        </a>
+        <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar ao jogo</x-primary-button>
     </div>
 
     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -66,18 +64,14 @@
                                           data-confirm-button="Revogar acesso">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100">
-                                            Revogar
-                                        </button>
+                                        <x-primary-button variant="danger" size="sm" type="submit">Revogar</x-primary-button>
                                     </form>
                                 @endif
                                 
                                 @if($share->status === 'pending' && $share->user_id === auth()->id())
                                     <form method="POST" action="{{ route('games.shares.accept', [$game, $share]) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">
-                                            Aceitar Convite
-                                        </button>
+                                        <x-primary-button variant="primary" size="sm" type="submit">Aceitar Convite</x-primary-button>
                                     </form>
                                 @endif
                             </td>
@@ -130,9 +124,7 @@
                 </div>
                 
                 <div class="mt-6">
-                    <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
-                        Enviar Convite
-                    </button>
+                    <x-primary-button type="submit">Enviar Convite</x-primary-button>
                 </div>
             </form>
         </div>

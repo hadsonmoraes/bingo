@@ -7,7 +7,7 @@
             <h1 class="text-2xl font-bold">Editar prêmio</h1>
             <p class="text-sm text-slate-500">{{ $game->name }}</p>
         </div>
-        <a href="{{ route('games.prizes.index', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+        <x-primary-button variant="secondary" href="{{ route('games.prizes.index', $game) }}">Voltar</x-primary-button>
     </div>
 
     <form method="POST" action="{{ route('games.prizes.update', [$game, $prize]) }}" enctype="multipart/form-data" id="prize-form"
@@ -83,8 +83,8 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('games.prizes.index', $game) }}" class="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:text-slate-900">Cancelar</a>
-            <button type="submit" class="rounded-xl bg-amber-500 px-6 py-2 font-bold text-slate-900 hover:bg-amber-400">Salvar</button>
+            <x-primary-button variant="ghost" href="{{ route('games.prizes.index', $game) }}">Cancelar</x-primary-button>
+            <x-primary-button type="submit">Salvar</x-primary-button>
         </div>
     </form>
 @endsection

@@ -42,9 +42,9 @@
                 </select>
             </div>
             <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
-                <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700">Filtrar</button>
+                <x-primary-button type="submit">Filtrar</x-primary-button>
                 @if (request()->hasAny(['search', 'type', 'status']))
-                    <a href="{{ route('admin.users.index') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Limpar</a>
+                    <x-primary-button variant="secondary" href="{{ route('admin.users.index') }}">Limpar</x-primary-button>
                 @endif
             </div>
         </form>
@@ -98,7 +98,7 @@
                         <td class="px-4 py-3 text-slate-500">{{ $user->last_login_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap gap-1">
-                                <a href="{{ route('admin.users.show', $user) }}" class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Ver</a>
+                                <x-primary-button variant="secondary" size="sm" href="{{ route('admin.users.show', $user) }}">Ver</x-primary-button>
                                 
                                 @if (! $user->trashed())
                                     @if (! $user->isAdmin())
@@ -106,19 +106,19 @@
                                             <form method="POST" action="{{ route('admin.users.block', $user) }}" class="inline">
                                                 @csrf
                                                 <input type="hidden" name="reason" value="Bloqueio administrativo">
-                                                <button type="submit" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-amber-400" data-confirm="Bloquear este usuário?">Bloquear</button>
+                                                <x-primary-button variant="primary" size="sm" type="submit" data-confirm="Bloquear este usuário?">Bloquear</x-primary-button>
                                             </form>
                                         @else
                                             <form method="POST" action="{{ route('admin.users.unblock', $user) }}" class="inline">
                                                 @csrf
-                                                <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-400">Desbloquear</button>
+                                                <x-primary-button variant="primary" size="sm" type="submit">Desbloquear</x-primary-button>
                                             </form>
                                         @endif
                                         
                                         <form method="POST" action="{{ route('admin.users.delete', $user) }}" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" data-confirm="Excluir este usuário? Seus jogos e dados serão preservados.">Excluir</button>
+                                            <x-primary-button variant="danger" size="sm" type="submit" data-confirm="Excluir este usuário? Seus jogos e dados serão preservados.">Excluir</x-primary-button>
                                         </form>
                                     @else
                                         <span class="text-xs text-slate-400">Protegido</span>
@@ -126,7 +126,7 @@
                                 @else
                                     <form method="POST" action="{{ route('admin.users.restore', $user->id) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-400" data-confirm="Restaurar este usuário?">Restaurar</button>
+                                        <x-primary-button variant="primary" size="sm" type="submit" data-confirm="Restaurar este usuário?">Restaurar</x-primary-button>
                                     </form>
                                 @endif
                             </div>

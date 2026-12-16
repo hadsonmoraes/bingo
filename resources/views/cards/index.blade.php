@@ -8,15 +8,11 @@
             <p class="text-sm text-slate-500">{{ $game->name }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('games.cards.print', $game) }}" target="_blank" rel="noopener"
-               class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Pré-visualizar / imprimir ↗</a>
-            <a href="{{ route('games.cards.pdf', $game) }}?per_page=2&stub=1"
-               class="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600">Gerar PDF A4</a>
-            <a href="{{ route('games.templates.index', $game) }}"
-               class="rounded-xl bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-600">🎨 Arte personalizada</a>
-            <a href="{{ route('games.cards.art-model', $game) }}"
-               class="rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600">⬇ Baixar arte para editar (modelo-base)</a>
-            <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+            <x-primary-button href="{{ route('games.cards.print', $game) }}" target="_blank" rel="noopener">Pré-visualizar / imprimir ↗</x-primary-button>
+            <x-primary-button variant="danger" href="{{ route('games.cards.pdf', $game) }}?per_page=2&stub=1">Gerar PDF A4</x-primary-button>
+            <x-primary-button variant="secondary" href="{{ route('games.templates.index', $game) }}">🎨 Arte personalizada</x-primary-button>
+            <x-primary-button variant="secondary" href="{{ route('games.cards.art-model', $game) }}">⬇ Baixar arte para editar (modelo-base)</x-primary-button>
+            <x-primary-button variant="ghost" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
         </div>
     </div>
 
@@ -70,7 +66,7 @@
                        class="mt-1 w-full rounded-xl border-slate-300 focus:border-amber-500 focus:ring-amber-500">
                 <p class="mt-1 text-xs text-slate-500">Use 1 para uma única grade disputando todos os prêmios. Se houver mais blocos, cada um também poderá disputar todos os prêmios.</p>
                 @error('blocks_count')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-                <button type="submit" class="mt-4 w-full rounded-xl bg-amber-500 py-3 font-bold text-slate-900 hover:bg-amber-400">Gerar cartelas</button>
+                <x-primary-button type="submit" class="mt-4 w-full">Gerar cartelas</x-primary-button>
             </form>
 
             <form method="GET" class="rounded-2xl bg-white p-6 shadow">
@@ -86,7 +82,7 @@
                         <option value="{{ $value }}" {{ request('status') === $value ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="mt-4 w-full rounded-xl bg-slate-900 py-2.5 font-semibold text-white hover:bg-slate-700">Filtrar</button>
+                <x-primary-button type="submit" class="mt-4 w-full">Filtrar</x-primary-button>
             </form>
         </div>
 
@@ -113,7 +109,7 @@
                                            class="w-32 rounded-lg border-slate-300 px-2 py-1 text-sm focus:border-amber-500 focus:ring-amber-500">
                                     <input type="text" name="buyer_phone" value="{{ $card->buyer_phone }}" placeholder="Telefone"
                                            class="w-28 rounded-lg border-slate-300 px-2 py-1 text-sm focus:border-amber-500 focus:ring-amber-500">
-                                    <button class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700">Salvar</button>
+                                    <x-primary-button variant="secondary" size="sm">Salvar</x-primary-button>
                                 </form>
                             </td>
                             <td class="px-3 py-3">
@@ -135,23 +131,21 @@
                                     <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-2 ring-amber-300 mr-1"
                                           title="Esta cartela foi impressa com prêmios que foram alterados depois. Reimprima para atualizar.">⚠ Prêmios desatualizados</span>
                                 @endif
-                                <a href="{{ route('games.cards.print', $game) }}?card={{ $card->code }}" target="_blank" rel="noopener"
-                                   class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300">Reimprimir</a>
+                                <x-primary-button variant="secondary" size="sm" href="{{ route('games.cards.print', $game) }}?card={{ $card->code }}" target="_blank" rel="noopener">Reimprimir</x-primary-button>
                                 @if ($card->status === 'cancelled')
                                     <form method="POST" action="{{ route('games.cards.cancel', [$game, $card]) }}" class="inline">
                                         @csrf
                                         <input type="hidden" name="restore" value="1">
-                                        <button class="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-200">Reativar</button>
+                                        <x-primary-button variant="secondary" size="sm">Reativar</x-primary-button>
                                     </form>
                                 @elseif ($card->status !== 'winner')
                                     <form method="POST" action="{{ route('games.cards.cancel', [$game, $card]) }}" class="inline"
                                           data-confirm="Cancelar a cartela {{ $card->code }}? Ela sairá da contagem da rodada.">
                                         @csrf
-                                        <button class="rounded-lg bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-200">Cancelar</button>
+                                        <x-primary-button variant="danger" size="sm">Cancelar</x-primary-button>
                                     </form>
                                 @endif
-                                <a href="{{ route('games.cards.art', $game) }}?card={{ $card->code }}"
-                                   class="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-200">Arte SVG</a>
+                                <x-primary-button variant="secondary" size="sm" href="{{ route('games.cards.art', $game) }}?card={{ $card->code }}">Arte SVG</x-primary-button>
                             </td>
                         </tr>
                     @empty

@@ -9,10 +9,10 @@
         </div>
         <div class="flex gap-2">
             @if (in_array($game->status, ['in_progress', 'paused']))
-                <a href="{{ route('games.draw', $game) }}" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-slate-900 hover:bg-amber-400">Tela de sorteio</a>
+                <x-primary-button href="{{ route('games.draw', $game) }}">Tela de sorteio</x-primary-button>
             @endif
-            <a href="{{ route('games.report.export', $game) }}" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-500">Exportar JSON completo</a>
-            <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+            <x-primary-button variant="secondary" href="{{ route('games.report.export', $game) }}">Exportar JSON completo</x-primary-button>
+            <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
         </div>
     </div>
 

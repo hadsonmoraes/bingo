@@ -18,20 +18,20 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('games.edit', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-300">Editar evento</a>
+            <x-primary-button variant="secondary" href="{{ route('games.edit', $game) }}">Editar evento</x-primary-button>
             @if ($game->status === 'setup')
                 <form method="POST" action="{{ route('games.start', $game) }}">
                     @csrf
-                    <button class="rounded-xl bg-emerald-600 px-5 py-2.5 font-bold text-white hover:bg-emerald-500">Iniciar partida</button>
+                    <x-primary-button type="submit">Iniciar partida</x-primary-button>
                 </form>
             @endif
             @if (in_array($game->status, ['in_progress', 'paused']))
-                <a href="{{ route('games.draw', $game) }}" class="rounded-xl bg-amber-500 px-5 py-2.5 font-bold text-slate-900 hover:bg-amber-400">Tela de sorteio</a>
-                <a href="{{ $game->screenUrl() }}" target="_blank" rel="noopener" class="rounded-xl bg-slate-900 px-5 py-2.5 font-bold text-white hover:bg-slate-700">Tela pública</a>
+                <x-primary-button href="{{ route('games.draw', $game) }}">Tela de sorteio</x-primary-button>
+                <x-primary-button variant="secondary" href="{{ $game->screenUrl() }}" target="_blank" rel="noopener">Tela pública</x-primary-button>
                 <form method="POST" action="{{ route('games.finish', $game) }}"
                       data-confirm="Encerrar a partida? Não será possível registrar novas pedras.">
                     @csrf
-                    <button class="rounded-xl bg-red-600 px-5 py-2.5 font-bold text-white hover:bg-red-500">Encerrar</button>
+                    <x-primary-button variant="danger" type="submit">Encerrar</x-primary-button>
                 </form>
             @endif
         </div>
@@ -69,31 +69,28 @@
                                 @if ($game->isRegistrationOpen())
                                     <form method="POST" action="{{ route('games.registration.close', $game) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-amber-500 px-2 py-1 text-xs font-semibold text-white hover:bg-amber-400" data-confirm="Encerrar as inscrições para este jogo?">Encerrar inscrições</button>
+                                        <x-primary-button size="sm" type="submit" data-confirm="Encerrar as inscrições para este jogo?">Encerrar inscrições</x-primary-button>
                                     </form>
                                 @else
                                     <form method="POST" action="{{ route('games.registration.open', $game) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="rounded-lg bg-emerald-500 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-400" data-confirm="Reabrir as inscrições para este jogo?">Reabrir inscrições</button>
+                                        <x-primary-button size="sm" type="submit" data-confirm="Reabrir as inscrições para este jogo?">Reabrir inscrições</x-primary-button>
                                     </form>
                                 @endif
                             @endif
                         </div>
                     </div>
                     @if ($game->online_participation_type === 'rapido')
-                        <a href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" target="_blank" rel="noopener"
-                            class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-400">
+                        <x-primary-button variant="secondary" href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" target="_blank" rel="noopener">
                             Abrir link de participação
-                        </a>
+                        </x-primary-button>
                     @elseif ($game->online_participation_type === 'cadastro')
                         @if ($game->isRegistrationOpen())
                             <form method="POST" action="{{ route('games.participate', $game) }}" class="flex gap-2">
                                 @csrf
                                 <input type="text" name="name" value="{{ auth()->user()->name }}" required
                                     class="rounded-xl border-slate-300 px-3 py-2 text-sm" placeholder="Seu nome">
-                                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500">
-                                    Participar deste bingo
-                                </button>
+                                <x-primary-button type="submit">Participar deste bingo</x-primary-button>
                             </form>
                         @else
                             <span class="text-sm text-slate-500">As inscrições estão encerradas</span>
@@ -155,8 +152,8 @@
             @else
                 <p class="mt-3 text-sm text-slate-600">{{ $game->cards_count }} cartela(s) gerada(s). Use a página de cartelas para imprimir.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <a href="{{ route('games.cards.print', $game) }}" target="_blank" rel="noopener" class="inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Imprimir cartelas</a>
-                    <a href="{{ route('games.check', $game) }}" target="_blank" rel="noopener" class="inline-block rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-400">Conferir cartelas</a>
+                    <x-primary-button href="{{ route('games.cards.print', $game) }}" target="_blank" rel="noopener">Imprimir cartelas</x-primary-button>
+                    <x-primary-button href="{{ route('games.check', $game) }}" target="_blank" rel="noopener">Conferir cartelas</x-primary-button>
                 </div>
             @endif
         </div>

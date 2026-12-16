@@ -69,12 +69,12 @@
                             <div class="flex flex-wrap gap-1">
                                 <form method="POST" action="{{ route('admin.trash.restore', ['type' => $type, 'id' => $item->id]) }}" class="inline">
                                     @csrf
-                                    <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-400" data-confirm="Restaurar este registro?">Restaurar</button>
+                                    <x-primary-button variant="secondary" size="sm" type="submit" data-confirm="Restaurar este registro?">Restaurar</x-primary-button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.trash.force-delete', ['type' => $type, 'id' => $item->id]) }}" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" data-confirm="EXCLUIR PERMANENTEMENTE? Esta ação não pode ser desfeita.">Excluir Definitivamente</button>
+                                    <x-primary-button variant="danger" size="sm" type="submit" data-confirm="EXCLUIR PERMANENTEMENTE? Esta ação não pode ser desfeita.">Excluir Definitivamente</x-primary-button>
                                 </form>
                             </div>
                         </td>

@@ -8,9 +8,8 @@
             <p class="text-sm text-slate-500">{{ $game->name }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('games.cards.art-model', $game) }}"
-               class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">⬇ Baixar modelo-base para editar</a>
-            <a href="{{ route('games.cards.index', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar às cartelas</a>
+            <x-primary-button href="{{ route('games.cards.art-model', $game) }}">⬇ Baixar modelo-base para editar</x-primary-button>
+            <x-primary-button variant="secondary" href="{{ route('games.cards.index', $game) }}">Voltar às cartelas</x-primary-button>
         </div>
     </div>
 
@@ -39,9 +38,7 @@
                    class="mt-1 w-full rounded-xl border-slate-300 text-sm">
             @error('art')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
 
-            <button type="submit" class="mt-4 w-full rounded-xl bg-amber-500 py-3 font-bold text-slate-900 hover:bg-amber-400">
-                Importar arte
-            </button>
+            <x-primary-button type="submit" class="mt-4 w-full">Importar arte</x-primary-button>
             <p class="mt-2 text-xs text-slate-500">
                 SVG com scripts ou arquivos corrompidos são rejeitados na validação.
             </p>
@@ -71,24 +68,22 @@
                         @endif
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a href="{{ $template->artUrl() }}" target="_blank" rel="noopener"
-                           class="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300">Ver arte</a>
-                        <a href="{{ route('games.templates.edit', [$game, $template]) }}"
-                           class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Mapear áreas</a>
+                        <x-primary-button variant="secondary" size="sm" href="{{ $template->artUrl() }}" target="_blank" rel="noopener">Ver arte</x-primary-button>
+                        <x-primary-button variant="primary" size="sm" href="{{ route('games.templates.edit', [$game, $template]) }}">Mapear áreas</x-primary-button>
                         @if (! $template->is_default)
                             <form method="POST" action="{{ route('games.templates.default', [$game, $template]) }}">
                                 @csrf
-                                <button class="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-200">Definir padrão</button>
+                                <x-primary-button variant="secondary" size="sm" type="submit">Definir padrão</x-primary-button>
                             </form>
                         @endif
                         <form method="POST" action="{{ route('games.templates.duplicate', [$game, $template]) }}">
                             @csrf
-                            <button class="rounded-lg bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-200">Duplicar</button>
+                            <x-primary-button variant="secondary" size="sm" type="submit">Duplicar</x-primary-button>
                         </form>
                         <form method="POST" action="{{ route('games.templates.destroy', [$game, $template]) }}"
                               data-confirm="Excluir o modelo “{{ $template->name }}”?">
                             @csrf @method('DELETE')
-                            <button class="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200">Excluir</button>
+                            <x-primary-button variant="danger" size="sm" type="submit">Excluir</x-primary-button>
                         </form>
                     </div>
                 </div>

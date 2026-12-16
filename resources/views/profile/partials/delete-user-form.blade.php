@@ -20,9 +20,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500">
-                {{ __('Excluir conta') }}
-            </button>
+            <x-primary-button variant="danger" type="submit">{{ __('Excluir conta') }}</x-primary-button>
         </div>
     </form>
 </section>

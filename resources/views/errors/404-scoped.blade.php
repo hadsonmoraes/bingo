@@ -15,14 +15,8 @@
         <p class="mt-3 text-slate-600">{{ $message ?? 'Esta partida não foi encontrada ou não pertence a você.' }}</p>
 
         <div class="mt-6 flex justify-center gap-3">
-            <a href="{{ route('games.index') }}"
-               class="rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-900 hover:bg-amber-400 transition">
-                Voltar para minhas partidas
-            </a>
-            <a href="{{ url('/') }}"
-               class="rounded-xl bg-slate-200 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-300 transition">
-                Ir para o início
-            </a>
+            <x-primary-button href="{{ route('games.index') }}">Voltar para minhas partidas</x-primary-button>
+            <x-primary-button variant="secondary" href="{{ url('/') }}">Ir para o início</x-primary-button>
         </div>
     </div>
 @endsection

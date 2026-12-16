@@ -7,7 +7,7 @@
             <h1 class="text-2xl font-bold">Mapear áreas da arte</h1>
             <p class="text-sm text-slate-500">{{ $template->name }} · {{ $game->name }}</p>
         </div>
-        <a href="{{ route('games.templates.index', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar aos modelos</a>
+        <x-primary-button variant="secondary" href="{{ route('games.templates.index', $game) }}">Voltar aos modelos</x-primary-button>
     </div>
 
     <div class="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -83,9 +83,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="w-full rounded-xl bg-amber-500 py-3 font-bold text-slate-900 hover:bg-amber-400">
-                Salvar mapeamento
-            </button>
+            <x-primary-button type="submit" class="w-full">Salvar mapeamento</x-primary-button>
         </div>
 
         {{-- Pré-visualização A4 com a arte e as áreas sobrepostas --}}
