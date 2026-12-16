@@ -37,11 +37,53 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-4">
+    <div class="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-{{ $game->isOnline() ? '5' : '4' }}">
         <div class="rounded-2xl bg-white p-5 shadow">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pedras sorteadas</p>
             <p class="mt-1 text-3xl font-black">{{ $game->draws_count }}</p>
         </div>
+
+        @if ($game->isOnline())
+            <div class="rounded-2xl bg-white p-5 shadow lg:col-span-2">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Participação online</p>
+                <p class="mt-1 text-sm text-slate-500">
+                    @if ($game->online_participation_type === 'rapido')
+                        Bingo Rápido — participante entra apenas com nome.
+                    @elseif ($game->online_participation_type === 'cadastro')
+                        Bingo com cadastro — participante entra com conta autenticada.
+                    @else
+                        Modalidade ainda não definida.
+                    @endif
+                </p>
+
+                {{-- Ação de participação — só para quem não é o organizador/admin --}}
+                @php
+                    $user = auth()->user();
+                    $isOwnerOrAdmin = $user && ($game->isOwner($user) || $user->isAdmin());
+                    $hasActiveShare = $user && $game->shareFor($user);
+                @endphp
+                @if (! $isOwnerOrAdmin && ! $hasActiveShare)
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        @if ($game->online_participation_type === 'rapido')
+                            <x-primary-button variant="secondary" href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" target="_blank" rel="noopener">
+                                Abrir link de participação
+                            </x-primary-button>
+                        @elseif ($game->online_participation_type === 'cadastro')
+                            @if ($game->isRegistrationOpen())
+                                <form method="POST" action="{{ route('games.participate', $game) }}" class="flex items-center gap-2 w-full max-w-xs">
+                                    @csrf
+                                    <input type="text" name="name" value="{{ $user->name }}" required
+                                        class="flex-1 min-w-0 rounded-xl border-slate-300 px-3 py-2 text-sm" placeholder="Seu nome">
+                                    <x-primary-button type="submit">Participar</x-primary-button>
+                                </form>
+                            @else
+                                <span class="text-sm text-slate-500">As inscrições estão encerradas</span>
+                            @endif
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @endif
         <div class="rounded-2xl bg-white p-5 shadow">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cartelas geradas</p>
             <p class="mt-1 text-3xl font-black">{{ $game->cards_count }}</p>
