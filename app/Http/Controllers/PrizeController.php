@@ -79,6 +79,9 @@ class PrizeController extends Controller
             'to' => $next->name,
         ]);
 
+        // Encerra inscrições automaticamente quando o último prêmio começa.
+        $game->closeRegistrationForLastPrize();
+
         Cache::forget("game.state.{$game->id}");
 
         $message = sprintf(

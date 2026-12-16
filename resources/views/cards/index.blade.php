@@ -49,10 +49,23 @@
         </div>
     @endsession
 
+    {{-- Mensagem de inscrições encerradas --}}
+    @if (! $game->isRegistrationOpen())
+        <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-6 shadow">
+            <h2 class="font-bold text-red-900">Inscrições encerradas</h2>
+            <p class="mt-1 text-sm text-red-700">
+                O último prêmio deste bingo já começou. Não é mais possível gerar novas cartelas.
+            </p>
+        </div>
+    @endif
+
     <div class="mt-6 grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div class="h-fit space-y-6">
-            <form method="POST" action="{{ route('games.cards.generate', $game) }}" class="rounded-2xl bg-white p-6 shadow">
+            <form method="POST" action="{{ route('games.cards.generate', $game) }}" class="rounded-2xl bg-white p-6 shadow {{ ! $game->isRegistrationOpen() ? 'opacity-50 pointer-events-none' : '' }}">
                 @csrf
+                @if (! $game->isRegistrationOpen())
+                    <input type="hidden" name="_disabled" value="1">
+                @endif
                 <h2 class="font-bold">Gerar novo lote</h2>
                 <p class="mt-1 text-xs text-slate-500">
                     Códigos únicos automáticos, combinações válidas e sem cartelas integralmente duplicadas.

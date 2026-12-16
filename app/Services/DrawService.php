@@ -156,6 +156,9 @@ class DrawService
                 'sequence' => $sequence,
             ]);
 
+            // Encerra inscrições automaticamente quando o último prêmio começa.
+            $lockedGame->closeRegistrationForLastPrize();
+
             return [
                 'draw' => $draw,
                 'winners' => $automatic

@@ -37,6 +37,53 @@
         </div>
     </div>
 
+    {{-- Mensagem de status das inscrições e prêmio atual --}}
+    @if ($game->status === 'in_progress' || $game->status === 'paused')
+        @php
+            $currentPrize = $game->prizes()->where('id', $game->current_prize_id)->first();
+            $nextEligiblePrize = $game->getNextEligiblePrize();
+            $registrationsClosed = ! $game->isRegistrationOpen();
+        @endphp
+
+        @if ($registrationsClosed)
+            <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-6 shadow">
+                <div class="flex flex-wrap items-start gap-3">
+                    <div class="flex-1 min-w-0">
+                        <h2 class="font-bold text-red-900">Inscrições encerradas</h2>
+                        <p class="mt-1 text-sm text-red-700">
+                            O último prêmio deste bingo já começou. Não é mais possível gerar novas cartelas ou participar desta edição.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @elseif ($currentPrize)
+            <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-6 shadow">
+                <div class="flex flex-wrap items-start gap-3">
+                    <div class="flex-1 min-w-0">
+                        <h2 class="font-bold text-amber-900">Prêmio em disputa: {{ $currentPrize->name }}</h2>
+                        <p class="mt-1 text-sm text-amber-700">
+                            @if ($nextEligiblePrize)
+                                Se você gerar sua cartela agora, ela não participará dos prêmios anteriores nem do prêmio que já está em andamento.
+                                Sua cartela será válida a partir do prêmio <strong>{{ $nextEligiblePrize->name }}</strong>.
+                            @else
+                                Este é o último prêmio. Não é mais possível gerar novas cartelas.
+                            @endif
+                        </p>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        @if ($game->canUserManage(auth()->user()) || $game->shareFor(auth()->user()))
+                            @if ($game->isRegistrationOpen())
+                                <x-primary-button href="{{ route('games.cards.index', $game) }}">Gerar cartelas</x-primary-button>
+                            @else
+                                <span class="text-xs text-slate-500">Encerrado</span>
+                            @endif
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+
     <div class="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-{{ $game->isOnline() ? '5' : '4' }}">
         <div class="rounded-2xl bg-white p-5 shadow">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pedras sorteadas</p>

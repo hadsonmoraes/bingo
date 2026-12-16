@@ -41,6 +41,15 @@ class WinnerService
                 throw new \DomainException('Esta cartela está cancelada e não pode receber prêmios.');
             }
 
+            // Verifica se a cartela é elegível para concorrer a este prêmio.
+            // Uma cartela gerada durante um prêmio anterior não pode concorrer
+            // a prêmios que já foram iniciados.
+            if (! $lockedCard->isEligibleForPrize($lockedPrize)) {
+                throw new \DomainException(
+                    'Esta cartela não é elegível para este prêmio. Ela foi gerada após o início desta disputa.'
+                );
+            }
+
             $eligibleBlocks = $lockedCard->effectiveBlocks()
                 ->filter(fn (CardBlock $block): bool => $block->competesForPrize($lockedPrize));
 

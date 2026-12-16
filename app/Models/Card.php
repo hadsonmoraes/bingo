@@ -42,6 +42,7 @@ class Card extends Model
         'printed_at',
         'prize_snapshot',
         'access_token',
+        'eligible_from_prize_id',
     ];
 
     protected function casts(): array
@@ -152,6 +153,73 @@ class Card extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
+    }
+
+    /**
+     * Prêmio a partir do qual esta cartela é elegível para concorrer.
+     * Null significa que é elegível a partir do primeiro prêmio.
+     */
+    public function eligibleFromPrize(): ?BelongsTo
+    {
+        return $this->belongsTo(Prize::class, 'eligible_from_prize_id');
+    }
+
+    /**
+     * Verifica se esta cartela é elegível para concorrer ao prêmio informado.
+     * Uma cartela é elegível se o prêmio informado for igual ou posterior ao
+     * prêmio a partir do qual ela foi gerada.
+     */
+    public function isEligibleForPrize(Prize $prize): bool
+    {
+        // Se não há prêmio de referência, é elegível a partir do primeiro prêmio
+        if ($this->eligible_from_prize_id === null) {
+            return true;
+        }
+
+        // Obtém a sequência de prêmios do jogo
+        $sequence = $this->game->prizes()->orderBy('sort_order')->orderBy('id')->get();
+
+        $eligiblePosition = null;
+        $targetPosition = null;
+
+        foreach ($sequence as $index => $p) {
+            if ($p->id === $this->eligible_from_prize_id) {
+                $eligiblePosition = $index;
+            }
+            if ($p->id === $prize->id) {
+                $targetPosition = $index;
+            }
+        }
+
+        // Se não encontrou algum dos prêmios na sequência, não é elegível
+        if ($eligiblePosition === null || $targetPosition === null) {
+            return false;
+        }
+
+        // É elegível se o prêmio alvo for igual ou posterior ao prêmio de referência
+        return $targetPosition >= $eligiblePosition;
+    }
+
+    /**
+     * Retorna a posição (base 0) do prêmio a partir do qual esta cartela é elegível.
+     * Retorna 0 se é elegível a partir do primeiro prêmio.
+     * Retorna null se não há prêmio de referência definido.
+     */
+    public function getEligiblePrizePosition(): ?int
+    {
+        if ($this->eligible_from_prize_id === null) {
+            return 0;
+        }
+
+        $sequence = $this->game->prizes()->orderBy('sort_order')->orderBy('id')->get();
+
+        foreach ($sequence as $index => $prize) {
+            if ($prize->id === $this->eligible_from_prize_id) {
+                return $index;
+            }
+        }
+
+        return null;
     }
 
     public function blocks(): HasMany

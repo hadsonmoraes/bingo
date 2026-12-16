@@ -19,6 +19,16 @@
             <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
         </div>
     </header>
+    {{-- Mensagem de inscrições encerradas --}}
+    @if (! $game->isRegistrationOpen())
+        <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-6 shadow">
+            <h2 class="font-bold text-red-900">Inscrições encerradas</h2>
+            <p class="mt-1 text-sm text-red-700">
+                O último prêmio deste bingo já começou. Não é mais possível gerar novas cartelas ou participar desta edição.
+            </p>
+        </div>
+    @endif
+
     <div id="alert-box" class="mt-3 hidden" role="alert" aria-live="assertive"></div>
     <div id="paused-banner" class="mt-3 hidden rounded-xl bg-amber-100 px-4 py-3 text-center font-bold text-amber-900" aria-live="assertive" aria-atomic="true">Sorteio pausado. Continue a partida para sortear a próxima pedra.</div>
 

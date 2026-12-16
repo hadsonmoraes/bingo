@@ -198,6 +198,10 @@ class GameController extends Controller
             ->whereIn('status', [Card::STATUS_AVAILABLE, Card::STATUS_SOLD])
             ->update(['status' => Card::STATUS_IN_PLAY]);
 
+        // Se houver apenas um prêmio, as inscrições são encerradas automaticamente
+        // porque o único prêmio já está em disputa
+        $game->closeRegistrationForLastPrize();
+
         $game->recordEvent(GameEvent::TYPE_GAME_STARTED, ['at' => now()->toDateTimeString()]);
 
         Cache::forget("game.state.{$game->id}");

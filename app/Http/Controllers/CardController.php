@@ -70,6 +70,11 @@ class CardController extends Controller
     {
         $this->authorize('generate', $game);
 
+        // Impede geração de cartelas quando as inscrições estão fechadas.
+        if (! $game->isRegistrationOpen()) {
+            return back()->with('error', 'As inscrições estão encerradas. Não é possível gerar novas cartelas.');
+        }
+
         $validated = $request->validated();
 
         $quantity = (int) $validated['quantity'];

@@ -6,6 +6,7 @@ use App\Models\Card;
 use App\Models\CardBlock;
 use App\Models\Game;
 use App\Models\Prize;
+use App\Services\GameStateService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -111,6 +112,27 @@ class CardGenerator
             $sharePrizes = $blocksCount !== null;
             $blocksCount ??= max(1, $prizes->count());
 
+            // Determina o prêmio a partir do qual esta cartela será elegível.
+            // Se o jogo ainda não começou (status = setup), é elegível a partir do primeiro (null).
+            // Se o jogo já começou, usa o GameStateService para obter o prêmio atual em disputa,
+            // respeitando o ponteiro manual e a sequência do último para o primeiro.
+            // Se há prêmio em disputa, é elegível a partir do próximo prêmio na sequência.
+            $eligibleFromPrizeId = null;
+            if ($game->status !== Game::STATUS_SETUP) {
+                $state = app(GameStateService::class);
+                $currentPrize = $state->currentPrize($game);
+                if ($currentPrize) {
+                    // Busca pelo ID para evitar comparação de identidade de objeto
+                    $currentPrizeIndex = $prizes->search(function ($prize) use ($currentPrize) {
+                        return $prize->id === $currentPrize->id;
+                    });
+                    $nextEligiblePrize = $currentPrizeIndex !== false
+                        ? $prizes->slice($currentPrizeIndex + 1)->first()
+                        : null;
+                    $eligibleFromPrizeId = $nextEligiblePrize?->id;
+                }
+            }
+
             $blocks = [];
             if ($prizes->isNotEmpty()) {
                 for ($index = 0; $index < $blocksCount; $index++) {
@@ -146,6 +168,7 @@ class CardGenerator
                 'batch' => $batch,
                 'status' => Card::STATUS_AVAILABLE,
                 'prize_snapshot' => $prizes->map(fn (Prize $prize) => $prize->snapshot())->all(),
+                'eligible_from_prize_id' => $eligibleFromPrizeId,
             ]);
 
             foreach ($blocks as $block) {

@@ -317,6 +317,106 @@ class Game extends Model
     }
 
     /**
+     * Verifica se o prêmio informado é o último prêmio da sequência de disputa.
+     */
+    public function isLastPrize(Prize $prize): bool
+    {
+        $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        return $sequence->last()?->id === $prize->id;
+    }
+
+    /**
+     * Verifica se as inscrições devem ser encerradas automaticamente porque
+     * o último prêmio já foi iniciado.
+     */
+    public function isRegistrationClosedByLastPrize(): bool
+    {
+        return $this->registration_closed && $this->registration_closed_at !== null;
+    }
+
+    /**
+     * Encerra as inscrições automaticamente quando o último prêmio começa.
+     * Retorna true se as inscrições foram encerradas por esta ação.
+     */
+    public function closeRegistrationForLastPrize(): bool
+    {
+        $prizes = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+
+        if ($prizes->isEmpty()) {
+            return false;
+        }
+
+        $lastPrize = $prizes->last();
+        $currentPrizeId = $this->current_prize_id;
+
+        // Se já está fechado, não faz nada
+        if ($this->registration_closed) {
+            return false;
+        }
+
+        // Se não há prêmio atual definido (jogo acabou de iniciar) e há apenas um prêmio,
+        // fecha as inscrições porque o único prêmio já está em disputa
+        if ($currentPrizeId === null && $prizes->count() === 1) {
+            $this->closeRegistration();
+
+            return true;
+        }
+
+        // Se o prêmio atual é o último, fecha as inscrições
+        if ($currentPrizeId === $lastPrize->id) {
+            $this->closeRegistration();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Retorna a posição (base 0) do prêmio atual na sequência de disputa.
+     * Retorna null se não há prêmio atual definido.
+     */
+    public function getCurrentPrizePosition(): ?int
+    {
+        if ($this->current_prize_id === null) {
+            return null;
+        }
+
+        $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+
+        foreach ($sequence as $index => $prize) {
+            if ($prize->id === $this->current_prize_id) {
+                return $index;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Retorna o prêmio a partir do qual novas cartelas serão elegíveis.
+     * Se não há prêmio atual (jogo ainda não começou), retorna null (elegível a partir do primeiro).
+     * Se há prêmio atual, retorna o próximo prêmio na sequência.
+     */
+    public function getNextEligiblePrize(): ?Prize
+    {
+        $currentPosition = $this->getCurrentPrizePosition();
+
+        if ($currentPosition === null) {
+            return null;
+        }
+
+        $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        $nextIndex = $currentPosition + 1;
+
+        if ($nextIndex >= $sequence->count()) {
+            return null; // Último prêmio já começou, não há próximo
+        }
+
+        return $sequence->get($nextIndex);
+    }
+
+    /**
      * MELHORIA-003: Reabre as inscrições manualmente.
      */
     public function openRegistration(): void

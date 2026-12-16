@@ -10,7 +10,7 @@
         ];
     @endphp
 
-    <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+    <div class="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8">
         <aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Navegação administrativa">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 bg-slate-950 px-5 py-4 text-white">
