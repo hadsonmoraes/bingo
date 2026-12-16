@@ -2,6 +2,16 @@
 
 Sistema de bingo presencial para operar com um **globo físico girado manualmente por um operador**. O sistema **não sorteia números automaticamente** e **não simula globo virtual**: cada pedra retirada do globo é identificada pelo operador e registrada manualmente.
 
+## Papéis de usuário
+
+| Papel | Pode criar jogos? | Pode gerenciar jogos próprios/compartilhados? | Pode participar de jogos? |
+|-------|-------------------|-----------------------------------------------|---------------------------|
+| **Admin** | ✅ | ✅ (quando é proprietário ou tem share) | ✅ (se inscrito) |
+| **Organizador** | ✅ | ✅ (quando é proprietário ou tem share) | ✅ (se inscrito) |
+| **Participante** | ❌ | ❌ | ✅ (se inscrito) |
+
+Apenas **administradores e organizadores** podem criar partidas. Participantes só podem se inscrever em jogos existentes.
+
 ## Stack
 
 - Laravel (PHP 8.4) + Blade + MySQL 8 (container Docker) — autenticação no painel
@@ -62,6 +72,12 @@ make pint                                        # estilo de código
 make npm ARGS="run build"                        # rebuild dos assets
 docker compose exec app php artisan route:list   # rotas
 ```
+
+## Vitrine pública (/bingos)
+
+O administrador pode ativar ou desativar a vitrine pública por completo pelo painel administrativo (card **Vitrine pública** no dashboard). Quando desativada, `/bingos` retorna 404 para qualquer visitante, independentemente da visibilidade individual de cada jogo.
+
+Quando ativada, jogos com visibilidade "Público" ou "Público com aprovação" aparecem na listagem pública.
 
 ## Laravel Boost (MCP) no VS Code + Copilot
 
