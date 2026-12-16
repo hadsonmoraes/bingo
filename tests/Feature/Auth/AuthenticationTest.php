@@ -34,11 +34,14 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
+        $response->assertSessionHasErrors([
+            'email' => 'E-mail ou senha inválidos.',
+        ]);
         $this->assertGuest();
     }
 
@@ -50,5 +53,52 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_blocked_user_cannot_authenticate(): void
+    {
+        $user = User::factory()->create();
+        $user->block('Inatividade');
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'Sua conta está bloqueada. Motivo: Inatividade',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_soft_deleted_user_cannot_authenticate(): void
+    {
+        $user = User::factory()->create();
+        $user->delete();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'Sua conta foi excluída. Entre em contato com o administrador.',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_inactive_user_cannot_authenticate(): void
+    {
+        $user = User::factory()->create(['status' => 'inactive']);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'Sua conta está inativa. Entre em contato com o administrador.',
+        ]);
+        $this->assertGuest();
     }
 }

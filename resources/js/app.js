@@ -166,3 +166,49 @@ document.addEventListener('click', (event) => {
         window.print();
     }
 });
+
+document.addEventListener('click', (event) => {
+    const toggle = event.target instanceof Element
+        ? event.target.closest('[data-password-toggle]')
+        : null;
+
+    if (!(toggle instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const input = document.getElementById(toggle.dataset.passwordToggle);
+    if (!(input instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const isVisible = input.type === 'password';
+
+    input.type = isVisible ? 'text' : 'password';
+    toggle.setAttribute('aria-pressed', String(isVisible));
+    toggle.setAttribute('aria-label', isVisible ? toggle.dataset.hideLabel : toggle.dataset.showLabel);
+    toggle.querySelector('[data-eye-open]')?.classList.toggle('hidden', !isVisible);
+    toggle.querySelector('[data-eye-closed]')?.classList.toggle('hidden', isVisible);
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-auth-form]')) {
+        return;
+    }
+
+    if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+
+        return;
+    }
+
+    const submitButton = form.querySelector('[data-loading-button]');
+    if (!(submitButton instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    form.dataset.submitting = 'true';
+    submitButton.disabled = true;
+    submitButton.classList.add('loading');
+    submitButton.setAttribute('aria-busy', 'true');
+});

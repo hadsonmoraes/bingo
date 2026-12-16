@@ -54,7 +54,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'E-mail ou senha inválidos.',
             ]);
         }
 
@@ -64,6 +64,13 @@ class LoginRequest extends FormRequest
             Auth::logout();
             throw ValidationException::withMessages([
                 'email' => 'Sua conta está bloqueada. Motivo: '.($user->blocked_reason ?? 'Não informado'),
+            ]);
+        }
+
+        if ($user->status !== 'active') {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Sua conta está inativa. Entre em contato com o administrador.',
             ]);
         }
 
