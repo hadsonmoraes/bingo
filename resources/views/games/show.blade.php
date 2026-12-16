@@ -37,67 +37,67 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-4">
+    <div class="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-{{ $game->isOnline() ? '5' : '4' }}">
         <div class="rounded-2xl bg-white p-5 shadow">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pedras sorteadas</p>
             <p class="mt-1 text-3xl font-black">{{ $game->draws_count }}</p>
         </div>
 
         @if ($game->isOnline())
-            <div class="mt-6 rounded-2xl bg-white p-6 shadow">
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div class="min-w-0 flex-1">
-                        <h2 class="font-bold">Participação online</h2>
-                        @if ($game->online_participation_type === 'rapido')
-                            <p class="mt-1 text-sm text-slate-500">Bingo Rápido: participante entra apenas com nome.</p>
-                        @elseif ($game->online_participation_type === 'cadastro')
-                            <p class="mt-1 text-sm text-slate-500">Bingo com cadastro: participante entra com conta autenticada.</p>
+            <div class="rounded-2xl bg-white p-5 shadow lg:col-span-2">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Participação online</p>
+                <p class="mt-1 text-sm text-slate-500">
+                    @if ($game->online_participation_type === 'rapido')
+                        Bingo Rápido — participante entra apenas com nome.
+                    @elseif ($game->online_participation_type === 'cadastro')
+                        Bingo com cadastro — participante entra com conta autenticada.
+                    @else
+                        Modalidade ainda não definida.
+                    @endif
+                </p>
+
+                {{-- MELHORIA-003: Indicador de status das inscrições --}}
+                <div class="mt-3 flex items-center gap-2">
+                    @if ($game->isRegistrationOpen())
+                        <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Inscrições abertas</span>
+                    @else
+                        <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Inscrições encerradas</span>
+                    @endif
+
+                    {{-- MELHORIA-003: Botão para fechar/reabrir inscrições --}}
+                    @if ($game->canUserManage(auth()->user()))
+                        @if ($game->isRegistrationOpen())
+                            <form method="POST" action="{{ route('games.registration.close', $game) }}" class="inline">
+                                @csrf
+                                <x-primary-button size="sm" type="submit" data-confirm="Encerrar as inscrições para este jogo?">Encerrar inscrições</x-primary-button>
+                            </form>
                         @else
-                            <p class="mt-1 text-sm text-slate-500">A modalidade ainda não foi definida.</p>
+                            <form method="POST" action="{{ route('games.registration.open', $game) }}" class="inline">
+                                @csrf
+                                <x-primary-button size="sm" type="submit" data-confirm="Reabrir as inscrições para este jogo?">Reabrir inscrições</x-primary-button>
+                            </form>
                         @endif
+                    @endif
+                </div>
 
-                        {{-- MELHORIA-003: Indicador de status das inscrições --}}
-                        <div class="mt-3 flex items-center gap-2">
-                            @if ($game->isRegistrationOpen())
-                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Inscrições abertas</span>
-                            @else
-                                <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Inscrições encerradas</span>
-                            @endif
-
-                            {{-- MELHORIA-003: Botão para fechar/reabrir inscrições --}}
-                            @if ($game->canUserManage(auth()->user()))
-                                @if ($game->isRegistrationOpen())
-                                    <form method="POST" action="{{ route('games.registration.close', $game) }}" class="inline">
-                                        @csrf
-                                        <x-primary-button size="sm" type="submit" data-confirm="Encerrar as inscrições para este jogo?">Encerrar inscrições</x-primary-button>
-                                    </form>
-                                @else
-                                    <form method="POST" action="{{ route('games.registration.open', $game) }}" class="inline">
-                                        @csrf
-                                        <x-primary-button size="sm" type="submit" data-confirm="Reabrir as inscrições para este jogo?">Reabrir inscrições</x-primary-button>
-                                    </form>
-                                @endif
-                            @endif
-                        </div>
-                    </div>
-                    <div class="flex flex-col items-end gap-2">
-                        @if ($game->online_participation_type === 'rapido')
-                            <x-primary-button variant="secondary" href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" target="_blank" rel="noopener">
-                                Abrir link de participação
-                            </x-primary-button>
-                        @elseif ($game->online_participation_type === 'cadastro')
-                            @if ($game->isRegistrationOpen())
-                                <form method="POST" action="{{ route('games.participate', $game) }}" class="flex items-end gap-2 w-full max-w-xs">
-                                    @csrf
-                                    <input type="text" name="name" value="{{ auth()->user()->name }}" required
-                                        class="w-full rounded-xl border-slate-300 px-3 py-2 text-sm" placeholder="Seu nome">
-                                    <x-primary-button type="submit">Participar</x-primary-button>
-                                </form>
-                            @else
-                                <span class="text-sm text-slate-500">As inscrições estão encerradas</span>
-                            @endif
+                {{-- Ação de participação --}}
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @if ($game->online_participation_type === 'rapido')
+                        <x-primary-button variant="secondary" href="{{ route('bingo-rapido.show', [$game, $game->public_token]) }}" target="_blank" rel="noopener">
+                            Abrir link de participação
+                        </x-primary-button>
+                    @elseif ($game->online_participation_type === 'cadastro')
+                        @if ($game->isRegistrationOpen())
+                            <form method="POST" action="{{ route('games.participate', $game) }}" class="flex items-center gap-2 w-full max-w-xs">
+                                @csrf
+                                <input type="text" name="name" value="{{ auth()->user()->name }}" required
+                                    class="flex-1 min-w-0 rounded-xl border-slate-300 px-3 py-2 text-sm" placeholder="Seu nome">
+                                <x-primary-button type="submit">Participar</x-primary-button>
+                            </form>
+                        @else
+                            <span class="text-sm text-slate-500">As inscrições estão encerradas</span>
                         @endif
-                    </div>
+                    @endif
                 </div>
             </div>
         @endif
