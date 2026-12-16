@@ -125,16 +125,29 @@ class DrawService
                 throw new DrawException("Número fora do intervalo válido ({$lockedGame->number_min} a {$lockedGame->number_max}).");
             }
 
-            if ($lockedGame->draws()->where('number', $number)->exists()) {
-                throw new DrawException("O número {$number} já foi sorteado nesta rodada.", 'duplicate');
-            }
+            // Verifica se o número já existe, incluindo soft deletes (desfeitos).
+            // Se existir e estiver soft deleted, restaura em vez de criar novo,
+            // evitando violação da constraint única (game_id, number).
+            $existingDraw = $lockedGame->draws()->withTrashed()->where('number', $number)->first();
 
-            $sequence = ((int) $lockedGame->draws()->max('sequence')) + 1;
-            $draw = $lockedGame->draws()->create([
-                'number' => $number,
-                'letter' => $lockedGame->letterFor($number),
-                'sequence' => $sequence,
-            ]);
+            if ($existingDraw) {
+                if ($existingDraw->trashed()) {
+                    $existingDraw->restore();
+                    $existingDraw->update([
+                        'sequence' => (int) $lockedGame->draws()->max('sequence') + 1,
+                    ]);
+                    $draw = $existingDraw;
+                } else {
+                    throw new DrawException("O número {$number} já foi sorteado nesta rodada.", 'duplicate');
+                }
+            } else {
+                $sequence = ((int) $lockedGame->draws()->max('sequence')) + 1;
+                $draw = $lockedGame->draws()->create([
+                    'number' => $number,
+                    'letter' => $lockedGame->letterFor($number),
+                    'sequence' => $sequence,
+                ]);
+            }
 
             $lockedGame->recordEvent(GameEvent::TYPE_DRAW_REGISTERED, [
                 'number' => $number,
