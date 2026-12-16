@@ -2,9 +2,24 @@
 @section('title', 'Editar evento — ' . $game->name)
 
 @section('content')
-    <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold">Dados do evento</h1>
-        <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold">{{ $game->name }}</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                <span class="font-semibold text-violet-700">{{ $game->modeLabel() }}</span> ·
+                @if ($game->organization_name)<strong>{{ $game->organization_name }}</strong> · @endif
+                @if ($game->event_date){{ $game->event_date->format('d/m/Y') }} · @endif
+                @if ($game->card_price)Cartela R$ {{ number_format((float) $game->card_price, 2, ',', '.') }} · @endif
+                @if ($game->card_format === '75')
+                    75 bolas · {{ $game->use_letters ? implode('-', $game->letters()) : 'B-I-N-G-O' }} · cartela 5×5
+                @else
+                    Números {{ $game->number_min }} a {{ $game->number_max }} · cartela 5×5
+                @endif
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <x-primary-button variant="secondary" href="{{ route('games.show', $game) }}">Voltar</x-primary-button>
+        </div>
     </div>
 
     <form method="POST" action="{{ route('games.update', $game) }}" enctype="multipart/form-data"
