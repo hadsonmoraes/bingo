@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Game;
 use App\Models\Prize;
+use App\Models\User;
 use App\Services\CardGenerator;
 use App\Services\GameStateService;
 use App\Services\WinnerService;
@@ -181,7 +182,7 @@ class SharedCardBlockTest extends TestCase
 
     public function test_prizes_accept_explicit_positions_and_reject_duplicate_positions(): void
     {
-        $this->signIn();
+        $this->actingAs(User::factory()->create(['role' => 'organizer']));
         $game = $this->createGame(0);
 
         $this->post("/games/{$game->id}/prizes", [

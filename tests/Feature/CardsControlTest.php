@@ -6,6 +6,7 @@ use App\Jobs\GenerateCardsJob;
 use App\Models\Card;
 use App\Models\Game;
 use App\Models\Prize;
+use App\Models\User;
 use App\Services\CardGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -22,7 +23,7 @@ class CardsControlTest extends TestCase
     {
         parent::setUp();
 
-        $this->signIn();
+        $this->actingAs(User::factory()->create(['role' => 'organizer']));
         Storage::fake('public');
 
         $this->game = Game::create([

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CardTemplate;
 use App\Models\Game;
 use App\Models\Prize;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class CardTemplateUploadTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
-        $this->signIn();
+        $this->actingAs(User::factory()->create(['role' => 'organizer']));
 
         $this->game = Game::create([
             'name' => 'Jogo arte',

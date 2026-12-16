@@ -40,6 +40,7 @@ class MultiUserIsolationTest extends TestCase
             'name' => 'Owner User',
             'email' => 'owner@test.com',
             'password' => Hash::make('password123'),
+            'role' => 'organizer',
         ]);
 
         $this->guest = User::factory()->create([

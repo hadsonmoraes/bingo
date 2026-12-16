@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Game;
 use App\Models\Prize;
+use App\Models\User;
 use App\Services\CardGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class OnlineBingoTest extends TestCase
 
     public function test_presencial_and_online_games_can_be_created(): void
     {
-        $this->signIn();
+        $this->actingAs(User::factory()->create(['role' => 'organizer']));
 
         foreach ([Game::MODE_IN_PERSON, Game::MODE_ONLINE] as $mode) {
             $this->post('/games', [

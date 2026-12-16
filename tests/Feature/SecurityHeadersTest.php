@@ -12,7 +12,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_security_headers_and_csp_nonce_are_returned_for_application_pages(): void
     {
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->create(['role' => 'organizer']))
             ->get(route('games.create'))
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')

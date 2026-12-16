@@ -14,7 +14,7 @@ class GamePolicy
 
     public function create(User $user): bool
     {
-        return true;
+        return $user->isAdmin() || $user->isOrganizer();
     }
 
     public function update(User $user, Game $game): bool
