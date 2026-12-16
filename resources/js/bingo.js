@@ -39,7 +39,7 @@ export function createBoard(container, state) {
             section.style.gridTemplateColumns = '2.5rem minmax(0, 1fr)';
 
             const label = document.createElement('div');
-            label.className = 'flex aspect-square items-center justify-center rounded-md bg-slate-800 text-base font-black tracking-widest text-amber-300';
+            label.className = 'flex h-full items-center justify-center rounded-md bg-slate-800 text-base font-black tracking-widest text-amber-300';
             label.textContent = letter;
             section.appendChild(label);
 
