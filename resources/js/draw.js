@@ -219,7 +219,6 @@ async function confirmDraw() {
         return;
     }
 
-    showAlert(data.message, 'success');
     playSuccessChime();
     render(data.state);
 }
