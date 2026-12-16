@@ -176,7 +176,7 @@ function render(st) {
         naBoaList.innerHTML = naBoaBlocks.length === 0
             ? '<p class="py-4 text-center text-sm text-slate-400">Nenhum bloco na boa no momento.</p>'
             : naBoaBlocks.map((block) => `
-                <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm ${block.missing === 0 ? 'bg-amber-200' : 'bg-amber-50'}">
+                <div class="flex items-center justify-between gap-2 rounded-xl mb-1 px-3 py-2 text-sm ${block.missing === 0 ? 'bg-amber-200' : 'bg-amber-50'}">
                     <span class="font-mono font-bold">${block.code}/${block.block}
                         <span class="font-sans font-normal text-slate-500">· ${block.prize}</span>
                     </span>
