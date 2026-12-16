@@ -130,18 +130,19 @@ class DrawService
             // evitando violação da constraint única (game_id, number).
             $existingDraw = $lockedGame->draws()->withTrashed()->where('number', $number)->first();
 
+            $sequence = ((int) $lockedGame->draws()->max('sequence')) + 1;
+
             if ($existingDraw) {
                 if ($existingDraw->trashed()) {
                     $existingDraw->restore();
                     $existingDraw->update([
-                        'sequence' => (int) $lockedGame->draws()->max('sequence') + 1,
+                        'sequence' => $sequence,
                     ]);
                     $draw = $existingDraw;
                 } else {
                     throw new DrawException("O número {$number} já foi sorteado nesta rodada.", 'duplicate');
                 }
             } else {
-                $sequence = ((int) $lockedGame->draws()->max('sequence')) + 1;
                 $draw = $lockedGame->draws()->create([
                     'number' => $number,
                     'letter' => $lockedGame->letterFor($number),
