@@ -129,6 +129,11 @@
         @apply text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-slate-400;
     }
 
+    /* Números do bingo presencial (data-number) — cursor de clique */
+    [data-number] {
+        cursor: pointer;
+    }
+
     .bingo-button-sm {
         @apply px-3 py-1.5 text-xs;
     }
