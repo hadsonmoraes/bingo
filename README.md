@@ -1,6 +1,16 @@
-# Bingo — Globo físico com sorteio manual
+# Bingo — Presencial e Online
 
-Sistema de bingo presencial para operar com um **globo físico girado manualmente por um operador**. O sistema **não sorteia números automaticamente** e **não simula globo virtual**: cada pedra retirada do globo é identificada pelo operador e registrada manualmente.
+Sistema de bingo com duas modalidades de operação:
+
+## Bingo Presencial
+
+Operado com um **globo físico girado manualmente por um operador**. O sistema **não sorteia números automaticamente** e **não simula globo virtual**: cada pedra retirada do globo é identificada pelo operador e registrada manualmente na tela do sorteio.
+
+## Bingo Online
+
+Sorteio automático executado pelo servidor. O sistema sorteia os números de forma aleatória e registra cada pedra automaticamente, sem necessidade de operador ou globo físico. Ideal para transmissão remota e participação online.
+
+Ambas as modalidades compartilham as mesmas funcionalidades: cadastro de prêmios, geração de cartelas, tela pública, acompanhamento do comprador por QR Code e validação de ganhadores.
 
 ## Papéis de usuário
 
