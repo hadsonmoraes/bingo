@@ -64,7 +64,7 @@
                             <tr class="transition hover:bg-slate-50">
                                 <td class="px-4 py-3 min-w-0">
                                     <div class="min-w-0">
-                                        <a href="{{ route('games.show', $game) }}" class="block font-semibold text-slate-900 hover:text-amber-600 truncate">{{ $game->name }}</a>
+                                        <a href="{{ route('games.show', $game) }}" class="block font-semibold text-slate-900 hover:text-amber-600 truncate cursor-pointer">{{ $game->name }}</a>
                                         <div class="flex flex-wrap gap-1 mt-1">
                                             <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700 whitespace-nowrap">{{ $game->modeLabel() }}</span>
                                             @if($game->owner_id === auth()->id())
@@ -148,7 +148,7 @@
                         @foreach ($sharedGames as $game)
                             <tr class="transition hover:bg-slate-50">
                                 <td class="min-w-0 px-4 py-3">
-                                    <a href="{{ route('games.show', $game) }}" class="block truncate font-semibold text-slate-900 hover:text-amber-600">{{ $game->name }}</a>
+                                    <a href="{{ route('games.show', $game) }}" class="block truncate font-semibold text-slate-900 hover:text-amber-600 cursor-pointer">{{ $game->name }}</a>
                                     <div class="mt-1 flex flex-wrap gap-1">
                                         <span class="whitespace-nowrap rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{{ $game->modeLabel() }}</span>
                                         <span class="whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Compartilhado</span>

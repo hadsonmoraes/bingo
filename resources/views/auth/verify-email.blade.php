@@ -23,7 +23,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
 
-            <button type="submit" class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <button type="submit" class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
                 {{ __('Sair') }}
             </button>
         </form>

@@ -33,7 +33,7 @@
                     <p class="mt-2 text-sm text-slate-800">
                         {{ __('Seu e-mail ainda não foi verificado.') }}
 
-                        <button form="send-verification" class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button form="send-verification" class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
                             {{ __('Clique aqui para reenviar o e-mail de verificação.') }}
                         </button>
                     </p>

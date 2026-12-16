@@ -27,7 +27,7 @@
         </div>
 
         <div class="mt-4 flex items-center justify-end">
-            <a class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500" href="{{ route('login') }}">
+            <a class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer" href="{{ route('login') }}">
                 {{ __('Já tem uma conta?') }}
             </a>
 

@@ -36,7 +36,7 @@
                     @endforeach
                 </nav>
             </div>
-            <a href="{{ route('games.index') }}" class="mt-3 hidden items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-slate-500 transition hover:bg-white hover:text-slate-900 lg:flex">
+            <a href="{{ route('games.index') }}" class="mt-3 hidden items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-slate-500 transition hover:bg-white hover:text-slate-900 cursor-pointer lg:flex">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
                 Voltar às partidas
             </a>

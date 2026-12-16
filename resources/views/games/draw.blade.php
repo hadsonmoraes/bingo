@@ -14,7 +14,7 @@
             <button id="sound-toggle" type="button" aria-label="Ativar ou desativar sons da tela"
                 class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500" aria-pressed="false">🔊</button>
             <a href="{{ route('games.show', $game) }}"
-                class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500">Voltar</a>
+                class="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-300 focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Voltar</a>
             <a href="{{ $game->screenUrl() }}" target="_blank" rel="noopener"
                 class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-500">Tela pública
                 ↗</a>

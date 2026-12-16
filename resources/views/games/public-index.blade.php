@@ -57,7 +57,7 @@
                     <p class="mt-1 text-xs text-slate-500">{{ $game->modeLabel() }} · {{ $game->event_date?->format('d/m/Y') ?: 'Data a definir' }}</p>
                     <p class="mt-3 text-xs text-slate-500">{{ $game->prizes_count }} prêmio(s) · {{ $game->cards_count }} cartela(s)</p>
                     <p class="mt-2 text-xs font-semibold {{ $game->isRegistrationOpen() ? 'text-emerald-700' : 'text-red-700' }}">{{ $game->isRegistrationOpen() ? 'Inscrições abertas' : 'Inscrições encerradas' }}</p>
-                    <a href="{{ route('public.games.show', $game) }}" class="mt-auto pt-4 text-sm font-bold text-amber-700 hover:text-amber-600">Ver detalhes →</a>
+                    <a href="{{ route('public.games.show', $game) }}" class="mt-auto pt-4 text-sm font-bold text-amber-700 hover:text-amber-600 cursor-pointer">Ver detalhes →</a>
                 </article>
             @empty
                 <div class="rounded-2xl bg-white p-8 text-center text-slate-500 sm:col-span-2 lg:col-span-3">Nenhum bingo público encontrado com esses filtros.</div>

@@ -25,7 +25,7 @@
 
         <div class="mt-4 flex items-center justify-end gap-3">
             @if (Route::has('password.request'))
-                <a class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500" href="{{ route('password.request') }}">
+                <a class="text-sm text-slate-600 underline hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer" href="{{ route('password.request') }}">
                     {{ __('Esqueceu a senha?') }}
                 </a>
             @endif

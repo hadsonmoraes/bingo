@@ -17,10 +17,10 @@
 
     <div class="overflow-x-auto border-b border-slate-200">
         <nav class="flex min-w-max gap-1" aria-label="Tipos de lixeira">
-            <a href="{{ route('admin.trash.index', ['type' => 'users']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'users' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Usuários</a>
-            <a href="{{ route('admin.trash.index', ['type' => 'games']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'games' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Jogos</a>
-            <a href="{{ route('admin.trash.index', ['type' => 'cards']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'cards' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Cartelas</a>
-            <a href="{{ route('admin.trash.index', ['type' => 'participations']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'participations' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }}">Participações</a>
+            <a href="{{ route('admin.trash.index', ['type' => 'users']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'users' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }} cursor-pointer">Usuários</a>
+            <a href="{{ route('admin.trash.index', ['type' => 'games']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'games' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }} cursor-pointer">Jogos</a>
+            <a href="{{ route('admin.trash.index', ['type' => 'cards']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'cards' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }} cursor-pointer">Cartelas</a>
+            <a href="{{ route('admin.trash.index', ['type' => 'participations']) }}" class="px-4 py-2 text-sm font-medium {{ request('type', 'users') === 'participations' ? 'border-b-2 border-amber-500 text-amber-600' : 'text-slate-500 hover:text-slate-700' }} cursor-pointer">Participações</a>
         </nav>
     </div>
 

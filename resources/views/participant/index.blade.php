@@ -22,7 +22,7 @@
                 @forelse ($participations as $participation)
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 font-semibold">
-                            <a href="{{ route('participant.show', $participation->game) }}" class="text-slate-900 hover:text-amber-600">{{ $participation->game->name }}</a>
+                            <a href="{{ route('participant.show', $participation->game) }}" class="text-slate-900 hover:text-amber-600 cursor-pointer">{{ $participation->game->name }}</a>
                         </td>
                         <td class="px-4 py-3">
                             @if ($participation->participation_type === 'rapido')

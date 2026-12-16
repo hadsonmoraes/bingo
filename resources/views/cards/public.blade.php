@@ -106,7 +106,7 @@
                 </div>
                 <div class="border-t border-slate-800 px-3 py-2 text-center">
                     <button type="button" data-clear-marks="{{ $block->position }}"
-                        class="text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-300 transition-colors focus-visible:ring-2 focus-visible:ring-amber-500"
+                        class="text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-300 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-500"
                         aria-label="Limpar todas as marcações do {{ $block->label() }}">
                         Limpar marcações
                     </button>

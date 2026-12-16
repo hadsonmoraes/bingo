@@ -3,7 +3,7 @@
 
 @section('content')
     <div class="mx-auto w-full max-w-3xl">
-        <a href="{{ route('public.games.index') }}" class="text-sm font-semibold text-amber-700 hover:text-amber-600">← Voltar aos bingos públicos</a>
+        <a href="{{ route('public.games.index') }}" class="text-sm font-semibold text-amber-700 hover:text-amber-600 cursor-pointer">← Voltar aos bingos públicos</a>
 
         <article class="mt-4 rounded-2xl bg-white p-6 shadow">
             <div class="flex flex-wrap items-start justify-between gap-3">

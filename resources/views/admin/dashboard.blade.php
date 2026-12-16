@@ -93,7 +93,7 @@
                     <h2 id="users-summary" class="font-semibold text-slate-900">Comunidade</h2>
                     <p class="mt-1 text-xs text-slate-500">Distribuição e situação dos usuários</p>
                 </div>
-                <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline">Ver todos</a>
+                <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer">Ver todos</a>
             </div>
             <dl class="grid grid-cols-2 gap-px bg-slate-100 sm:grid-cols-3">
                 <div class="bg-white p-4"><dt class="text-xs text-slate-500">Organizadores</dt><dd class="mt-1 text-xl font-bold text-slate-900">{{ $stats['total_organizers'] }}</dd></div>
@@ -110,7 +110,7 @@
                     <h2 id="games-summary" class="font-semibold text-slate-900">Atividade dos jogos</h2>
                     <p class="mt-1 text-xs text-slate-500">Resumo do ciclo de vida das partidas</p>
                 </div>
-                <a href="{{ route('admin.games.index') }}" class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline">Ver todos</a>
+                <a href="{{ route('admin.games.index') }}" class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer">Ver todos</a>
             </div>
             <dl class="grid grid-cols-3 gap-px bg-slate-100">
                 <div class="bg-white p-4"><dt class="text-xs text-slate-500">Ativos</dt><dd class="mt-1 text-xl font-bold text-emerald-600">{{ $stats['active_games'] }}</dd></div>
@@ -118,7 +118,7 @@
                 <div class="bg-white p-4"><dt class="text-xs text-slate-500">Excluídos</dt><dd class="mt-1 text-xl font-bold text-slate-500">{{ $stats['deleted_games'] }}</dd></div>
             </dl>
             <div class="border-t border-slate-100 p-5">
-                <a href="{{ route('admin.trash.index') }}" class="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100">
+                <a href="{{ route('admin.trash.index') }}" class="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 transition hover:bg-slate-100 cursor-pointer">
                     <div>
                         <p class="text-sm font-semibold text-slate-800">Revisar itens excluídos</p>
                         <p class="mt-1 text-xs text-slate-500">Restaure registros ou gerencie a lixeira.</p>

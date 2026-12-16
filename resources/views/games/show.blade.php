@@ -117,7 +117,7 @@
         <div class="rounded-2xl bg-white p-6 shadow">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold">Prêmios</h2>
-                <a href="{{ route('games.prizes.index', $game) }}" class="text-sm font-semibold text-amber-600 hover:text-amber-700">Gerenciar →</a>
+                <a href="{{ route('games.prizes.index', $game) }}" class="text-sm font-semibold text-amber-600 hover:text-amber-700 cursor-pointer">Gerenciar →</a>
             </div>
             @if ($prizes->isEmpty())
                 <p class="mt-3 text-sm text-slate-500">Nenhum prêmio cadastrado. Cadastre os prêmios antes de iniciar.</p>
@@ -145,7 +145,7 @@
         <div class="rounded-2xl bg-white p-6 shadow">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold">Cartelas</h2>
-                <a href="{{ route('games.cards.index', $game) }}" class="text-sm font-semibold text-amber-600 hover:text-amber-700">Gerenciar →</a>
+                <a href="{{ route('games.cards.index', $game) }}" class="text-sm font-semibold text-amber-600 hover:text-amber-700 cursor-pointer">Gerenciar →</a>
             </div>
             @if ($game->cards_count === 0)
                 <p class="mt-3 text-sm text-slate-500">Nenhuma cartela gerada. Gere e imprima as cartelas antes de iniciar.</p>
@@ -177,10 +177,10 @@
     @endif
 
     <div class="mt-6">
-        <a href="{{ route('games.report', $game) }}" class="font-semibold text-slate-600 hover:text-slate-900">Ver histórico completo da partida →</a>
+        <a href="{{ route('games.report', $game) }}" class="font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Ver histórico completo da partida →</a>
         
         @if($game->owner_id === auth()->id())
-            <a href="{{ route('games.shares.index', $game) }}" class="ml-6 font-semibold text-amber-600 hover:text-amber-700">
+            <a href="{{ route('games.shares.index', $game) }}" class="ml-6 font-semibold text-amber-600 hover:text-amber-700 cursor-pointer">
                 Gerenciar acessos →
             </a>
         @endif

@@ -2,7 +2,7 @@
 @section('title', 'Usuário - ' . $user->name)
 
 @section('admin-header')
-    <a href="{{ route('admin.users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900">
+    <a href="{{ route('admin.users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900 cursor-pointer">
         <span aria-hidden="true">←</span> Voltar para usuários
     </a>
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">

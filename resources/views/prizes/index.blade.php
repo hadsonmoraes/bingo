@@ -7,7 +7,7 @@
             <h1 class="text-2xl font-bold">Prêmios</h1>
             <p class="text-sm text-slate-500">{{ $game->name }}</p>
         </div>
-        <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300">Voltar</a>
+        <a href="{{ route('games.show', $game) }}" class="rounded-xl bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300 cursor-pointer">Voltar</a>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_420px]">
