@@ -28,3 +28,6 @@ Thumbs.db
 
 # QA reports should not be committed
 RELATORIO_*.md
+
+# Test results
+test-results/
