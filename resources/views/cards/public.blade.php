@@ -74,7 +74,7 @@
                 <div class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2">
                     <p id="block-label-{{ $index }}" class="min-w-0 truncate text-xs font-bold">
                         <strong>{{ $block->label() }}</strong>
-                        <span class="text-slate-400">· {{ $block->prize_name }} · {{ $block->prize_rule_label }}</span>
+                        <span class="text-slate-400">· {{ $block->displayPrizeName() }} · {{ $block->displayRuleLabel() }}</span>
                     </p>
                     <span data-missing
                         class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-black text-slate-300" aria-live="polite" aria-atomic="true" aria-label="Números faltando para completar"></span>

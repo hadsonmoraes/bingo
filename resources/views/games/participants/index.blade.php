@@ -18,6 +18,35 @@
         @endif
     </div>
 
+    {{-- MELHORIA-003: Controle de abertura/encerramento de inscrições --}}
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm
+        {{ $game->isRegistrationOpen() ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50' }}">
+        <div class="text-sm">
+            <strong class="{{ $game->isRegistrationOpen() ? 'text-emerald-900' : 'text-red-900' }}">
+                Inscrições: {{ $game->isRegistrationOpen() ? 'Abertas' : 'Encerradas' }}
+            </strong>
+            @if (! $game->isRegistrationOpen() && $game->registration_closed_at)
+                <p class="mt-0.5 text-xs text-red-700">
+                    Encerradas em {{ $game->registration_closed_at->format('d/m/Y H:i') }}.
+                    Novos participantes não conseguem gerar cartelas; participantes existentes continuam jogando.
+                </p>
+            @endif
+        </div>
+        @if ($game->status !== \App\Models\Game::STATUS_FINISHED)
+            @if ($game->isRegistrationOpen())
+                <form method="POST" action="{{ route('games.registration.close', $game) }}">
+                    @csrf
+                    <x-primary-button variant="danger" size="sm" type="submit" data-confirm="Encerrar as inscrições deste bingo? Novos participantes não conseguirão gerar cartelas.">Encerrar inscrições</x-primary-button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('games.registration.open', $game) }}">
+                    @csrf
+                    <x-primary-button size="sm" type="submit">Reabrir inscrições</x-primary-button>
+                </form>
+            @endif
+        @endif
+    </div>
+
     <div class="mt-6 overflow-hidden rounded-2xl bg-white shadow">
         <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">

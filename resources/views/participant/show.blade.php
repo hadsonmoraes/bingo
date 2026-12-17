@@ -33,6 +33,13 @@
             <div class="text-center mb-4">
                 <p class="text-sm text-slate-500">Sua cartela</p>
                 <p class="text-xl font-bold font-mono text-amber-600">{{ $participation->card->code }}</p>
+                @if ($eligiblePrize = $participation->card->eligibleFromPrize)
+                    <p class="mx-auto mt-3 max-w-md rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                        Sua cartela foi gerada durante a partida e só vale a partir do prêmio
+                        <strong>{{ $eligiblePrize->name }}</strong>. Ela não disputa os prêmios
+                        anteriores nem o que já está em disputa.
+                    </p>
+                @endif
             </div>
             
             <div class="overflow-x-auto">

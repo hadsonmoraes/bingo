@@ -2,14 +2,27 @@
 @section('title', 'Partidas')
 
 @section('content')
+    @php($canCreateGames = auth()->user()->can('create', \App\Models\Game::class))
+
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold">Partidas</h1>
-        <x-primary-button href="{{ route('games.create') }}">Nova partida</x-primary-button>
+        @if ($canCreateGames)
+            <x-primary-button href="{{ route('games.create') }}">Nova partida</x-primary-button>
+        @endif
     </div>
 
-    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <strong>Primeiros passos:</strong> Crie uma partida → configure prêmios → gere cartelas → inicie o sorteio → valide ganhadores. Use a tela de Sorteio para registrar pedras e a tela pública para transmissão.
-    </div>
+    @if ($canCreateGames)
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>Primeiros passos:</strong> Crie uma partida → configure prêmios → gere cartelas → inicie o sorteio → valide ganhadores. Use a tela de Sorteio para registrar pedras e a tela pública para transmissão.
+        </div>
+    @else
+        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            Esta é a área de gestão de partidas. Como participante, explore os
+            <a href="{{ route('public.games.index') }}" class="font-semibold text-amber-600 hover:text-amber-500 cursor-pointer">bingos públicos</a>
+            ou acesse a sua <a href="{{ route('participant.index') }}" class="font-semibold text-amber-600 hover:text-amber-500 cursor-pointer">área de participante</a>
+            para acompanhar suas cartelas.
+        </div>
+    @endif
 
     {{-- Convites pendentes --}}
     @if($pendingInvites->isNotEmpty())
@@ -42,7 +55,9 @@
         @if($ownGames->isEmpty())
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-500">
                 <p class="mb-4">Você ainda não tem jogos criados.</p>
-                <x-primary-button href="{{ route('games.create') }}">Criar meu primeiro jogo</x-primary-button>
+                @if ($canCreateGames)
+                    <x-primary-button href="{{ route('games.create') }}">Criar meu primeiro jogo</x-primary-button>
+                @endif
             </div>
         @else
             <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">

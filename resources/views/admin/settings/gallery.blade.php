@@ -18,6 +18,10 @@
 
             <div class="mb-6">
                 <label class="flex items-center gap-3 cursor-pointer">
+                    {{-- Hidden garante que o campo seja enviado também quando
+                         desmarcado (caso contrário a validação required falha
+                         e a vitrine nunca pode ser desativada) --}}
+                    <input type="hidden" name="enabled" value="0">
                     <input type="checkbox" name="enabled" value="1"
                         class="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
                         @checked($enabled)>

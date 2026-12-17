@@ -161,10 +161,26 @@ class GameController extends Controller
         $prizes = $game->prizes()->with('winner.card')->orderBy('sort_order')->get();
         $winners = $game->winners()->with(['prize', 'card'])->get();
 
+        // Prêmio efetivamente em disputa: usa o ponteiro manual quando
+        // definido ou recua para o primeiro prêmio sem ganhador na sequência
+        // de disputa (caso contrário o banner some logo após o início,
+        // enquanto o ponteiro ainda está nulo).
+        $currentPrize = $this->state->currentPrize($game);
+
+        $sequence = $game->disputeSequence();
+        $currentIndex = $currentPrize !== null
+            ? $sequence->search(fn ($prize) => $prize->id === $currentPrize->id)
+            : false;
+        $nextEligiblePrize = $currentIndex !== false
+            ? $sequence->slice($currentIndex + 1)->first()
+            : null;
+
         return view('games.show', [
             'game' => $game,
             'prizes' => $prizes,
             'winners' => $winners,
+            'currentPrize' => $currentPrize,
+            'nextEligiblePrize' => $nextEligiblePrize,
         ]);
     }
 

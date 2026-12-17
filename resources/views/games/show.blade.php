@@ -40,8 +40,6 @@
     {{-- Mensagem de status das inscrições e prêmio atual --}}
     @if ($game->status === 'in_progress' || $game->status === 'paused')
         @php
-            $currentPrize = $game->prizes()->where('id', $game->current_prize_id)->first();
-            $nextEligiblePrize = $game->getNextEligiblePrize();
             $registrationsClosed = ! $game->isRegistrationOpen();
         @endphp
 

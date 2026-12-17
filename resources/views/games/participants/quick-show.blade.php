@@ -27,6 +27,13 @@
                     <div class="text-center mb-4">
                         <p class="text-sm text-slate-500">Sua cartela</p>
                         <p class="text-xl font-bold font-mono text-amber-600">{{ $participation->card->code }}</p>
+                        @if ($eligiblePrize = $participation->card->eligibleFromPrize)
+                            <p class="mx-auto mt-3 max-w-md rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                                Sua cartela foi gerada durante a partida e só vale a partir do prêmio
+                                <strong>{{ $eligiblePrize->name }}</strong>. Ela não disputa os prêmios
+                                anteriores nem o que já está em disputa.
+                            </p>
+                        @endif
                     </div>
                     
                     <div class="overflow-x-auto">
@@ -60,6 +67,12 @@
                     
                     <div class="mt-6 text-center">
                         <p class="text-sm text-slate-500">Acompanhe o sorteio pelo link: <a href="{{ $game->cardPublicUrl($participation->card) }}" class="text-amber-600 hover:underline" target="_blank">Acompanhar online</a></p>
+                        @if ($game->visibility !== \App\Models\Game::VISIBILITY_PRIVATE)
+                            <p class="mt-3 text-xs text-slate-500">
+                                <strong>Salve este link pessoal</strong> (nos favoritos) para recuperar sua cartela sem senha, mesmo após limpar os cookies ou trocar de navegador:
+                                <a href="{{ route('bingo-rapido.show', [$game, $participation->participation_token]) }}" class="mt-1 block break-all text-amber-600 hover:underline">{{ route('bingo-rapido.show', [$game, $participation->participation_token]) }}</a>
+                            </p>
+                        @endif
                     </div>
                 </div>
             @else
