@@ -199,12 +199,43 @@ function showAlert(message, type) {
     alertBox._timer = setTimeout(() => alertBox.classList.add('hidden'), 5000);
 }
 
+// --- Ganhador completo pendente de validação ---
+// Um bloco com missing === 0 em na_boa_blocks_list significa que a cartela
+// já cumpre a regra do prêmio, mas o ganhador ainda não foi validado. O
+// operador precisa ser avisado antes de registrar a próxima pedra para não
+// "deixar passar" o vencedor.
+function findUnvalidatedWinnerBlock() {
+    const summary = state.cards_summary || {};
+    const blocks = summary.na_boa_blocks_list || [];
+    const wonPrizes = new Set((state.winners || []).map((winner) => winner.prize_name));
+
+    return blocks.find((block) => block.missing === 0 && !wonPrizes.has(block.prize)) || null;
+}
+
 // --- Confirmar pedra ---
 async function confirmDraw() {
     if (!entry) {
         showAlert('Selecione um número no painel.', 'error');
         playErrorBeep();
         return;
+    }
+
+    // Aviso obrigatório: existe bloco completo (possível ganhador) que ainda
+    // não foi validado. Sem confirmar o alerta, a pedra não é registrada.
+    const pendingWinner = findUnvalidatedWinnerBlock();
+    if (pendingWinner) {
+        const proceed = await window.confirmAction({
+            title: 'Ganhador pendente de validação',
+            text: `A cartela ${pendingWinner.code}/${pendingWinner.block} está completa para o prêmio "${pendingWinner.prize}" e ainda não foi validada. Valide pelo painel "Verificar ganhador" ou cancele para não registrar esta pedra.`,
+            confirmText: 'Registrar pedra mesmo assim',
+            cancelText: 'Cancelar',
+            destructive: true,
+        });
+
+        if (!proceed.isConfirmed) {
+            entry = '';
+            return;
+        }
     }
 
     const number = parseInt(entry, 10);
