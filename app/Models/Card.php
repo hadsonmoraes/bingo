@@ -176,8 +176,10 @@ class Card extends Model
             return true;
         }
 
-        // Obtém a sequência de prêmios do jogo
-        $sequence = $this->game->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        // Compara as posições na sequência de disputa do evento (respeita
+        // prize_order_direction), e não na ordem de sort_order — caso
+        // contrário a regra de entrada tardia quebra nos jogos "desc".
+        $sequence = $this->game->disputeSequence();
 
         $eligiblePosition = null;
         $targetPosition = null;
@@ -196,7 +198,7 @@ class Card extends Model
             return false;
         }
 
-        // É elegível se o prêmio alvo for igual ou posterior ao prêmio de referência
+        // É elegível se o prêmio alvo for igual ou posterior na sequência de disputa
         return $targetPosition >= $eligiblePosition;
     }
 
@@ -211,7 +213,7 @@ class Card extends Model
             return 0;
         }
 
-        $sequence = $this->game->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        $sequence = $this->game->disputeSequence();
 
         foreach ($sequence as $index => $prize) {
             if ($prize->id === $this->eligible_from_prize_id) {

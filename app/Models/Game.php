@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -172,6 +173,25 @@ class Game extends Model
         return $this->hasMany(GameParticipation::class);
     }
 
+    /**
+     * Prêmios na ordem de disputa do evento, respeitando a configuração
+     * prize_order_direction (asc = sort_order menor primeiro;
+     * desc = sort_order maior primeiro). Fonte única da sequência usada
+     * pela elegibilidade de cartelas e pelo encerramento automático de
+     * inscrições.
+     *
+     * @return Collection<int, Prize>
+     */
+    public function disputeSequence(): Collection
+    {
+        $order = $this->prizeOrderDirection() === 'asc' ? 'asc' : 'desc';
+
+        return $this->prizes()->reorder()
+            ->orderBy('sort_order', $order)
+            ->orderBy('id', $order)
+            ->get();
+    }
+
     public function scopeAccessibleTo(Builder $query, User $user): void
     {
         $query->where(function (Builder $accessible) use ($user): void {
@@ -322,6 +342,7 @@ class Game extends Model
     public function isLastPrize(Prize $prize): bool
     {
         $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+
         return $sequence->last()?->id === $prize->id;
     }
 
@@ -340,13 +361,13 @@ class Game extends Model
      */
     public function closeRegistrationForLastPrize(): bool
     {
-        $prizes = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        $sequence = $this->disputeSequence();
 
-        if ($prizes->isEmpty()) {
+        if ($sequence->isEmpty()) {
             return false;
         }
 
-        $lastPrize = $prizes->last();
+        $lastPrize = $sequence->last();
         $currentPrizeId = $this->current_prize_id;
 
         // Se já está fechado, não faz nada
@@ -356,17 +377,38 @@ class Game extends Model
 
         // Se não há prêmio atual definido (jogo acabou de iniciar) e há apenas um prêmio,
         // fecha as inscrições porque o único prêmio já está em disputa
-        if ($currentPrizeId === null && $prizes->count() === 1) {
+        if ($currentPrizeId === null && $sequence->count() === 1) {
             $this->closeRegistration();
 
             return true;
         }
 
-        // Se o prêmio atual é o último, fecha as inscrições
+        // Se o ponteiro está no último prêmio da sequência de disputa,
+        // fecha as inscrições
         if ($currentPrizeId === $lastPrize->id) {
             $this->closeRegistration();
 
             return true;
+        }
+
+        // Sem ponteiro definido, o prêmio em disputa é o primeiro sem ganhador
+        // na sequência (sorteio automático). Se apenas o último prêmio da
+        // sequência de disputa ainda está sem ganhador, o sorteio já chegou
+        // ao fim e as inscrições devem ser encerradas.
+        if ($currentPrizeId === null) {
+            $wonPrizeIds = $this->winners()->pluck('prize_id')->all();
+
+            if ($wonPrizeIds !== []) {
+                $remaining = $sequence->filter(
+                    fn (Prize $prize) => ! in_array($prize->id, $wonPrizeIds, true)
+                );
+
+                if ($remaining->count() === 1 && $remaining->first()->id === $lastPrize->id) {
+                    $this->closeRegistration();
+
+                    return true;
+                }
+            }
         }
 
         return false;
@@ -382,7 +424,7 @@ class Game extends Model
             return null;
         }
 
-        $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        $sequence = $this->disputeSequence();
 
         foreach ($sequence as $index => $prize) {
             if ($prize->id === $this->current_prize_id) {
@@ -406,7 +448,7 @@ class Game extends Model
             return null;
         }
 
-        $sequence = $this->prizes()->orderBy('sort_order')->orderBy('id')->get();
+        $sequence = $this->disputeSequence();
         $nextIndex = $currentPosition + 1;
 
         if ($nextIndex >= $sequence->count()) {

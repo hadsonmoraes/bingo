@@ -19,15 +19,14 @@ class GameStateService
      * Prêmios na ordem de disputa: respeita a configuração do jogo
      * (asc = menor para maior, desc = maior para menor).
      *
+     * Delegado a Game::disputeSequence() para manter uma única
+     * fonte da sequência usada pela elegibilidade e pelos prêmios.
+     *
      * @return Collection<int, Prize>
      */
     public function prizeSequence(Game $game): Collection
     {
-        $direction = $game->prizeOrderDirection();
-        $order = $direction === 'asc' ? 'asc' : 'desc';
-
-        // reorder() limpa o orderBy padrão da relação (sort_order ASC)
-        return $game->prizes()->reorder()->orderBy('sort_order', $order)->orderBy('id', $order)->get();
+        return $game->disputeSequence();
     }
 
     /**

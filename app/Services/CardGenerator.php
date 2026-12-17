@@ -6,7 +6,6 @@ use App\Models\Card;
 use App\Models\CardBlock;
 use App\Models\Game;
 use App\Models\Prize;
-use App\Services\GameStateService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -122,12 +121,18 @@ class CardGenerator
                 $state = app(GameStateService::class);
                 $currentPrize = $state->currentPrize($game);
                 if ($currentPrize) {
+                    // A elegibilidade é calculada na sequência de disputa do
+                    // evento (respeita prize_order_direction), não na ordem
+                    // de sort_order — senão a regra de entrada tardia quebra
+                    // nos jogos "desc" (prêmio principal primeiro).
+                    $sequence = $game->disputeSequence();
+
                     // Busca pelo ID para evitar comparação de identidade de objeto
-                    $currentPrizeIndex = $prizes->search(function ($prize) use ($currentPrize) {
+                    $currentPrizeIndex = $sequence->search(function ($prize) use ($currentPrize) {
                         return $prize->id === $currentPrize->id;
                     });
                     $nextEligiblePrize = $currentPrizeIndex !== false
-                        ? $prizes->slice($currentPrizeIndex + 1)->first()
+                        ? $sequence->slice($currentPrizeIndex + 1)->first()
                         : null;
                     $eligibleFromPrizeId = $nextEligiblePrize?->id;
                 }

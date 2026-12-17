@@ -8,6 +8,8 @@ use App\Models\Prize;
 use App\Models\User;
 use App\Services\CardGenerator;
 use App\Services\GameStateService;
+use App\Services\WinnerService;
+use App\Services\WinRuleValidator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +18,9 @@ class CardPrizeEligibilityTest extends TestCase
     use RefreshDatabase;
 
     private User $owner;
+
     private Game $game;
+
     private GameStateService $state;
 
     protected function setUp(): void
@@ -82,7 +86,7 @@ class CardPrizeEligibilityTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Cenários de elegibilidade de cartelas                              */
+    /* Cenários de elegibilidade de cartelas */
     /* ------------------------------------------------------------------ */
 
     public function test_cartela_criada_antes_do_primeiro_premio_participa_de_todos_os_premios(): void
@@ -344,7 +348,7 @@ class CardPrizeEligibilityTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Validação de vitória usa a elegibilidade individual                */
+    /* Validação de vitória usa a elegibilidade individual */
     /* ------------------------------------------------------------------ */
 
     public function test_validacao_de_vitoria_usa_elegibilidade_individual(): void
@@ -405,7 +409,7 @@ class CardPrizeEligibilityTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Fluxo de participação com cadastro                                 */
+    /* Fluxo de participação com cadastro */
     /* ------------------------------------------------------------------ */
 
     public function test_participacao_com_cadastro_respeita_elegibilidade(): void
@@ -483,7 +487,7 @@ class CardPrizeEligibilityTest extends TestCase
     }
 
     /* ------------------------------------------------------------------ */
-    /* Alteração da ordem dos prêmios não afeta elegibilidade retroativa  */
+    /* Alteração da ordem dos prêmios não afeta elegibilidade retroativa */
     /* ------------------------------------------------------------------ */
 
     public function test_alteracao_da_ordem_dos_premios_nao_afeta_elegibilidade_retroativa(): void
@@ -514,5 +518,207 @@ class CardPrizeEligibilityTest extends TestCase
         $this->game->refresh();
         $this->assertTrue($card->isEligibleForPrize($this->game->fresh()->prizes()->where('id', $premio1->id)->first()));
         $this->assertTrue($card->isEligibleForPrize($this->game->fresh()->prizes()->where('id', $premio2->id)->first()));
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Ordem "desc" (prêmio principal primeiro) — regressão da regra de */
+    /* entrada tardia: a sequência de disputa é a ordem "desc", não a */
+    /* ordem de sort_order */
+    /* ------------------------------------------------------------------ */
+
+    private function createDescGame(): Game
+    {
+        $game = Game::create([
+            'name' => 'Bingo desc com 5 prêmios',
+            'owner_id' => $this->owner->id,
+            'mode' => Game::MODE_ONLINE,
+            'number_min' => 1,
+            'number_max' => 75,
+            'use_letters' => true,
+            'card_format' => '75',
+            'status' => Game::STATUS_SETUP,
+            'visibility' => Game::VISIBILITY_PUBLIC,
+            'online_participation_type' => 'rapido',
+            'prize_order_direction' => 'desc',
+        ]);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $game->prizes()->create([
+                'name' => "Prêmio {$i}",
+                'rule' => Prize::RULE_ONE_LINE,
+                'sort_order' => $i,
+            ]);
+        }
+
+        return $game;
+    }
+
+    private function prizeBySortOrder(Game $game, int $sortOrder): Prize
+    {
+        return $game->prizes()->orderBy('sort_order')->skip($sortOrder - 1)->take(1)->first();
+    }
+
+    public function test_desc_cartela_gerada_durante_o_primeiro_premio_em_disputa_e_elegivel_a_partir_do_segundo_da_sequencia(): void
+    {
+        $game = $this->createDescGame();
+        app(CardGenerator::class)->createCard($game);
+        $this->postJson("/games/{$game->id}/start")->assertOk();
+
+        // Em "desc", o prêmio em disputa é o de sort_order 5 (principal)
+        $currentPrize = $this->state->currentPrize($game->fresh());
+        $this->assertSame('Prêmio 5', $currentPrize->name);
+
+        $card = app(CardGenerator::class)->createCard($game);
+
+        $premio4 = $this->prizeBySortOrder($game->fresh(), 4);
+        $premio5 = $this->prizeBySortOrder($game->fresh(), 5);
+        $premio1 = $this->prizeBySortOrder($game->fresh(), 1);
+
+        // A cartela tardia fica válida a partir do 2º prêmio em disputa (Prêmio 4)
+        $this->assertSame($premio4->id, $card->eligible_from_prize_id);
+
+        // Não disputa o prêmio que já estava em disputa (Prêmio 5)
+        $this->assertFalse($card->isEligibleForPrize($premio5));
+
+        // Disputa o Prêmio 4 em diante, inclusive o último da sequência (Prêmio 1)
+        $this->assertTrue($card->isEligibleForPrize($premio4));
+        $this->assertTrue($card->isEligibleForPrize($premio1));
+    }
+
+    public function test_desc_cartela_gerada_durante_o_penultimo_premio_em_disputa_e_elegivel_somente_ao_ultimo(): void
+    {
+        $game = $this->createDescGame();
+        app(CardGenerator::class)->createCard($game);
+        $this->postJson("/games/{$game->id}/start")->assertOk();
+
+        // Sequência de disputa em "desc": Prêmio 5 → 4 → 3 → 2 → 1.
+        // Avança até o 4º em disputa (Prêmio 2).
+        for ($i = 0; $i < 3; $i++) {
+            $this->postJson("/games/{$game->id}/prizes/advance")->assertOk();
+        }
+
+        $currentPrize = $this->state->currentPrize($game->fresh());
+        $this->assertSame('Prêmio 2', $currentPrize->name);
+
+        $card = app(CardGenerator::class)->createCard($game);
+
+        $premio1 = $this->prizeBySortOrder($game->fresh(), 1);
+        $premio2 = $this->prizeBySortOrder($game->fresh(), 2);
+        $premio5 = $this->prizeBySortOrder($game->fresh(), 5);
+
+        // Só o último prêmio em disputa (Prêmio 1) ainda está disponível
+        $this->assertSame($premio1->id, $card->eligible_from_prize_id);
+        $this->assertFalse($card->isEligibleForPrize($premio2));
+        $this->assertFalse($card->isEligibleForPrize($premio5));
+        $this->assertTrue($card->isEligibleForPrize($premio1));
+    }
+
+    public function test_desc_inscricoes_encerram_quando_o_ultimo_prêmio_da_sequencia_de_disputa_comeca(): void
+    {
+        $game = $this->createDescGame();
+        app(CardGenerator::class)->createCard($game);
+        $this->postJson("/games/{$game->id}/start")->assertOk();
+
+        $this->assertTrue($game->fresh()->isRegistrationOpen());
+
+        // Avança pela sequência de disputa até o último prêmio (Prêmio 1)
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson("/games/{$game->id}/prizes/advance")->assertOk();
+        }
+
+        $this->assertFalse($game->fresh()->isRegistrationOpen());
+
+        $response = $this->post("/games/{$game->id}/cards/generate", ['quantity' => 1]);
+        $response->assertSessionHas('error', 'As inscrições estão encerradas. Não é possível gerar novas cartelas.');
+    }
+
+    public function test_desc_inscricoes_encerram_quando_sorteio_automatico_deixa_apenas_o_ultimo_prêmio(): void
+    {
+        $game = $this->createDescGame();
+        app(CardGenerator::class)->createCard($game);
+        $this->postJson("/games/{$game->id}/start")->assertOk();
+
+        $premios = $game->fresh()->prizes()->orderBy('sort_order')->get()->keyBy('sort_order');
+
+        // Valida vencedores dos prêmios 5, 4, 3 e 2 (ponteiro continua nulo:
+        // o sorteio automático avança pela sequência sem ganhador). Com o
+        // Prêmio 1 (último em disputa) como único sem ganhador, as
+        // inscrições devem fechar.
+        $winnerService = app(WinnerService::class);
+        $validator = app(WinRuleValidator::class);
+        $sequence = 1;
+
+        foreach ([5, 4, 3, 2] as $sortOrder) {
+            $prize = $premios[$sortOrder];
+            $card = $game->cards()->first();
+            $block = $card->blocks()->where('prize_id', $prize->id)->first();
+
+            $drawn = $game->draws()->pluck('number')->all();
+            $missing = $validator->bestMissing($block->grid, $drawn, Prize::RULE_ONE_LINE);
+            foreach ($missing as $number) {
+                $game->draws()->create([
+                    'number' => $number,
+                    'letter' => $game->letterFor($number),
+                    'sequence' => $sequence++,
+                ]);
+            }
+
+            $winners = $winnerService->detectCurrentPrizeWinners($game->fresh());
+            $this->assertCount(1, $winners, "Esperava 1 vencedor para o Prêmio {$sortOrder}");
+
+            // O DrawService chama o fechamento após cada detecção automática
+            $game->fresh()->closeRegistrationForLastPrize();
+        }
+
+        $this->assertFalse($game->fresh()->isRegistrationOpen());
+    }
+
+    public function test_deteccao_automatica_respeita_elegibilidade_da_cartela(): void
+    {
+        $game = $this->createDescGame();
+        $cardAntiga = app(CardGenerator::class)->createCard($game);
+        $this->postJson("/games/{$game->id}/start")->assertOk();
+
+        // Cartela tardia, gerada durante o Prêmio 5 (primeiro em disputa)
+        $cardTardia = app(CardGenerator::class)->createCard($game);
+        $cardTardia->update(['status' => Card::STATUS_IN_PLAY]);
+
+        $premio5 = $this->prizeBySortOrder($game->fresh(), 5);
+        $validator = app(WinRuleValidator::class);
+        $winnerService = app(WinnerService::class);
+        $sequence = 1;
+
+        // Pedras que completam a melhor linha do bloco do Prêmio 5 na cartela tardia
+        $blockTardia = $cardTardia->blocks()->where('prize_id', $premio5->id)->first();
+        $missing = $validator->bestMissing($blockTardia->grid, [], Prize::RULE_ONE_LINE);
+        foreach ($missing as $number) {
+            $game->draws()->create([
+                'number' => $number,
+                'letter' => $game->letterFor($number),
+                'sequence' => $sequence++,
+            ]);
+        }
+
+        // A cartela tardia cumpre a regra, mas não é elegível: não pode vencer
+        // um prêmio que já estava em disputa quando a cartela foi gerada
+        $winners = $winnerService->detectCurrentPrizeWinners($game->fresh());
+        $this->assertCount(0, $winners);
+        $this->assertDatabaseCount('winners', 0);
+
+        // A cartela antiga (elegível) é detectada normalmente ao completar a linha
+        $drawnNumbers = $game->fresh()->draws()->pluck('number')->all();
+        $blockAntiga = $cardAntiga->blocks()->where('prize_id', $premio5->id)->first();
+        $missingAntiga = $validator->bestMissing($blockAntiga->grid, $drawnNumbers, Prize::RULE_ONE_LINE);
+        foreach ($missingAntiga as $number) {
+            $game->draws()->create([
+                'number' => $number,
+                'letter' => $game->letterFor($number),
+                'sequence' => $sequence++,
+            ]);
+        }
+
+        $winners = $winnerService->detectCurrentPrizeWinners($game->fresh());
+        $this->assertCount(1, $winners);
+        $this->assertSame($cardAntiga->id, $winners->first()->card_id);
     }
 }

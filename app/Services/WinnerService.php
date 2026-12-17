@@ -132,6 +132,13 @@ class WinnerService
                     continue;
                 }
 
+                // Regra de entrada tardia: cartelas geradas durante um prêmio
+                // não podem vencer prêmios que já estavam em disputa quando
+                // foram criadas — nem por validação manual nem automática.
+                if (! $card->isEligibleForPrize($prize)) {
+                    continue;
+                }
+
                 $block = $this->winningBlock($card, $prize, $drawnNumbers);
                 if ($block !== null) {
                     $winners[] = $this->createWinner(

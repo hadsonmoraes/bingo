@@ -46,6 +46,10 @@ class WinnerController extends Controller
         $winner = $result['winner'];
         $block = $winner->block;
 
+        // Se a validação fez o sorteio chegar ao último prêmio da sequência
+        // de disputa, encerra as inscrições automaticamente.
+        $game->closeRegistrationForLastPrize();
+
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => $result['message'],
