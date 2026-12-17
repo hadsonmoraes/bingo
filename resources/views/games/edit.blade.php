@@ -228,6 +228,7 @@
             <x-primary-button type="submit">Salvar</x-primary-button>
         </div>
     </form>
+@endsection
 
 @push('scripts')
     <script nonce="{{ Vite::cspNonce() }}">
@@ -261,4 +262,4 @@
             });
         });
     </script>
-@endsection
+@endpush
