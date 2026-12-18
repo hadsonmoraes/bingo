@@ -63,15 +63,14 @@ class ArtExportService
         $code = $card?->code ?? 'C-0000';
 
         // Código do canhoto em vetorial, conforme o tipo escolhido nos
-        // dados do evento: barras Code128 ou QR Code (mesmo destino do
-        // QR do cabeçalho — a página pública da cartela).
+        // dados do evento: barras Code128 ou QR Code — ambos codificam
+        // apenas o número da cartela, para validar a venda (diferente
+        // do QR do cabeçalho, que leva à página pública da cartela).
         $stubCodeType = $game->stubCodeType();
         $barcodeRuns = [];
         $stubQrMatrix = [];
         if ($stubCodeType === 'qrcode') {
-            $stubQrMatrix = $this->qrCode->matrix(
-                $this->qrCode->cardUrl($game, $card ?? new Card(['code' => $code])),
-            );
+            $stubQrMatrix = $this->qrCode->matrix($code);
         } elseif ($stubCodeType === 'barcode') {
             $barcodeRuns = $this->barcode->runs($code);
         }

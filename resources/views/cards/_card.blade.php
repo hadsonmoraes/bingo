@@ -108,9 +108,9 @@
                     <p class="card-stub__event">{{ $game->name }} · Cartela <strong>{{ $card->code }}</strong></p>
                     <div class="card-stub__row">
                         <p class="card-stub__fields">Nome: ______________________________ Telefone: ______________</p>
-                        @if ($stubCodeType === 'qrcode' && ($qrCodes[$card->id] ?? null))
+                        @if ($stubCodeType === 'qrcode' && ($stubQrCodes[$card->id] ?? null))
                             <div class="card-stub__code" title="QR Code da cartela {{ $card->code }}">
-                                <img class="card-stub__qr" src="{{ $qrCodes[$card->id] }}" alt="QR Code da cartela {{ $card->code }}">
+                                <img class="card-stub__qr" src="{{ $stubQrCodes[$card->id] }}" alt="QR Code da cartela {{ $card->code }}">
                                 <p class="card-stub__barcode-code">{{ $card->code }}</p>
                             </div>
                         @elseif ($barcodes[$card->id] ?? null)

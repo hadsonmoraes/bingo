@@ -127,11 +127,16 @@ class CardPrintService
             'template' => $template,
             'templateWarnings' => $templateWarnings,
             'showQr' => $showQr,
-            // O QR também alimenta o canhoto quando é o tipo escolhido.
-            'qrCodes' => ($showQr || $stubCodeType === 'qrcode')
+            // QR da frente da cartela: URL pública de acompanhamento.
+            'qrCodes' => $showQr
                 ? $this->qrCode->cardsDataUri($game, $cards, $baseUrl)
                 : [],
             'stubCodeType' => $stubCodeType,
+            // QR do canhoto: apenas o número da cartela, como o código
+            // de barras — serve para validar a venda, não o acompanhamento.
+            'stubQrCodes' => $stubCodeType === 'qrcode'
+                ? $this->qrCode->cardsCodeDataUri($cards)
+                : [],
             'barcodes' => $stubCodeType === 'barcode'
                 ? $this->barcode->cardsDataUri($cards)
                 : [],

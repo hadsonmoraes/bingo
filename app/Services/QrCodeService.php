@@ -46,13 +46,13 @@ class QrCodeService
     }
 
     /**
-     * URL pública de acompanhamento da cartela — o destino do QR
-     * impresso. Usa o access_token único da cartela (não o código
-     * sequencial) para que não seja possível adivinhar URLs de
-     * outras cartelas. Sem $baseUrl usa o endereço da requisição
-     * atual; gere/imprima as cartelas pelo mesmo endereço que o
-     * público usará no evento. O job da fila informa a URL capturada
-     * no momento do pedido, pois não há requisição ativa.
+     * URL pública de acompanhamento da cartela — o destino do QR do
+     * cabeçalho (frente da cartela). Usa o access_token único da
+     * cartela (não o código sequencial) para que não seja possível
+     * adivinhar URLs de outras cartelas. Sem $baseUrl usa o endereço
+     * da requisição atual; gere/imprima as cartelas pelo mesmo
+     * endereço que o público usará no evento. O job da fila informa a
+     * URL capturada no momento do pedido, pois não há requisição ativa.
      */
     public function cardUrl(Game $game, Card $card, ?string $baseUrl = null): string
     {
@@ -75,6 +75,25 @@ class QrCodeService
 
         foreach ($cards as $card) {
             $map[$card->id] = $this->dataUri($this->cardUrl($game, $card, $baseUrl));
+        }
+
+        return $map;
+    }
+
+    /**
+     * Data URI do QR apenas com o código da cartela, indexado pelo id
+     * — o QR do canhoto, assim como o código de barras, serve para
+     * validar a venda da cartela, não para acompanhar a partida.
+     *
+     * @param  iterable<Card>  $cards
+     * @return array<int, string>
+     */
+    public function cardsCodeDataUri(iterable $cards): array
+    {
+        $map = [];
+
+        foreach ($cards as $card) {
+            $map[$card->id] = $this->dataUri($card->code);
         }
 
         return $map;

@@ -6,6 +6,7 @@ use App\Models\Card;
 use App\Models\Game;
 use App\Models\Prize;
 use App\Services\CardGenerator;
+use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -190,7 +191,7 @@ class PublicCardTest extends TestCase
             ->assertDontSee('QR Code da cartela');
 
         // Dados do evento: QR Code no canhoto — imprime mesmo com o QR
-        // do cabeçalho desligado, pois alimenta a conferência por celular.
+        // do cabeçalho desligado, pois valida a venda por celular.
         $this->game->update(['stub_code_type' => 'qrcode']);
 
         $this->get("/games/{$this->game->id}/cards/print?qr=0")
@@ -198,6 +199,19 @@ class PublicCardTest extends TestCase
             ->assertSee('QR Code da cartela')
             ->assertDontSee('Código de barras da cartela')
             ->assertDontSee('QR Code para acompanhar a cartela');
+
+        // O QR do canhoto codifica apenas o número da cartela (validação
+        // de venda), diferente do QR do cabeçalho (URL de acompanhamento).
+        $stubQr = app(QrCodeService::class)->dataUri($this->card->code);
+        $headerQr = app(QrCodeService::class)->dataUri(
+            app(QrCodeService::class)->cardUrl($this->game, $this->card),
+        );
+
+        $html = $this->get("/games/{$this->game->id}/cards/print")->getContent();
+
+        $this->assertStringContainsString($stubQr, $html);
+        $this->assertStringContainsString($headerQr, $html);
+        $this->assertNotSame($stubQr, $headerQr);
 
         // Somente o número da cartela: nenhum código legível por máquina.
         $this->game->update(['stub_code_type' => 'none']);
@@ -218,10 +232,21 @@ class PublicCardTest extends TestCase
 
         $this->game->update(['stub_code_type' => 'qrcode']);
 
-        // QR: grade de módulos quadrados no lugar das barras.
+        // QR: grade de módulos quadrados no lugar das barras, codificando
+        // apenas o número da cartela (validação de venda).
         $svg = $this->get("/games/{$this->game->id}/cards/art?card={$this->card->code}")->streamedContent();
         $this->assertSame(0, substr_count($svg, 'height="4" fill="#0f172a"'));
         $this->assertGreaterThan(100, substr_count($svg, 'fill="#0f172a"'));
+
+        $matrix = app(QrCodeService::class)->matrix($this->card->code);
+        $dark = 0;
+        foreach ($matrix as $row) {
+            foreach ($row as $module) {
+                $dark += $module ? 1 : 0;
+            }
+        }
+        $moduleSize = 16 / (count($matrix) + 8);
+        $this->assertSame($dark, substr_count($svg, 'height="'.$moduleSize.'"'));
 
         // Somente o número: sem barras e sem grade, apenas o código em texto.
         $this->game->update(['stub_code_type' => 'none']);
